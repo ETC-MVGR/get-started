@@ -947,11 +947,12 @@
       <div bind:this={canvasFrameEl} class="canvas-frame">
         {#if !clayReady}
           <div
-            aria-hidden="true"
-            class="clay-skeleton"
+            aria-label="Loading animation"
+            role="status"
+            class="clay-loader-wrap"
             style={`aspect-ratio: ${manifest.idle.width} / ${manifest.idle.height};`}
           >
-            <span class="clay-skeleton-pill"></span>
+            <span class="clay-spinner" aria-hidden="true"></span>
           </div>
         {/if}
         <canvas
@@ -1602,29 +1603,26 @@
     container-type: inline-size;
   }
 
-  .clay-skeleton {
+  .clay-loader-wrap {
     position: absolute;
     inset: 0;
     z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 18px;
-    background: linear-gradient(110deg, rgba(232, 224, 210, 0.55) 25%, rgba(247, 243, 236, 0.9) 50%, rgba(232, 224, 210, 0.55) 75%);
-    background-size: 200% 100%;
-    animation: clayShimmer 1.35s ease-in-out infinite;
   }
 
-  .clay-skeleton-pill {
-    width: 48%;
-    height: 38%;
-    border-radius: 16px;
-    background: rgba(219, 198, 134, 0.35);
+  .clay-spinner {
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    border: 2.5px solid rgba(43, 42, 51, 0.14);
+    border-top-color: #0b4cff;
+    animation: claySpin 700ms linear infinite;
   }
 
-  @keyframes clayShimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+  @keyframes claySpin {
+    to { transform: rotate(360deg); }
   }
 
   .clay-canvas {
@@ -1712,8 +1710,7 @@
   .paper-slot {
     position: relative;
     width: min(92vw, 364px);
-    min-height: 492px;
-    height: auto;
+    height: 492px;
     filter:
       drop-shadow(0 12px 24px rgba(56, 48, 34, 0.11))
       drop-shadow(0 2px 5px rgba(56, 48, 34, 0.08));
@@ -1722,7 +1719,7 @@
   @media (min-width: 640px) {
     .paper-slot {
       width: 396px;
-      min-height: 522px;
+      height: 522px;
     }
   }
 
