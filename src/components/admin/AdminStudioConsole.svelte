@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import {
     getMyProfile,
     listAdminEvents,
@@ -30,6 +30,29 @@
   let loading = $state(true);
   let profile = $state<ProfileRow | null>(null);
   let activeSection = $state<AdminSection>('overview');
+  let mobileRailEl = $state<HTMLElement | null>(null);
+  let mobilePillLeft = $state(0);
+  let mobilePillWidth = $state(0);
+  let mobileTabRefs = $state<Record<string, HTMLButtonElement | null>>({});
+
+  function updateMobilePill() {
+    const btn = mobileTabRefs[activeSection];
+    if (!btn || !mobileRailEl) return;
+    mobilePillLeft = btn.offsetLeft;
+    mobilePillWidth = btn.offsetWidth;
+    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  function selectAdminSection(section: AdminSection) {
+    activeSection = section;
+    void tick().then(() => updateMobilePill());
+  }
+
+  $effect(() => {
+    void activeSection;
+    void loading;
+    void tick().then(() => updateMobilePill());
+  });
   let errorMsg = $state('');
   let statusBanner = $state('');
 
@@ -274,13 +297,98 @@
     </div>
   {:else}
     <div class="grid min-w-0 gap-6 lg:grid-cols-12">
-      <!-- Dedicated Admin Panel Sidebar -->
+      <!-- Dedicated Admin Panel Sidebar (sliding black controller pill on mobile, stacked sidebar on desktop) -->
       <aside class="min-w-0 lg:col-span-3">
-        <div class="sticky top-20 space-y-4 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 shadow-[0_2px_8px_rgba(22,21,19,0.03)]">
-          <nav aria-label="Admin panel sections" class="flex flex-wrap gap-1.5 lg:flex-col">
+        <!-- Mobile & Tablet single-row segmented rail with fast-slow-fast sliding black controller -->
+        <div class="lg:hidden">
+          <nav
+            bind:this={mobileRailEl}
+            aria-label="Admin panel sections"
+            class="relative flex items-center gap-1 overflow-x-auto rounded-[13px] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-[0_2px_8px_rgba(22,21,19,0.03)]"
+            style="scrollbar-width: none;"
+          >
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-[9px] bg-[var(--color-text)]"
+              style={`width: ${mobilePillWidth}px; transform: translate3d(${mobilePillLeft}px, 0, 0); transition: transform 340ms cubic-bezier(0.76, 0, 0.24, 1), width 340ms cubic-bezier(0.76, 0, 0.24, 1);`}
+            ></span>
+
+            <button
+              bind:this={mobileTabRefs['overview']}
+              type="button"
+              onclick={() => selectAdminSection('overview')}
+              class={[
+                'relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-2 text-xs font-semibold transition-colors duration-200',
+                activeSection === 'overview' ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-muted)]',
+              ]}
+            >
+              <span>Overview</span>
+            </button>
+
+            {#if isAdmin}
+              <button
+                bind:this={mobileTabRefs['events']}
+                type="button"
+                onclick={() => selectAdminSection('events')}
+                class={[
+                  'relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-2 text-xs font-semibold transition-colors duration-200',
+                  activeSection === 'events' ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-muted)]',
+                ]}
+              >
+                <span>Events CMS</span>
+                <span class="text-[11px] tabular-nums opacity-75">{adminEvents.length}</span>
+              </button>
+            {/if}
+
+            <button
+              bind:this={mobileTabRefs['workflows']}
+              type="button"
+              onclick={() => selectAdminSection('workflows')}
+              class={[
+                'relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-2 text-xs font-semibold transition-colors duration-200',
+                activeSection === 'workflows' ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-muted)]',
+              ]}
+            >
+              <span>Workflows</span>
+              <span class="text-[11px] tabular-nums opacity-75">{wfBundles.length}</span>
+            </button>
+
+            <button
+              bind:this={mobileTabRefs['reviews']}
+              type="button"
+              onclick={() => selectAdminSection('reviews')}
+              class={[
+                'relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-2 text-xs font-semibold transition-colors duration-200',
+                activeSection === 'reviews' ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-muted)]',
+              ]}
+            >
+              <span>Reviews</span>
+              <span class="text-[11px] tabular-nums opacity-75">{queue.length}</span>
+            </button>
+
+            {#if isAdmin}
+              <button
+                bind:this={mobileTabRefs['audit']}
+                type="button"
+                onclick={() => selectAdminSection('audit')}
+                class={[
+                  'relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-2 text-xs font-semibold transition-colors duration-200',
+                  activeSection === 'audit' ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-muted)]',
+                ]}
+              >
+                <span>Audit Log</span>
+                <span class="text-[11px] tabular-nums opacity-75">{auditLogs.length}</span>
+              </button>
+            {/if}
+          </nav>
+        </div>
+
+        <!-- Desktop vertical sticky sidebar -->
+        <div class="sticky top-20 hidden space-y-4 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 shadow-[0_2px_8px_rgba(22,21,19,0.03)] lg:block">
+          <nav aria-label="Admin panel sections" class="flex flex-col gap-1.5">
             <button
               type="button"
-              onclick={() => (activeSection = 'overview')}
+              onclick={() => selectAdminSection('overview')}
               class={[
                 'flex cursor-pointer items-center justify-between rounded-[9px] px-3 py-2 text-left text-xs font-semibold transition-colors',
                 activeSection === 'overview'
@@ -294,7 +402,7 @@
             {#if isAdmin}
               <button
                 type="button"
-                onclick={() => (activeSection = 'events')}
+                onclick={() => selectAdminSection('events')}
                 class={[
                   'flex cursor-pointer items-center justify-between rounded-[9px] px-3 py-2 text-left text-xs font-semibold transition-colors',
                   activeSection === 'events'
@@ -311,7 +419,7 @@
 
             <button
               type="button"
-              onclick={() => (activeSection = 'workflows')}
+              onclick={() => selectAdminSection('workflows')}
               class={[
                 'flex cursor-pointer items-center justify-between rounded-[9px] px-3 py-2 text-left text-xs font-semibold transition-colors',
                 activeSection === 'workflows'
@@ -327,7 +435,7 @@
 
             <button
               type="button"
-              onclick={() => (activeSection = 'reviews')}
+              onclick={() => selectAdminSection('reviews')}
               class={[
                 'flex cursor-pointer items-center justify-between rounded-[9px] px-3 py-2 text-left text-xs font-semibold transition-colors',
                 activeSection === 'reviews'
@@ -344,7 +452,7 @@
             {#if isAdmin}
               <button
                 type="button"
-                onclick={() => (activeSection = 'audit')}
+                onclick={() => selectAdminSection('audit')}
                 class={[
                   'flex cursor-pointer items-center justify-between rounded-[9px] px-3 py-2 text-left text-xs font-semibold transition-colors',
                   activeSection === 'audit'

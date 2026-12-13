@@ -373,7 +373,8 @@
       !hasTriggeredPostTouchPlay &&
       !postTouchCancelled &&
       p >= 0.42 &&
-      p < 0.5 &&
+      prevScrollProgress < 0.62 &&
+      p < 0.76 &&
       p >= prevScrollProgress
     ) {
       startPostTouchAutoPlay(p);
@@ -545,10 +546,10 @@
     const onTouchStart = () => {
       isTouchActive = true;
       cancelSnapSettle();
-      if (autoPlaying && performance.now() - lastAutoPlayStartMs >= 320) {
+      if (autoPlaying && performance.now() - lastAutoPlayStartMs >= 650) {
         cancelAutoPlay();
       }
-      if (isProgrammaticScroll) cancelSkipScroll();
+      if (isProgrammaticScroll && !autoPlaying) cancelSkipScroll();
     };
     const onTouchEnd = () => {
       isTouchActive = false;
@@ -998,7 +999,7 @@
       {@const onCobaltRail = ui.scrollProgress >= 0.675 && ui.scrollProgress <= 0.795}
       <nav
         aria-label="Intro scene snap points"
-        class="fixed right-3.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full border px-1.5 py-2.5 transition-colors duration-200 sm:right-6 {onCobaltRail
+        class="fixed right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border px-1 py-1.5 transition-colors duration-200 sm:right-6 sm:gap-1.5 sm:px-1.5 sm:py-2.5 {onCobaltRail
           ? 'border-white/30 bg-[#0b4cff]/85'
           : 'border-[#161513]/15 bg-[#fbfaf7]/95 shadow-[0_2px_10px_rgba(22,21,19,0.08)]'}"
       >
@@ -1010,16 +1011,16 @@
             aria-current={active ? 'step' : undefined}
             title={beat.label}
             onclick={() => jumpToProgress(beat.progress)}
-            class="group relative flex w-5 cursor-pointer items-center justify-center rounded-full py-0.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b4cff]"
+            class="group relative flex w-3.5 cursor-pointer items-center justify-center rounded-full py-0.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b4cff] sm:w-5"
           >
             <span
-              class="block w-1.5 rounded-full transition-all duration-200 {active
+              class="block w-1 rounded-full transition-all duration-200 sm:w-1.5 {active
                 ? onCobaltRail
-                  ? 'h-5 bg-white'
-                  : 'h-5 bg-[#0b4cff]'
+                  ? 'h-3.5 bg-white sm:h-5'
+                  : 'h-3.5 bg-[#0b4cff] sm:h-5'
                 : onCobaltRail
-                  ? 'h-1.5 bg-white/45 group-hover:bg-white/80'
-                  : 'h-1.5 bg-[#161513]/25 group-hover:bg-[#161513]/60'}"
+                  ? 'h-1 bg-white/45 group-hover:bg-white/80 sm:h-1.5'
+                  : 'h-1 bg-[#161513]/25 group-hover:bg-[#161513]/60 sm:h-1.5'}"
             ></span>
           </button>
         {/each}

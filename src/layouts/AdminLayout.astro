@@ -122,51 +122,81 @@ const {
           <button
             type="button"
             data-admin-signout-btn
-            class="inline-flex h-8 cursor-pointer items-center rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-crimson)] hover:text-[var(--color-crimson)]"
+            aria-label="Sign out"
+            title="Sign out"
+            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2.5 sm:px-3 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-crimson)] hover:text-[var(--color-crimson)]"
           >
-            Sign out
+            <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4 sm:hidden" aria-hidden="true">
+              <path d="M12.5 14.5v1a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 15.5v-11A1.5 1.5 0 0 1 5.5 3H11a1.5 1.5 0 0 1 1.5 1.5v1M8.5 10H17m0 0-2.5-2.5M17 10l-2.5 2.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </div>
-
-      <!-- Mobile 1-tap Admin Panel navigation bar -->
-      <nav aria-label="Mobile admin routes" class="flex items-center gap-1.5 border-t border-[var(--color-border)] px-4 py-2 sm:hidden">
-        <a
-          href="/admin"
-          aria-current={activeSection === 'studio' ? 'page' : undefined}
-          class:list={[
-            'rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors',
-            activeSection === 'studio'
-              ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
-              : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)]',
-          ]}
-        >
-          Control Plane
-        </a>
-        <a
-          href="/admin/events"
-          aria-current={activeSection === 'events' ? 'page' : undefined}
-          class:list={[
-            'rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors',
-            activeSection === 'events'
-              ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
-              : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)]',
-          ]}
-        >
-          Events CMS
-        </a>
-        <a
-          href="/events"
-          class="ml-auto rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-muted)]"
-        >
-          Public Site
-        </a>
-      </nav>
     </header>
 
-    <main id="admin-main" class="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <main id="admin-main" class="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-5 sm:px-6 sm:py-6 lg:px-8">
       <slot />
     </main>
+
+    <!-- Scroll-aware floating mobile Admin bottom navbar (hides while scrolling down, pops up on drag-up or idle) -->
+    <nav
+      data-admin-bottom-nav
+      aria-label="Mobile admin routes"
+      class="fixed inset-x-3 z-40 flex items-center justify-around gap-1 rounded-[16px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 py-1.5 shadow-[0_12px_32px_rgba(22,21,19,0.16)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:hidden"
+      style="bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));"
+    >
+      <a
+        href="/admin"
+        aria-current={activeSection === 'studio' ? 'page' : undefined}
+        class:list={[
+          'flex flex-1 flex-col items-center gap-0.5 rounded-[11px] py-1.5 text-[11px] font-semibold transition-colors',
+          activeSection === 'studio'
+            ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+            : 'text-[var(--color-text-muted)]',
+        ]}
+      >
+        <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+          <path d="M3.5 4.5h5v5h-5v-5Zm8 0h5v5h-5v-5Zm-8 8h5v5h-5v-5Zm8 0h5v5h-5v-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <span>Control</span>
+      </a>
+      <a
+        href="/admin/events"
+        aria-current={activeSection === 'events' ? 'page' : undefined}
+        class:list={[
+          'flex flex-1 flex-col items-center gap-0.5 rounded-[11px] py-1.5 text-[11px] font-semibold transition-colors',
+          activeSection === 'events'
+            ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+            : 'text-[var(--color-text-muted)]',
+        ]}
+      >
+        <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+          <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h8a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 14 17H6a1.5 1.5 0 0 1-1.5-1.5v-10ZM7 2.5v3m6-3v3M4.5 8.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <span>Events</span>
+      </a>
+      <a
+        href="/events"
+        class="flex flex-1 flex-col items-center gap-0.5 rounded-[11px] py-1.5 text-[11px] font-semibold text-[var(--color-text-muted)] transition-colors"
+      >
+        <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+          <path d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm0-14c2.1 2 3 4.4 3 7s-.9 5-3 7m0-14c-2.1 2-3 4.4-3 7s.9 5 3 7M3.5 10h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <span>Site</span>
+      </a>
+      <button
+        type="button"
+        data-admin-mobile-signout
+        aria-label="Sign out"
+        class="flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-[11px] py-1.5 text-[11px] font-semibold text-[var(--color-crimson)] transition-colors"
+      >
+        <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+          <path d="M12.5 14.5v1a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 15.5v-11A1.5 1.5 0 0 1 5.5 3H11a1.5 1.5 0 0 1 1.5 1.5v1M8.5 10H17m0 0-2.5-2.5M17 10l-2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Exit</span>
+      </button>
+    </nav>
 
     <script>
       import { getSupabaseClient } from '../lib/supabase/client';
@@ -181,6 +211,48 @@ const {
 
       const pill = document.querySelector<HTMLElement>('[data-admin-user-pill]');
       const signOutBtn = document.querySelector<HTMLButtonElement>('[data-admin-signout-btn]');
+      const mobileSignOutBtn = document.querySelector<HTMLButtonElement>('[data-admin-mobile-signout]');
+      const bottomNav = document.querySelector<HTMLElement>('[data-admin-bottom-nav]');
+
+      const doSignOut = async () => {
+        if (signOutBtn) {
+          signOutBtn.disabled = true;
+        }
+        if (mobileSignOutBtn) {
+          mobileSignOutBtn.disabled = true;
+        }
+        await signOutUser();
+        window.location.replace('/login');
+      };
+
+      signOutBtn?.addEventListener('click', () => void doSignOut());
+      mobileSignOutBtn?.addEventListener('click', () => void doSignOut());
+
+      if (bottomNav) {
+        let lastY = window.scrollY;
+        let idleTimer: number | null = null;
+        const showNav = () => {
+          bottomNav.classList.remove('translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+        };
+        const hideNav = () => {
+          bottomNav.classList.add('translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+        };
+        window.addEventListener(
+          'scroll',
+          () => {
+            const y = window.scrollY;
+            if (y > lastY + 10 && y > 64) {
+              hideNav();
+            } else if (y < lastY - 6 || y <= 40) {
+              showNav();
+            }
+            lastY = y;
+            if (idleTimer) window.clearTimeout(idleTimer);
+            idleTimer = window.setTimeout(showNav, 420);
+          },
+          { passive: true },
+        );
+      }
 
       const supabase = getSupabaseClient();
       if (supabase) {
@@ -206,13 +278,6 @@ const {
           }
         });
       }
-
-      signOutBtn?.addEventListener('click', async () => {
-        signOutBtn.disabled = true;
-        signOutBtn.textContent = 'Signing out…';
-        await signOutUser();
-        window.location.replace('/login');
-      });
     </script>
   </body>
 </html>

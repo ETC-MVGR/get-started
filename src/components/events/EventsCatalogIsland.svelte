@@ -60,6 +60,7 @@
   let registrationOpenOnly = $state(false);
   let selectedTracks = $state<string[]>([]);
   let selectedEventType = $state<string>('all');
+  let archiveExpanded = $state(false);
 
   function openLightbox(url: string, title: string, subtitle?: string) {
     lightboxPoster = { url, title, subtitle };
@@ -356,6 +357,7 @@
   }
 
   onMount(() => {
+    archiveExpanded = window.innerWidth >= 768;
     void refresh();
     const onAuth = () => {
       void refresh();
@@ -637,40 +639,55 @@
         </section>
       {/if}
 
-      <!-- Past Editions / Event Archive -->
+      <!-- Past Editions / Event Archive (collapsible on mobile to keep scrolling light) -->
       {#if completedEvents.length > 0}
+        {@const showArchive = archiveExpanded || scopeFilter === 'past' || upcomingEvents.length === 0}
         <section aria-label="Past editions and event archive" class="space-y-5">
-          <div class="flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--color-border)] pt-8">
-            <h2 class="font-display text-xl font-bold tracking-[-0.025em] text-[var(--color-text)]">
-              Past editions and archive
-            </h2>
-            <span class="text-xs text-[var(--color-text-muted)]">
-              Completed sessions, outcomes, and catch-up workflows
-            </span>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-8">
+            <div>
+              <h2 class="font-display text-xl font-bold tracking-[-0.025em] text-[var(--color-text)]">
+                Past editions and archive ({completedEvents.length})
+              </h2>
+              <span class="text-xs text-[var(--color-text-muted)]">
+                Completed sessions, outcomes, and catch-up workflows
+              </span>
+            </div>
+            {#if upcomingEvents.length > 0 && scopeFilter !== 'past'}
+              <button
+                type="button"
+                aria-expanded={showArchive}
+                onclick={() => (archiveExpanded = !archiveExpanded)}
+                class="etc-spring-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+              >
+                <span>{showArchive ? 'Hide archive' : 'Show archive'}</span>
+              </button>
+            {/if}
           </div>
 
-          <div class="space-y-6">
-            {#each completedEvents as ev (ev.id)}
-              <EditorialEventDossier
-                event={ev}
-                mode="past"
-                count={counts[ev.id] ?? { event_id: ev.id, confirmed_count: 0, waitlisted_count: 0 }}
-                registration={myRegistrations[ev.id]}
-                linkedWorkflow={workflowsByEvent[ev.id]}
-                previousEvent={getPreviousEvent(ev)}
-                nextEvent={getNextEvent(ev)}
-                {signedIn}
-                busy={busyEventId === ev.id}
-                pulsed={pulsedEventId === ev.id}
-                expanded={selectedSlug === ev.slug}
-                onToggleExpand={() => selectEvent(ev.slug)}
-                onFocusEvent={focusEventCard}
-                onOpenLightbox={openLightbox}
-                onRegisterClick={handleRegisterClick}
-                onCancelClick={handleCancel}
-              />
-            {/each}
-          </div>
+          {#if showArchive}
+            <div class="etc-mask-reveal space-y-6">
+              {#each completedEvents as ev (ev.id)}
+                <EditorialEventDossier
+                  event={ev}
+                  mode="past"
+                  count={counts[ev.id] ?? { event_id: ev.id, confirmed_count: 0, waitlisted_count: 0 }}
+                  registration={myRegistrations[ev.id]}
+                  linkedWorkflow={workflowsByEvent[ev.id]}
+                  previousEvent={getPreviousEvent(ev)}
+                  nextEvent={getNextEvent(ev)}
+                  {signedIn}
+                  busy={busyEventId === ev.id}
+                  pulsed={pulsedEventId === ev.id}
+                  expanded={selectedSlug === ev.slug}
+                  onToggleExpand={() => selectEvent(ev.slug)}
+                  onFocusEvent={focusEventCard}
+                  onOpenLightbox={openLightbox}
+                  onRegisterClick={handleRegisterClick}
+                  onCancelClick={handleCancel}
+                />
+              {/each}
+            </div>
+          {/if}
         </section>
       {/if}
     {/if}

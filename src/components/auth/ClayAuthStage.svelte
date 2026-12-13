@@ -69,9 +69,11 @@
   let isSubmitting = $state(false);
   let submitPhase = $state<'idle' | 'checking' | 'animating'>('idle');
   let sheetHidden = $state(false);
+  let clayReady = $state(false);
   let showAccessStamp = $state(false);
   let showNotFoundStamp = $state(false);
   let reducedMotion = $state(false);
+  const mobileAnimating = $derived(isSubmitting || showAccessStamp || showNotFoundStamp);
 
   const scrapSpecs = [
     { top: 18, delay: 0.02, dx: -14, dy: 82, rot: -115, w: 7, h: 5 },
@@ -779,6 +781,7 @@
     if (!canvasEl) return;
     player = new ClayFramePlayer(canvasEl, manifest);
     await player.preloadClip('idle');
+    clayReady = true;
 
     if (reducedMotion) {
       player.freeze('idle', 1);
@@ -932,17 +935,29 @@
 </svg>
 
 <section class="register-stage" style={`background-color: ${manifest.backgroundHex};`}>
-  <a href="/" class="home-crumb">
-    <span aria-hidden="true">←</span>
-    <span>Emerging Technologies Club</span>
-  </a>
-  <div class="register-grid">
-    <!-- Clay scene stage -->
+  <header class="auth-sticky-bar" style={`background-color: ${manifest.backgroundHex};`}>
+    <a href="/" class="home-crumb">
+      <span aria-hidden="true">←</span>
+      <span>Emerging Technologies Club</span>
+    </a>
+  </header>
+  <div class="register-grid" class:mobile-anim-active={mobileAnimating}>
+    <!-- Clay scene stage (hidden on mobile until submit so paper form has full room) -->
     <div class="canvas-stage-col">
       <div bind:this={canvasFrameEl} class="canvas-frame">
+        {#if !clayReady}
+          <div
+            aria-hidden="true"
+            class="clay-skeleton"
+            style={`aspect-ratio: ${manifest.idle.width} / ${manifest.idle.height};`}
+          >
+            <span class="clay-skeleton-pill"></span>
+          </div>
+        {/if}
         <canvas
           bind:this={canvasEl}
           class="clay-canvas"
+          class:clay-canvas-ready={clayReady}
           style={`aspect-ratio: ${manifest.idle.width} / ${manifest.idle.height}; background-color: ${manifest.backgroundHex};`}
           aria-label="Interactive clay hand holding a yellow folder"
         ></canvas>
@@ -1524,17 +1539,25 @@
     min-height: 100dvh;
     width: 100%;
     display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: calc(3.25rem + env(safe-area-inset-top, 0px)) 0.85rem calc(2.75rem + env(safe-area-inset-bottom, 0px));
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 0.85rem calc(2.75rem + env(safe-area-inset-bottom, 0px));
     overflow-x: clip;
   }
 
+  .auth-sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    width: calc(100% + 1.7rem);
+    margin: 0 -0.85rem 0.75rem;
+    padding: calc(0.75rem + env(safe-area-inset-top, 0px)) 1rem 0.7rem;
+    border-bottom: 1px solid rgba(43, 42, 51, 0.08);
+  }
+
   .home-crumb {
-    position: absolute;
-    top: calc(0.9rem + env(safe-area-inset-top, 0px));
-    left: 1.15rem;
-    z-index: 30;
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -1554,7 +1577,7 @@
   .register-grid {
     width: 100%;
     max-width: 1120px;
-    margin: 0 auto;
+    margin: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1564,15 +1587,44 @@
 
   .canvas-stage-col {
     width: 100%;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
   }
 
+  .register-grid.mobile-anim-active .canvas-stage-col {
+    display: flex;
+  }
+
   .canvas-frame {
     position: relative;
-    width: min(64vw, 240px);
+    width: min(76vw, 290px);
     container-type: inline-size;
+  }
+
+  .clay-skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: linear-gradient(110deg, rgba(232, 224, 210, 0.55) 25%, rgba(247, 243, 236, 0.9) 50%, rgba(232, 224, 210, 0.55) 75%);
+    background-size: 200% 100%;
+    animation: clayShimmer 1.35s ease-in-out infinite;
+  }
+
+  .clay-skeleton-pill {
+    width: 48%;
+    height: 38%;
+    border-radius: 16px;
+    background: rgba(219, 198, 134, 0.35);
+  }
+
+  @keyframes clayShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 
   .clay-canvas {
@@ -1580,6 +1632,12 @@
     width: 100%;
     height: auto;
     user-select: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .clay-canvas.clay-canvas-ready {
+    opacity: 1;
   }
 
   .access-stamp-overlay {
@@ -1670,8 +1728,23 @@
 
   @media (min-width: 768px) {
     .register-stage {
-      align-items: center;
+      justify-content: center;
       padding: 1.5rem 2rem;
+    }
+
+    .auth-sticky-bar {
+      position: absolute;
+      top: 1rem;
+      left: 1.35rem;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      border-bottom: 0;
+      background-color: transparent !important;
+    }
+
+    .canvas-stage-col {
+      display: flex;
     }
 
     .register-grid {
@@ -1751,9 +1824,9 @@
     background: linear-gradient(
       178deg,
       #e8e3d7 0%,
-      #eeebe1 51.5%,
-      #dfdad0 53.5%,
-      #f5f2ea 55.5%,
+      #eeebe1 48.5%,
+      #dfdad0 50%,
+      #f5f2ea 51.5%,
       #f1eee5 100%
     );
     box-shadow:
@@ -1801,7 +1874,8 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: 53.5%;
+    top: 50%;
+    transform: translateY(-50%);
     height: 2px;
     background: linear-gradient(to bottom, rgba(43, 42, 51, 0.06), rgba(255, 255, 255, 0.45));
   }

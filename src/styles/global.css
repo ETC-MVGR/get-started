@@ -59,6 +59,13 @@
     scroll-margin-bottom: 128px;
   }
 
+  a,
+  button,
+  [role="button"],
+  [role="tab"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   ::selection {
     background-color: rgba(11, 76, 255, 0.16);
     color: var(--color-text);
