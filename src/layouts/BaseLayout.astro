@@ -1,0 +1,687 @@
+---
+import '../styles/global.css';
+import EditorialMotionBackdrop from '../components/ui/EditorialMotionBackdrop.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  heroHeaderFade?: boolean;
+  ogImage?: string;
+  requireAuth?: boolean;
+}
+
+const {
+  title = 'Emerging Technologies Club',
+  description = 'Community learning platform for events, step-by-step technical workflows, mentor-reviewed tasks, and verifiable certificates.',
+  heroHeaderFade = false,
+  ogImage = '/brand/etc.jpg',
+  requireAuth = true,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const navLinks = [
+  { href: '/events', label: 'Events' },
+  { href: '/workflows', label: 'Workflows' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/verify', label: 'Verify' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#f5f4f0" />
+    <link rel="icon" type="image/jpeg" href="/brand/etc.jpg" />
+    {heroHeaderFade && (
+      <>
+        <link rel="preload" as="image" href="/hero/arm_human.webp" />
+        <link rel="preload" as="image" href="/hero/arm_robotic.webp" />
+      </>
+    )}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    {requireAuth && (
+      <script is:inline>
+        (() => {
+          try {
+            const hasToken = Object.keys(localStorage).some((k) => {
+              if (!k.startsWith('sb-') || !k.endsWith('-auth-token')) return false;
+              const raw = localStorage.getItem(k);
+              if (!raw) return false;
+              const parsed = JSON.parse(raw);
+              return Boolean(parsed?.access_token || parsed?.currentSession?.access_token);
+            });
+            if (!hasToken) {
+              const target = window.location.pathname + window.location.search;
+              window.location.replace('/login?next=' + encodeURIComponent(target));
+            }
+          } catch {
+            window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));
+          }
+        })();
+      </script>
+    )}
+  </head>
+  <body
+    data-require-auth={requireAuth ? 'true' : 'false'}
+    class="relative bg-[var(--color-bg)] text-[var(--color-text)] antialiased"
+  >
+    {!heroHeaderFade && <EditorialMotionBackdrop />}
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-[var(--color-accent)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Skip to content
+    </a>
+
+    <header
+      data-hero-header
+      class={`z-40 w-[min(calc(100%-1.5rem),64rem)] transition-opacity duration-300 ${
+        heroHeaderFade
+          ? 'fixed left-1/2 top-3.5 -translate-x-1/2 opacity-0 pointer-events-none'
+          : 'sticky top-3.5 mx-auto mt-3.5'
+      }`}
+    >
+      <div class="relative overflow-hidden rounded-[14px] bg-[var(--color-surface)]/95 p-[3px] ring-1 ring-[var(--color-text)]/10 shadow-[0_1px_1px_rgba(22,21,19,0.03),0_4px_8px_rgba(22,21,19,0.04),0_16px_32px_rgba(22,21,19,0.06)]">
+        <div class="flex h-10 items-center justify-between gap-4 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <a
+            href="/"
+            class="group flex min-w-0 items-center gap-3 rounded-[10px] pr-2 md:justify-self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          >
+            <img
+              src="/brand/etc.jpg"
+              alt="Emerging Technologies Club"
+              width="40"
+              height="40"
+              data-etc-logo-target
+              class="h-10 w-10 shrink-0 rounded-[10px] object-cover ring-1 ring-[var(--color-text)]/10"
+            />
+            <span
+              aria-hidden="true"
+              class="h-5 w-px shrink-0 bg-[var(--color-border-strong)]/70 transition-colors duration-200 group-hover:bg-[var(--color-accent)]"
+            ></span>
+            <span class="flex min-w-0 flex-col justify-center leading-none">
+              <span class="relative block h-[15px] overflow-hidden">
+                <span class="block font-display text-[14px] font-bold tracking-[-0.025em] text-[var(--color-text)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-full">
+                  Emerging
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="block font-display text-[14px] font-bold tracking-[-0.025em] text-[var(--color-accent)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:-translate-y-full"
+                >
+                  Emerging
+                </span>
+              </span>
+              <span class="mt-[3px] flex items-center gap-1.5">
+                <span class="font-display text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-accent)] transition-colors duration-200 group-hover:text-[var(--color-text)]">
+                  Technologies
+                </span>
+                <span
+                  aria-hidden="true"
+                  class="hidden h-[1.5px] w-3 rounded-full bg-[var(--color-accent)]/40 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:w-6 group-hover:bg-[var(--color-accent)] sm:block"
+                ></span>
+              </span>
+            </span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+            {navLinks.map((link) => {
+              const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+              return (
+                <a
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'relative inline-flex h-10 items-center rounded-[10px] px-3.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
+                    active
+                      ? 'text-[var(--color-accent)]'
+                      : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)]/70 hover:text-[var(--color-text)]',
+                  ]}
+                >
+                  <span>{link.label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      class="absolute inset-x-3.5 bottom-[5px] h-[1.5px] rounded-full bg-[var(--color-accent)]"
+                    ></span>
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div class="flex items-center gap-1.5 md:justify-self-end">
+            <a
+              data-auth-admin-link
+              href="/admin"
+              class="hidden h-9 items-center rounded-[9px] border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/8 px-2.5 font-display text-xs font-medium text-[var(--color-accent)] transition-colors hover:bg-[var(--color-accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            >
+              Admin
+            </a>
+            <a
+              data-auth-user-pill
+              href="/profile"
+              class="hidden max-w-[150px] truncate rounded-[9px] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-accent)]"
+            ></a>
+            <button
+              type="button"
+              data-auth-signout-btn
+              class="hidden h-10 cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-3.5 text-[13px] font-medium text-[var(--color-text)] transition-colors duration-150 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            >
+              Sign out
+            </button>
+            <a
+              data-auth-signin-link
+              href="/login"
+              class="hidden h-10 items-center rounded-[10px] bg-[var(--color-text)] px-4 font-display text-[13px] font-medium text-[var(--color-bg)] transition-colors duration-150 hover:bg-[var(--color-accent)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] sm:inline-flex"
+            >
+              Sign in
+            </a>
+
+            <button
+              type="button"
+              data-mobile-nav-toggle
+              aria-expanded="false"
+              aria-controls="mobile-nav-drawer"
+              aria-label="Toggle navigation menu"
+              class="etc-spring-press relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--color-surface-elevated)]/80 text-[var(--color-text)] transition-colors duration-150 hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] md:hidden"
+            >
+              <svg
+                data-icon-open
+                data-active="true"
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                class="etc-icon-swap absolute h-4 w-4"
+              >
+                <path d="M4 7h12M4 13h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <svg
+                data-icon-close
+                data-active="false"
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                class="etc-icon-swap absolute h-4 w-4"
+              >
+                <path d="M5.5 5.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div
+          aria-hidden="true"
+          data-header-scroll-bar
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-[var(--color-accent)]/75 transition-transform duration-75"
+        ></div>
+      </div>
+
+      <div
+        id="mobile-nav-drawer"
+        data-mobile-nav-drawer
+        class="etc-mask-reveal mt-2 hidden rounded-[14px] bg-[var(--color-surface)] p-1.5 ring-1 ring-[var(--color-text)]/10 shadow-[0_2px_2px_rgba(22,21,19,0.04),0_8px_16px_rgba(22,21,19,0.06),0_24px_48px_rgba(22,21,19,0.1)] md:hidden"
+      >
+        <nav aria-label="Mobile" class="flex flex-col gap-0.5">
+          {navLinks.map((link) => {
+            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <a
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'flex items-center justify-between rounded-[10px] px-3.5 py-2.5 text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-[var(--color-surface-elevated)] text-[var(--color-accent)]'
+                    : 'text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]/60',
+                ]}
+              >
+                <span>{link.label}</span>
+              </a>
+            );
+          })}
+          <a
+            data-auth-mobile-profile
+            href="/profile"
+            class="mt-1 hidden items-center justify-between rounded-[10px] px-3.5 py-2.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]/60"
+          >
+            <span>My Profile</span>
+            <span class="text-xs text-[var(--color-text-muted)]">Account</span>
+          </a>
+          <a
+            data-auth-mobile-admin
+            href="/admin"
+            class="hidden items-center justify-between rounded-[10px] px-3.5 py-2.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-surface-elevated)]/60"
+          >
+            <span>Admin Studio</span>
+            <span class="text-xs">Staff</span>
+          </a>
+          <a
+            data-auth-mobile-signin
+            href="/login"
+            class="mt-1 flex h-11 items-center justify-center rounded-[10px] bg-[var(--color-text)] px-4 font-display text-sm font-medium text-[var(--color-bg)] transition-colors hover:bg-[var(--color-accent)]"
+          >
+            Sign in
+          </a>
+          <button
+            type="button"
+            data-auth-mobile-signout
+            class="mt-1 hidden h-11 w-full cursor-pointer items-center justify-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-4 text-sm font-medium text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
+          >
+            Sign out
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <script is:inline>
+      (() => {
+        const header = document.querySelector('[data-hero-header]');
+        const toggle = document.querySelector('[data-mobile-nav-toggle]');
+        const drawer = document.querySelector('[data-mobile-nav-drawer]');
+        const bar = document.querySelector('[data-header-scroll-bar]');
+
+        if (bar) {
+          const updateScrollBar = () => {
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const pct = Math.max(0, Math.min(1, window.scrollY / max));
+            bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+          };
+          updateScrollBar();
+          window.addEventListener('scroll', updateScrollBar, { passive: true });
+        }
+
+        if (!header || !toggle || !drawer) return;
+
+        const openIcon = toggle.querySelector('[data-icon-open]');
+        const closeIcon = toggle.querySelector('[data-icon-close]');
+
+        const setOpen = (next) => {
+          toggle.setAttribute('aria-expanded', String(next));
+          drawer.classList.toggle('hidden', !next);
+          openIcon?.setAttribute('data-active', next ? 'false' : 'true');
+          closeIcon?.setAttribute('data-active', next ? 'true' : 'false');
+          const mainContent = document.getElementById('main-content');
+          if (mainContent) {
+            mainContent.classList.toggle('opacity-55', next);
+            mainContent.classList.toggle('transition-opacity', true);
+            mainContent.classList.toggle('duration-200', true);
+          }
+        };
+
+        toggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+        });
+
+        drawer.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => setOpen(false));
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!header.contains(e.target)) setOpen(false);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setOpen(false);
+        });
+      })();
+    </script>
+
+    <main id="main-content" class={`relative z-10 flex-1 ${requireAuth ? 'invisible' : ''}`}>
+      <slot />
+    </main>
+
+    <footer data-auth-workspace class="hidden border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div class="mx-auto max-w-6xl px-6 py-12 sm:px-10">
+        <div class="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <img
+                src="/brand/etc.jpg"
+                alt="Emerging Technologies Club"
+                width="40"
+                height="40"
+                class="h-10 w-10 rounded-[10px] object-cover ring-1 ring-[var(--color-text)]/10"
+                loading="lazy"
+              />
+              <img
+                src="/brand/de.jpg"
+                alt="Department of Data Engineering"
+                width="40"
+                height="40"
+                class="h-10 w-10 rounded-[10px] object-cover ring-1 ring-[var(--color-text)]/10"
+                loading="lazy"
+              />
+              <img
+                src="/brand/mansas.jpg"
+                alt="MVGR College of Engineering (A) MANSAS"
+                width="40"
+                height="40"
+                class="h-10 w-10 rounded-[10px] bg-white object-contain p-1 ring-1 ring-[var(--color-text)]/10"
+                loading="lazy"
+              />
+            </div>
+            <div class="space-y-1">
+              <p class="font-display text-base font-semibold text-[var(--color-text)]">
+                Emerging Technologies Club
+              </p>
+              <p class="text-xs text-[var(--color-text-muted)]">
+                Department of Data Engineering, MVGR College of Engineering (A)
+              </p>
+            </div>
+          </div>
+
+          <nav aria-label="Footer" class="flex flex-wrap items-center gap-6 text-xs font-medium text-[var(--color-text-muted)]">
+            {navLinks.map((link) => (
+              <a
+                href={link.href}
+                class="transition-colors hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+              >
+                {link.label}
+              </a>
+            ))}
+            <a
+              href="/login"
+              class="text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+            >
+              Sign in
+            </a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Sign-out confirmation popup -->
+    <div
+      id="signout-confirm-modal"
+      data-signout-modal
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="signout-modal-title"
+      aria-describedby="signout-modal-desc"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-[#161513]/45 p-4"
+    >
+      <div
+        data-signout-panel
+        class="etc-mask-reveal w-full max-w-sm rounded-[16px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-6 shadow-[0_12px_36px_rgba(22,21,19,0.22)]"
+      >
+        <h2
+          id="signout-modal-title"
+          class="font-display text-lg font-semibold tracking-[-0.02em] text-[var(--color-text)]"
+        >
+          Sign out?
+        </h2>
+        <p
+          id="signout-modal-desc"
+          class="mt-2 text-sm leading-relaxed text-[var(--color-text-muted)]"
+        >
+          You will be returned to the home page and need to sign back in to access member or studio workspaces.
+        </p>
+        <div class="mt-6 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            data-signout-cancel
+            class="etc-spring-press inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 text-sm font-medium text-[var(--color-text)] transition-colors hover:border-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          >
+            Stay
+          </button>
+          <button
+            type="button"
+            data-signout-confirm
+            class="etc-spring-press inline-flex h-10 cursor-pointer items-center rounded-[10px] bg-[var(--color-crimson)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#7f2320] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-crimson)]"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      import { getSupabaseClient } from '../lib/supabase/client';
+      import { signOutUser } from '../lib/clay/authService';
+      import { devPerf } from '../lib/perf/devPerfMonitor';
+      import { initCapacitorBridge } from '../lib/platform/capacitorBridge';
+
+      initCapacitorBridge();
+      if (import.meta.env.DEV) {
+        devPerf.init();
+      }
+
+      const pill = document.querySelector<HTMLElement>('[data-auth-user-pill]');
+      const adminLink = document.querySelector<HTMLElement>('[data-auth-admin-link]');
+      const signInDesktop = document.querySelector<HTMLElement>('[data-auth-signin-link]');
+      const signOutDesktop = document.querySelector<HTMLElement>('[data-auth-signout-btn]');
+      const mobileProfile = document.querySelector<HTMLElement>('[data-auth-mobile-profile]');
+      const mobileAdmin = document.querySelector<HTMLElement>('[data-auth-mobile-admin]');
+      const signInMobile = document.querySelector<HTMLElement>('[data-auth-mobile-signin]');
+      const signOutMobile = document.querySelector<HTMLElement>('[data-auth-mobile-signout]');
+
+      const renderAuthState = (
+        user: { id?: string; email?: string; user_metadata?: Record<string, unknown> } | null,
+        role: string | null = null,
+      ) => {
+        const signedIn = Boolean(user);
+        const isAdmin = signedIn && (role === 'admin' || role === 'mentor');
+        const displayName =
+          (user?.user_metadata?.name as string | undefined) ||
+          (user?.user_metadata?.full_name as string | undefined) ||
+          user?.email?.split('@')[0] ||
+          '';
+
+        const requiresAuth = document.body.dataset.requireAuth === 'true';
+        const mainEl = document.getElementById('main-content');
+        if (signedIn) {
+          mainEl?.classList.remove('invisible');
+          document.querySelectorAll('[data-auth-workspace]').forEach((el) => {
+            el.classList.remove('hidden');
+          });
+        } else if (!requiresAuth) {
+          document.querySelectorAll('[data-auth-workspace]').forEach((el) => {
+            el.classList.add('hidden');
+          });
+        }
+
+        if (pill) {
+          pill.textContent = signedIn ? displayName : '';
+          pill.classList.toggle('hidden', true);
+          pill.classList.toggle('sm:inline-flex', signedIn);
+        }
+        if (adminLink) {
+          adminLink.classList.toggle('hidden', true);
+          adminLink.classList.toggle('sm:inline-flex', isAdmin);
+        }
+        if (signInDesktop) {
+          signInDesktop.classList.toggle('hidden', true);
+          signInDesktop.classList.toggle('sm:inline-flex', !signedIn);
+        }
+        if (signOutDesktop) {
+          signOutDesktop.classList.toggle('hidden', !signedIn);
+          signOutDesktop.classList.toggle('sm:inline-flex', signedIn);
+        }
+        if (mobileProfile) {
+          mobileProfile.classList.toggle('hidden', !signedIn);
+          mobileProfile.classList.toggle('flex', signedIn);
+        }
+        if (mobileAdmin) {
+          mobileAdmin.classList.toggle('hidden', !isAdmin);
+          mobileAdmin.classList.toggle('flex', isAdmin);
+        }
+        if (signInMobile) {
+          signInMobile.classList.toggle('hidden', signedIn);
+        }
+        if (signOutMobile) {
+          signOutMobile.classList.toggle('hidden', !signedIn);
+          signOutMobile.classList.toggle('flex', signedIn);
+        }
+      };
+
+      const NAV_HINT_KEY = 'etc_nav_hint_v1';
+
+      const syncNavHint = (signedIn: boolean, displayName: string, role: string | null) => {
+        try {
+          if (!signedIn) {
+            localStorage.removeItem(NAV_HINT_KEY);
+          } else {
+            localStorage.setItem(NAV_HINT_KEY, JSON.stringify({ name: displayName, role }));
+          }
+        } catch {
+          // ignore storage quota errors
+        }
+      };
+
+      // Hydrate header controls synchronously from local hint so right-hand controls never pop in late
+      try {
+        const rawHint = localStorage.getItem(NAV_HINT_KEY);
+        if (rawHint) {
+          const hint = JSON.parse(rawHint) as { name?: string; role?: string | null };
+          const isAdminHint = hint.role === 'admin' || hint.role === 'mentor';
+          if (pill && hint.name) {
+            pill.textContent = hint.name;
+            pill.classList.add('sm:inline-flex');
+          }
+          if (adminLink && isAdminHint) {
+            adminLink.classList.add('sm:inline-flex');
+          }
+          if (signInDesktop) {
+            signInDesktop.classList.remove('sm:inline-flex');
+          }
+          if (signOutDesktop) {
+            signOutDesktop.classList.add('sm:inline-flex');
+          }
+        }
+      } catch {
+        // ignore invalid JSON
+      }
+
+      const supabase = getSupabaseClient();
+      const syncSessionAndRole = async (
+        user: { id?: string; email?: string; user_metadata?: Record<string, unknown> } | null,
+      ) => {
+        if (!user?.id || !supabase) {
+          syncNavHint(false, '', null);
+          renderAuthState(null, null);
+          if (document.body.dataset.requireAuth === 'true') {
+            const target = window.location.pathname + window.location.search;
+            window.location.replace('/login?next=' + encodeURIComponent(target));
+          }
+          return;
+        }
+        const { data: prof } = await supabase
+          .from('profiles')
+          .select('name, role')
+          .eq('id', user.id)
+          .maybeSingle();
+        const resolvedName =
+          prof?.name ||
+          (user.user_metadata?.name as string | undefined) ||
+          (user.user_metadata?.full_name as string | undefined) ||
+          user.email?.split('@')[0] ||
+          '';
+        const resolvedRole = prof?.role ?? 'candidate';
+        syncNavHint(true, resolvedName, resolvedRole);
+        renderAuthState(
+          {
+            ...user,
+            user_metadata: {
+              ...user.user_metadata,
+              name: resolvedName,
+            },
+          },
+          resolvedRole,
+        );
+      };
+
+      if (supabase) {
+        void supabase.auth.getSession().then(({ data }) => {
+          void syncSessionAndRole(data.session?.user ?? null);
+        });
+        window.addEventListener('etc:auth-changed', (ev) => {
+          const detail = (
+            ev as CustomEvent<{
+              session?: {
+                user?: { id?: string; email?: string; user_metadata?: Record<string, unknown> };
+              } | null;
+            }>
+          ).detail;
+          void syncSessionAndRole(detail?.session?.user ?? null);
+        });
+      }
+
+      const signOutModal = document.querySelector<HTMLElement>('[data-signout-modal]');
+      const signOutCancel = document.querySelector<HTMLButtonElement>('[data-signout-cancel]');
+      const signOutConfirm = document.querySelector<HTMLButtonElement>('[data-signout-confirm]');
+      const mainContentEl = document.getElementById('main-content');
+      let signingOut = false;
+
+      const closeSignOutModal = () => {
+        if (!signOutModal || signingOut) return;
+        signOutModal.classList.add('hidden');
+        signOutModal.classList.remove('flex');
+        mainContentEl?.classList.remove('opacity-55');
+      };
+
+      const openSignOutModal = () => {
+        if (!signOutModal) return;
+        // Close mobile drawer if open so modal owns full visual focus
+        const drawer = document.querySelector<HTMLElement>('[data-mobile-nav-drawer]');
+        const toggle = document.querySelector<HTMLElement>('[data-mobile-nav-toggle]');
+        if (drawer && toggle && toggle.getAttribute('aria-expanded') === 'true') {
+          toggle.setAttribute('aria-expanded', 'false');
+          drawer.classList.add('hidden');
+          toggle.querySelector('[data-icon-open]')?.setAttribute('data-active', 'true');
+          toggle.querySelector('[data-icon-close]')?.setAttribute('data-active', 'false');
+        }
+        signOutModal.classList.remove('hidden');
+        signOutModal.classList.add('flex');
+        mainContentEl?.classList.add('opacity-55', 'transition-opacity', 'duration-200');
+        signOutCancel?.focus();
+      };
+
+      const confirmSignOut = async () => {
+        if (signingOut) return;
+        signingOut = true;
+        if (signOutConfirm) {
+          signOutConfirm.disabled = true;
+          signOutConfirm.textContent = 'Signing out…';
+        }
+        if (signOutCancel) signOutCancel.disabled = true;
+
+        await signOutUser();
+        renderAuthState(null, null);
+        window.location.replace('/');
+      };
+
+      signOutDesktop?.addEventListener('click', openSignOutModal);
+      signOutMobile?.addEventListener('click', openSignOutModal);
+      signOutCancel?.addEventListener('click', closeSignOutModal);
+      signOutConfirm?.addEventListener('click', () => {
+        void confirmSignOut();
+      });
+      signOutModal?.addEventListener('click', (ev) => {
+        if (ev.target === signOutModal) closeSignOutModal();
+      });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && signOutModal && !signOutModal.classList.contains('hidden')) {
+          closeSignOutModal();
+        }
+      });
+    </script>
+  </body>
+</html>

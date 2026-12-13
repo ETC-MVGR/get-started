@@ -1,0 +1,16 @@
+---
+import ClayAuthLayout from '../layouts/ClayAuthLayout.astro';
+import ClayAuthStage from '../components/auth/ClayAuthStage.svelte';
+import manifestJson from '../../public/frames/manifest.json';
+import type { ClayManifest } from '../lib/clay/ClayFramePlayer';
+
+const manifest = manifestJson as ClayManifest;
+---
+
+<ClayAuthLayout
+  title="Register — Emerging Technologies Club"
+  description="Register your ETC account by writing your sheet and filing it in."
+  backgroundHex={manifest.backgroundHex}
+>
+  <ClayAuthStage mode="register" manifest={manifest} client:load />
+</ClayAuthLayout>

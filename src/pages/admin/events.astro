@@ -1,0 +1,8 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminEventsPage from '../../components/admin/AdminEventsPage.svelte';
+---
+
+<AdminLayout title="Events CMS | ETC Admin Panel" activeSection="events">
+  <AdminEventsPage client:only="svelte" />
+</AdminLayout>

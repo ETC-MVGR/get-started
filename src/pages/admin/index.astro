@@ -1,0 +1,8 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminStudioPage from '../../components/admin/AdminStudioPage.svelte';
+---
+
+<AdminLayout title="Admin Control Plane — Emerging Technologies Club" activeSection="studio">
+  <AdminStudioPage client:only="svelte" />
+</AdminLayout>

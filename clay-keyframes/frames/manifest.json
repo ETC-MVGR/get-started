@@ -1,0 +1,86 @@
+{
+  "project": "Clay keyframes for student community login/register animation",
+  "style_reference": "clay-keyframes/refs/3d-render-afro-businessman-character-pose.png",
+  "target_resolution": "2048x1152",
+  "target_background_hex": "#F4EFE6",
+  "safe_margin_requirement_pct": 12,
+  "frames": [
+    {
+      "file": "K1_paper_above.png",
+      "role": "base_frame",
+      "source_image": "clay-keyframes/refs/3d-render-afro-businessman-character-pose.png (style/material/folder/lighting reference only; character excluded)",
+      "raw_artifact": "k1_paper_above_raw_1797144341118.jpg",
+      "prompt": "Generate K1_paper_above.png (16:9 claymorphism 3D render on flat solid #F4EFE6 background; soft matte clay, rounded bevels, soft studio lighting, gentle contact shadows). Show ONE clay hand (wrist and short pale blue-slate sleeve cuff only, no body or face) holding an open warm golden-yellow clay folder containing 3 clay-white papers from below. Floating above the folder, tilted ~20 degrees and gently curled, is ONE blank cream sheet with two round punched holes along the left edge, a slightly torn perforated left edge, a faint horizontal center crease, and ZERO text/writing/lines.",
+      "model": "Nano Banana (built-in generate_image; exact model ID string not exposed by tool)",
+      "seed": null,
+      "seed_note": "Not exposed in generate_image tool output",
+      "post_processing": "Scaled subject cleanly onto 2048x1152 #F4EFE6 PNG canvas (LANCZOS) so top/bottom/left/right margins exceed 12% and background noise is feathered cleanly to #F4EFE6."
+    },
+    {
+      "file": "K0_empty.png",
+      "role": "edited_from_K1",
+      "source_image": "clay-keyframes/frames/K1_paper_above.png",
+      "raw_artifact": "k0_empty_1797144442647.jpg",
+      "prompt": "Image-to-image edit on K1_paper_above.png (16:9): keep camera, zoom, flat #F4EFE6 background, studio lighting, brown clay hand, pale blue-slate sleeve cuff, open warm yellow clay folder, and 3 stacked clay-white papers identical; completely remove the floating blank cream sheet above the folder.",
+      "model": "Nano Banana (built-in generate_image; exact model ID string not exposed by tool)",
+      "seed": null,
+      "seed_note": "Not exposed in generate_image tool output",
+      "post_processing": "Resized 1344x756 -> 2048x1152 PNG (LANCZOS) and feathered background JPEG variance to exact flat #F4EFE6."
+    },
+    {
+      "file": "K2_paper_entering.png",
+      "role": "edited_from_K1",
+      "source_image": "clay-keyframes/frames/K1_paper_above.png",
+      "raw_artifact": "k2_paper_entering_1797144516724.jpg",
+      "prompt": "Image-to-image edit on K1_paper_above.png (16:9): keep camera, framing, #F4EFE6 background, lighting, hand, sleeve cuff, and yellow folder identical; move the blank perforated two-hole cream sheet downward so it is half-inserted upright between the parted 2nd and 3rd clay-white papers in the stack, with zero text.",
+      "model": "Nano Banana (built-in generate_image; exact model ID string not exposed by tool)",
+      "seed": null,
+      "seed_note": "Not exposed in generate_image tool output",
+      "post_processing": "Resized 1344x756 -> 2048x1152 PNG (LANCZOS) and feathered background JPEG variance to exact flat #F4EFE6."
+    },
+    {
+      "file": "K3_paper_filed.png",
+      "role": "edited_from_K1",
+      "source_image": "clay-keyframes/frames/K1_paper_above.png",
+      "raw_artifact": "k3_paper_filed_1797144443940.jpg",
+      "prompt": "Image-to-image edit on K1_paper_above.png (16:9): keep camera, framing, #F4EFE6 background, lighting, hand, sleeve cuff, and yellow folder identical; file the blank cream sheet fully inside the middle of the stack between papers 2 and 3 so only its top edge is visible, papers aligned, folder settled, zero floating sheet and zero text.",
+      "model": "Nano Banana (built-in generate_image; exact model ID string not exposed by tool)",
+      "seed": null,
+      "seed_note": "Not exposed in generate_image tool output",
+      "post_processing": "Resized 1344x756 -> 2048x1152 PNG (LANCZOS) and feathered background JPEG variance to exact flat #F4EFE6."
+    },
+    {
+      "file": "K4_paper_rejected.png",
+      "role": "edited_from_K1",
+      "source_image": "clay-keyframes/frames/K1_paper_above.png",
+      "raw_artifact": "k4_paper_rejected_1797144442094.jpg",
+      "prompt": "Image-to-image edit on K1_paper_above.png (16:9): keep camera, framing, #F4EFE6 background, lighting, hand, sleeve cuff, yellow folder, and 3 inner papers identical; push the blank perforated two-hole cream sheet back out half above the folder, tilted ~30 degrees and slightly crumpled/wavy-bent in soft clay, zero text.",
+      "model": "Nano Banana (built-in generate_image; exact model ID string not exposed by tool)",
+      "seed": null,
+      "seed_note": "Not exposed in generate_image tool output",
+      "post_processing": "Resized 1344x756 -> 2048x1152 PNG (LANCZOS) and feathered background JPEG variance to exact flat #F4EFE6."
+    },
+    {
+      "file": "K5_lookup_start.png",
+      "role": "edited_from_K1",
+      "source_image": "clay-keyframes/frames/K1_paper_above.png",
+      "raw_artifact": "k5_lookup_start_v3_1797144487537.jpg",
+      "prompt": "Image-to-image edit on K1_paper_above.png (16:9): keep camera, framing, #F4EFE6 background, lighting, hand, sleeve cuff, and yellow folder identical; fan the folder's inner papers open and lift ONE blank perforated two-hole cream sheet partway out of the stack, zero text.",
+      "model": "Nano Banana (built-in generate_image; exact model ID string not exposed by tool)",
+      "seed": null,
+      "seed_note": "Not exposed in generate_image tool output",
+      "post_processing": "Resized 1344x756 -> 2048x1152 PNG (LANCZOS) and feathered background JPEG variance to exact flat #F4EFE6."
+    },
+    {
+      "file": "K6_lookup_stamped.png",
+      "role": "derived_from_K5_fallback",
+      "source_image": "clay-keyframes/frames/K5_lookup_start.png (anchored to K1_paper_above.png)",
+      "raw_artifact": null,
+      "prompt": "Lifted paper held up above fanned folder papers with a plain matte red rounded-rectangle stamp mark pressed onto the sheet face and ZERO text on the stamp.",
+      "model": "Deterministic Python/PIL/NumPy perspective composite over K5_lookup_start.png (fallback because Nano Banana generate_image hit HTTP 429 RESOURCE_EXHAUSTED, ~4h55m reset)",
+      "seed": 7,
+      "seed_note": "Deterministic NumPy grain RNG seed 7",
+      "post_processing": "Perspective-warped plain crimson rounded-rectangle rubber-stamp mark blended onto K5_lookup_start.png upper paper face using local paper luminance."
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+---
+import '../styles/global.css';
+import EditorialMotionBackdrop from '../components/ui/EditorialMotionBackdrop.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeSection?: 'studio' | 'events';
+}
+
+const {
+  title = 'Admin Panel — Emerging Technologies Club',
+  description = 'Restricted staff control plane for managing events, integrated workflows, task reviews, and audit logs.',
+  activeSection = 'studio',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <link rel="icon" type="image/jpeg" href="/brand/etc.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const hasToken = Object.keys(localStorage).some((k) => {
+            if (!k.startsWith('sb-') || !k.endsWith('-auth-token')) return false;
+            const raw = localStorage.getItem(k);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw);
+            return Boolean(parsed?.access_token || parsed?.currentSession?.access_token);
+          });
+          if (!hasToken) {
+            const target = window.location.pathname + window.location.search;
+            window.location.replace('/login?next=' + encodeURIComponent(target));
+          }
+        } catch {
+          window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));
+        }
+      })();
+    </script>
+  </head>
+  <body class="relative min-h-dvh bg-[var(--color-bg)] text-[var(--color-text)] antialiased">
+    <EditorialMotionBackdrop />
+    <a
+      href="#admin-main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-[var(--color-accent)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Skip to admin workspace
+    </a>
+
+    <!-- Dedicated Admin Panel Top Chrome (isolated from public student navigation) -->
+    <header class="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <a
+            href="/admin"
+            class="flex items-center gap-2.5 rounded-[10px] pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          >
+            <img
+              src="/brand/etc.jpg"
+              alt="Emerging Technologies Club"
+              width="32"
+              height="32"
+              class="h-8 w-8 rounded-[8px] object-cover ring-1 ring-[var(--color-text)]/10"
+            />
+            <span class="font-display text-sm font-bold tracking-[-0.02em] text-[var(--color-text)]">
+              ETC Admin Panel
+            </span>
+          </a>
+          <span class="hidden h-4 w-px bg-[var(--color-border-strong)] sm:inline-block" aria-hidden="true"></span>
+          <nav aria-label="Admin routes" class="hidden items-center gap-1 sm:flex">
+            <a
+              href="/admin"
+              aria-current={activeSection === 'studio' ? 'page' : undefined}
+              class:list={[
+                'rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors',
+                activeSection === 'studio'
+                  ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+                  : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]',
+              ]}
+            >
+              Control Plane
+            </a>
+            <a
+              href="/admin/events"
+              aria-current={activeSection === 'events' ? 'page' : undefined}
+              class:list={[
+                'rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors',
+                activeSection === 'events'
+                  ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+                  : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]',
+              ]}
+            >
+              Events CMS
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="/events"
+            class="hidden h-8 items-center rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-xs font-medium text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sm:inline-flex"
+          >
+            Public Site
+          </a>
+          <span
+            data-admin-user-pill
+            class="hidden max-w-[160px] truncate rounded-[8px] bg-[var(--color-surface-elevated)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text)] sm:inline-block"
+          ></span>
+          <button
+            type="button"
+            data-admin-signout-btn
+            class="inline-flex h-8 cursor-pointer items-center rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-crimson)] hover:text-[var(--color-crimson)]"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile 1-tap Admin Panel navigation bar -->
+      <nav aria-label="Mobile admin routes" class="flex items-center gap-1.5 border-t border-[var(--color-border)] px-4 py-2 sm:hidden">
+        <a
+          href="/admin"
+          aria-current={activeSection === 'studio' ? 'page' : undefined}
+          class:list={[
+            'rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors',
+            activeSection === 'studio'
+              ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+              : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)]',
+          ]}
+        >
+          Control Plane
+        </a>
+        <a
+          href="/admin/events"
+          aria-current={activeSection === 'events' ? 'page' : undefined}
+          class:list={[
+            'rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors',
+            activeSection === 'events'
+              ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+              : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)]',
+          ]}
+        >
+          Events CMS
+        </a>
+        <a
+          href="/events"
+          class="ml-auto rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-muted)]"
+        >
+          Public Site
+        </a>
+      </nav>
+    </header>
+
+    <main id="admin-main" class="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <slot />
+    </main>
+
+    <script>
+      import { getSupabaseClient } from '../lib/supabase/client';
+      import { signOutUser } from '../lib/clay/authService';
+      import { devPerf } from '../lib/perf/devPerfMonitor';
+      import { initCapacitorBridge } from '../lib/platform/capacitorBridge';
+
+      initCapacitorBridge();
+      if (import.meta.env.DEV) {
+        devPerf.init();
+      }
+
+      const pill = document.querySelector<HTMLElement>('[data-admin-user-pill]');
+      const signOutBtn = document.querySelector<HTMLButtonElement>('[data-admin-signout-btn]');
+
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        void supabase.auth.getSession().then(async ({ data }) => {
+          const user = data.session?.user;
+          if (!user) {
+            window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));
+            return;
+          }
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('name, role')
+            .eq('id', user.id)
+            .maybeSingle();
+
+          if (!prof || (prof.role !== 'admin' && prof.role !== 'mentor')) {
+            window.location.replace('/events');
+            return;
+          }
+
+          if (pill) {
+            pill.textContent = `${prof.name || user.email || 'Staff'} (${prof.role})`;
+          }
+        });
+      }
+
+      signOutBtn?.addEventListener('click', async () => {
+        signOutBtn.disabled = true;
+        signOutBtn.textContent = 'Signing out…';
+        await signOutUser();
+        window.location.replace('/login');
+      });
+    </script>
+  </body>
+</html>

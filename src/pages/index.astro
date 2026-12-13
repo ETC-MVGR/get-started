@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScrollSingularityHero from '../components/hero/ScrollSingularityHero.svelte';
+
+const directoryRows = [
+  {
+    category: 'Events',
+    title: 'Workshops and hackathons',
+    desc: 'Register with live seat limits, automatic waitlist movement, and QR check-in at the venue.',
+    href: '/events',
+  },
+  {
+    category: 'Workflows',
+    title: 'Catch-up guides',
+    desc: 'Follow ordered instructions published after each session and submit work for mentor review.',
+    href: '/workflows',
+  },
+  {
+    category: 'Credentials',
+    title: 'Verifiable certificates',
+    desc: 'Download signed PDF certificates once attendance, assigned tasks, and anonymous feedback are complete.',
+    href: '/verify',
+  },
+];
+---
+
+<BaseLayout title="Emerging Technologies Club" heroHeaderFade={true} requireAuth={false}>
+  <ScrollSingularityHero client:load />
+
+  <section data-auth-workspace class="hidden mx-auto max-w-6xl px-5 py-16 sm:px-10 sm:py-24">
+    <div class="flex flex-col justify-between gap-3 border-b border-[var(--color-border-strong)] pb-6 sm:flex-row sm:items-end">
+      <h2
+        class="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--color-text)] sm:text-3xl"
+        style="text-wrap:balance;"
+      >
+        Built by mentors, handed forward every year
+      </h2>
+      <p class="text-xs font-medium text-[var(--color-text-muted)]">
+        Department of Data Engineering, MVGR
+      </p>
+    </div>
+
+    <div class="divide-y divide-[var(--color-border)]">
+      {directoryRows.map((row) => (
+        <a
+          href={row.href}
+          class="group grid items-baseline gap-3 py-7 transition-colors duration-150 hover:bg-[var(--color-surface-elevated)]/65 sm:px-4 md:grid-cols-12 md:gap-6 md:py-9 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+        >
+          <span class="text-xs font-medium text-[var(--color-accent)] md:col-span-3">
+            {row.category}
+          </span>
+
+          <h3 class="text-xl font-semibold tracking-[-0.02em] text-[var(--color-text)] transition-colors duration-150 group-hover:text-[var(--color-accent)] sm:text-2xl md:col-span-4">
+            {row.title}
+          </h3>
+
+          <p class="text-sm leading-relaxed text-[var(--color-text-muted)] md:col-span-5" style="text-wrap:pretty;">
+            {row.desc}
+          </p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

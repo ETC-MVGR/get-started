@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkflowsHubIsland from '../../components/workflows/WorkflowsHubIsland.svelte';
+import { listPublishedWorkflowsServer } from '../../lib/workflows/teachingService';
+
+const initialBundles = await listPublishedWorkflowsServer();
+---
+
+<BaseLayout title="Workflows — Emerging Technologies Club">
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-14">
+    <div class="border-b border-[var(--color-border)] pb-6">
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--color-text)]">
+        Catch-Up Workflows and Tasks
+      </h1>
+      <p class="mt-2 max-w-2xl text-sm text-[var(--color-text-muted)]">
+        Ordered step-by-step guides published after each session so you can follow along, track progress, and submit work for mentor review.
+      </p>
+    </div>
+
+    <div class="mt-8">
+      <WorkflowsHubIsland initialBundles={initialBundles} client:load />
+    </div>
+  </section>
+</BaseLayout>

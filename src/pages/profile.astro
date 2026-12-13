@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileEditor from '../components/profile/ProfileEditor.svelte';
+---
+
+<BaseLayout title="Profile — Emerging Technologies Club">
+  <script is:inline>
+    (() => {
+      const checkSession = () => {
+        try {
+          const hasSession =
+            Boolean(localStorage.getItem('etc_auth_session')) ||
+            Object.keys(localStorage).some(
+              (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
+            );
+          if (!hasSession) {
+            window.location.replace('/login?next=' + encodeURIComponent('/profile'));
+          }
+        } catch {
+          window.location.replace('/login?next=' + encodeURIComponent('/profile'));
+        }
+      };
+      checkSession();
+      window.addEventListener('pageshow', (ev) => {
+        if (ev.persisted) checkSession();
+      });
+    })();
+  </script>
+  <section class="mx-auto max-w-5xl px-5 py-14 sm:px-8">
+    <h1 class="text-3xl font-bold tracking-[-0.03em] text-[var(--color-text)]">
+      Your Profile
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm text-[var(--color-text-muted)]">
+      Keep your campus details up to date and track your confirmed seats, workflows, and submissions.
+    </p>
+
+    <div class="mt-8">
+      <ProfileEditor client:load />
+    </div>
+  </section>
+</BaseLayout>

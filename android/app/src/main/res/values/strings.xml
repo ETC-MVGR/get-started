@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ETC Club</string>
+    <string name="title_activity_main">ETC Club</string>
+    <string name="package_name">com.etc.mvgr</string>
+    <string name="custom_url_scheme">com.etc.mvgr</string>
+</resources>

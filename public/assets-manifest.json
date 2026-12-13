@@ -1,0 +1,1946 @@
+{
+  "generatedAt": "2026-12-13T13:51:13.281Z",
+  "version": "db8b73af7be8",
+  "totalsMB": {
+    "heroActive": 0.386,
+    "clayDesktop": 2.844,
+    "clayMobile": 1.455,
+    "clayWebm": 0.585,
+    "brandAndScenes": 0.835,
+    "unusedOrLegacy": 39.745,
+    "apkCoreBundleMobile": 3.261
+  },
+  "unusedOrLegacy": [
+    {
+      "rel": "/hero/arm_human.png",
+      "bytes": 1544104,
+      "reason": "Superseded by active .webp cutout"
+    },
+    {
+      "rel": "/hero/arm_robotic.png",
+      "bytes": 1645301,
+      "reason": "Superseded by active .webp cutout"
+    },
+    {
+      "rel": "/models/hand.glb",
+      "bytes": 6589312,
+      "reason": "Legacy /scene-check model (excluded from APK bundle)"
+    },
+    {
+      "rel": "/models/mechanical_keyboard.glb",
+      "bytes": 16127936,
+      "reason": "Legacy /scene-check model (excluded from APK bundle)"
+    },
+    {
+      "rel": "/models/robotic_prosthetic_arm.glb",
+      "bytes": 15769484,
+      "reason": "Legacy /scene-check model (excluded from APK bundle)"
+    }
+  ],
+  "files": {
+    "/brand/de.jpg": {
+      "bytes": 70667,
+      "hash": "de0b4144e1ec"
+    },
+    "/brand/etc.jpg": {
+      "bytes": 36561,
+      "hash": "22faf589c1fc"
+    },
+    "/brand/mansas.jpg": {
+      "bytes": 99686,
+      "hash": "e81800a04119"
+    },
+    "/events/unlock-ai-2.webp": {
+      "bytes": 195908,
+      "hash": "55cfeae08914"
+    },
+    "/events/unlock-ai.webp": {
+      "bytes": 245526,
+      "hash": "3818ee6665ca"
+    },
+    "/favicon.ico": {
+      "bytes": 655,
+      "hash": "09d2ac08d8cc"
+    },
+    "/favicon.svg": {
+      "bytes": 749,
+      "hash": "2d7a310283d6"
+    },
+    "/frames/desktop/error/error_0001.webp": {
+      "bytes": 11794,
+      "hash": "b41f68bf457e"
+    },
+    "/frames/desktop/error/error_0002.webp": {
+      "bytes": 11902,
+      "hash": "089585b56115"
+    },
+    "/frames/desktop/error/error_0003.webp": {
+      "bytes": 11784,
+      "hash": "846024b6446e"
+    },
+    "/frames/desktop/error/error_0004.webp": {
+      "bytes": 11838,
+      "hash": "46d33a7f092f"
+    },
+    "/frames/desktop/error/error_0005.webp": {
+      "bytes": 11636,
+      "hash": "e4e14f8dd8d6"
+    },
+    "/frames/desktop/error/error_0006.webp": {
+      "bytes": 11290,
+      "hash": "ec05f53cb513"
+    },
+    "/frames/desktop/error/error_0007.webp": {
+      "bytes": 11254,
+      "hash": "c3f0410a8f03"
+    },
+    "/frames/desktop/error/error_0008.webp": {
+      "bytes": 11488,
+      "hash": "579bd93e07ea"
+    },
+    "/frames/desktop/error/error_0009.webp": {
+      "bytes": 11504,
+      "hash": "641fc564b552"
+    },
+    "/frames/desktop/error/error_0010.webp": {
+      "bytes": 11788,
+      "hash": "ef78d62c4186"
+    },
+    "/frames/desktop/error/error_0011.webp": {
+      "bytes": 11942,
+      "hash": "ed6ee7b24194"
+    },
+    "/frames/desktop/error/error_0012.webp": {
+      "bytes": 12114,
+      "hash": "ba6dbf43817a"
+    },
+    "/frames/desktop/error/error_0013.webp": {
+      "bytes": 12830,
+      "hash": "8c03eec1f913"
+    },
+    "/frames/desktop/error/error_0014.webp": {
+      "bytes": 12916,
+      "hash": "553e629dab15"
+    },
+    "/frames/desktop/error/error_0015.webp": {
+      "bytes": 13136,
+      "hash": "b916e14bd229"
+    },
+    "/frames/desktop/error/error_0016.webp": {
+      "bytes": 13272,
+      "hash": "e4aaed3ec0fe"
+    },
+    "/frames/desktop/error/error_0017.webp": {
+      "bytes": 13420,
+      "hash": "729689fef416"
+    },
+    "/frames/desktop/error/error_0018.webp": {
+      "bytes": 13276,
+      "hash": "7c530764f6fe"
+    },
+    "/frames/desktop/error/error_0019.webp": {
+      "bytes": 13654,
+      "hash": "f6503268218d"
+    },
+    "/frames/desktop/error/error_0020.webp": {
+      "bytes": 13446,
+      "hash": "1627dad837ff"
+    },
+    "/frames/desktop/error/error_0021.webp": {
+      "bytes": 13496,
+      "hash": "bac524fc9d31"
+    },
+    "/frames/desktop/error/error_0022.webp": {
+      "bytes": 13684,
+      "hash": "6c8de3a88080"
+    },
+    "/frames/desktop/error/error_0023.webp": {
+      "bytes": 13796,
+      "hash": "a95fa8d23b76"
+    },
+    "/frames/desktop/error/error_0024.webp": {
+      "bytes": 13632,
+      "hash": "e99e2c835d89"
+    },
+    "/frames/desktop/error/error_0025.webp": {
+      "bytes": 13560,
+      "hash": "ec65fa1f9281"
+    },
+    "/frames/desktop/error/error_0026.webp": {
+      "bytes": 13778,
+      "hash": "89ab18ae5845"
+    },
+    "/frames/desktop/error/error_0027.webp": {
+      "bytes": 13714,
+      "hash": "07aea82f12a5"
+    },
+    "/frames/desktop/error/error_0028.webp": {
+      "bytes": 13770,
+      "hash": "43a8ef121511"
+    },
+    "/frames/desktop/error/error_0029.webp": {
+      "bytes": 13750,
+      "hash": "15f5759e2126"
+    },
+    "/frames/desktop/error/error_0030.webp": {
+      "bytes": 13660,
+      "hash": "41c140e77f63"
+    },
+    "/frames/desktop/filing-a/filing-a_0001.webp": {
+      "bytes": 14086,
+      "hash": "7c80a8c12aa9"
+    },
+    "/frames/desktop/filing-a/filing-a_0002.webp": {
+      "bytes": 14104,
+      "hash": "107900f67d37"
+    },
+    "/frames/desktop/filing-a/filing-a_0003.webp": {
+      "bytes": 14102,
+      "hash": "9ca9476a4088"
+    },
+    "/frames/desktop/filing-a/filing-a_0004.webp": {
+      "bytes": 14078,
+      "hash": "7a24e006778d"
+    },
+    "/frames/desktop/filing-a/filing-a_0005.webp": {
+      "bytes": 14130,
+      "hash": "a79482bc6799"
+    },
+    "/frames/desktop/filing-a/filing-a_0006.webp": {
+      "bytes": 14174,
+      "hash": "b5353fb2b953"
+    },
+    "/frames/desktop/filing-a/filing-a_0007.webp": {
+      "bytes": 14124,
+      "hash": "42587281a1fd"
+    },
+    "/frames/desktop/filing-a/filing-a_0008.webp": {
+      "bytes": 14104,
+      "hash": "38fc02c4c3c4"
+    },
+    "/frames/desktop/filing-a/filing-a_0009.webp": {
+      "bytes": 14260,
+      "hash": "956426ede111"
+    },
+    "/frames/desktop/filing-a/filing-a_0010.webp": {
+      "bytes": 14282,
+      "hash": "bd722d675595"
+    },
+    "/frames/desktop/filing-a/filing-a_0011.webp": {
+      "bytes": 13956,
+      "hash": "ccd37533cae3"
+    },
+    "/frames/desktop/filing-a/filing-a_0012.webp": {
+      "bytes": 13866,
+      "hash": "ae3d49a4aa6d"
+    },
+    "/frames/desktop/filing-a/filing-a_0013.webp": {
+      "bytes": 13876,
+      "hash": "5d6aa0096b7b"
+    },
+    "/frames/desktop/filing-a/filing-a_0014.webp": {
+      "bytes": 13898,
+      "hash": "049549e2a351"
+    },
+    "/frames/desktop/filing-a/filing-a_0015.webp": {
+      "bytes": 13914,
+      "hash": "b639037cc9e9"
+    },
+    "/frames/desktop/filing-a/filing-a_0016.webp": {
+      "bytes": 13928,
+      "hash": "c57af56346de"
+    },
+    "/frames/desktop/filing-a/filing-a_0017.webp": {
+      "bytes": 13940,
+      "hash": "b42707c4c42d"
+    },
+    "/frames/desktop/filing-a/filing-a_0018.webp": {
+      "bytes": 13590,
+      "hash": "e5523be92112"
+    },
+    "/frames/desktop/filing-a/filing-a_0019.webp": {
+      "bytes": 13554,
+      "hash": "80f8b811257c"
+    },
+    "/frames/desktop/filing-a/filing-a_0020.webp": {
+      "bytes": 13670,
+      "hash": "38c8263f0c3e"
+    },
+    "/frames/desktop/filing-a/filing-a_0021.webp": {
+      "bytes": 13594,
+      "hash": "0a1b9c177746"
+    },
+    "/frames/desktop/filing-a/filing-a_0022.webp": {
+      "bytes": 13682,
+      "hash": "aec31c2e10e5"
+    },
+    "/frames/desktop/filing-a/filing-a_0023.webp": {
+      "bytes": 13646,
+      "hash": "636885254b6b"
+    },
+    "/frames/desktop/filing-a/filing-a_0024.webp": {
+      "bytes": 13624,
+      "hash": "bba6b6f425ab"
+    },
+    "/frames/desktop/filing-a/filing-a_0025.webp": {
+      "bytes": 13678,
+      "hash": "a4368cde40b2"
+    },
+    "/frames/desktop/filing-a/filing-a_0026.webp": {
+      "bytes": 13744,
+      "hash": "4a6a080a2468"
+    },
+    "/frames/desktop/filing-a/filing-a_0027.webp": {
+      "bytes": 13304,
+      "hash": "cbf820ed6c0e"
+    },
+    "/frames/desktop/filing-a/filing-a_0028.webp": {
+      "bytes": 13422,
+      "hash": "bad20675cd2e"
+    },
+    "/frames/desktop/filing-a/filing-a_0029.webp": {
+      "bytes": 13408,
+      "hash": "7e62e0833733"
+    },
+    "/frames/desktop/filing-a/filing-a_0030.webp": {
+      "bytes": 12986,
+      "hash": "288af829a83e"
+    },
+    "/frames/desktop/filing-a/filing-a_0031.webp": {
+      "bytes": 13128,
+      "hash": "a15c9cc5ccfe"
+    },
+    "/frames/desktop/filing-a/filing-a_0032.webp": {
+      "bytes": 13050,
+      "hash": "067b7bb473c8"
+    },
+    "/frames/desktop/filing-a/filing-a_0033.webp": {
+      "bytes": 12912,
+      "hash": "ab0436c27bb8"
+    },
+    "/frames/desktop/filing-a/filing-a_0034.webp": {
+      "bytes": 12712,
+      "hash": "05e0b9dfd636"
+    },
+    "/frames/desktop/filing-a/filing-a_0035.webp": {
+      "bytes": 12724,
+      "hash": "867290b89fe4"
+    },
+    "/frames/desktop/filing-a/filing-a_0036.webp": {
+      "bytes": 12736,
+      "hash": "3b0b7e09df8b"
+    },
+    "/frames/desktop/filing-a/filing-a_0037.webp": {
+      "bytes": 12546,
+      "hash": "66af3918ed28"
+    },
+    "/frames/desktop/filing-a/filing-a_0038.webp": {
+      "bytes": 12716,
+      "hash": "51b3d9af8c7d"
+    },
+    "/frames/desktop/filing-a/filing-a_0039.webp": {
+      "bytes": 12742,
+      "hash": "6f07124a788f"
+    },
+    "/frames/desktop/filing-a/filing-a_0040.webp": {
+      "bytes": 12796,
+      "hash": "5d5080a34767"
+    },
+    "/frames/desktop/filing-a/filing-a_0041.webp": {
+      "bytes": 12836,
+      "hash": "b08008270888"
+    },
+    "/frames/desktop/filing-a/filing-a_0042.webp": {
+      "bytes": 12842,
+      "hash": "47905bcf3594"
+    },
+    "/frames/desktop/filing-a/filing-a_0043.webp": {
+      "bytes": 12792,
+      "hash": "c4fd58b123ce"
+    },
+    "/frames/desktop/filing-a/filing-a_0044.webp": {
+      "bytes": 12902,
+      "hash": "0bb9a1a9a2f7"
+    },
+    "/frames/desktop/filing-a/filing-a_0045.webp": {
+      "bytes": 12882,
+      "hash": "8d5f4690bfe9"
+    },
+    "/frames/desktop/filing-b/filing-b_0001.webp": {
+      "bytes": 12286,
+      "hash": "9c3913ce1c07"
+    },
+    "/frames/desktop/filing-b/filing-b_0002.webp": {
+      "bytes": 12168,
+      "hash": "852806ab2469"
+    },
+    "/frames/desktop/filing-b/filing-b_0003.webp": {
+      "bytes": 12182,
+      "hash": "024bb3a4a9f4"
+    },
+    "/frames/desktop/filing-b/filing-b_0004.webp": {
+      "bytes": 12248,
+      "hash": "b1667c33954d"
+    },
+    "/frames/desktop/filing-b/filing-b_0005.webp": {
+      "bytes": 12130,
+      "hash": "e474409389e3"
+    },
+    "/frames/desktop/filing-b/filing-b_0006.webp": {
+      "bytes": 12062,
+      "hash": "ee057adc339c"
+    },
+    "/frames/desktop/filing-b/filing-b_0007.webp": {
+      "bytes": 11894,
+      "hash": "5c14138cf3ad"
+    },
+    "/frames/desktop/filing-b/filing-b_0008.webp": {
+      "bytes": 11860,
+      "hash": "cd3ea692e0ae"
+    },
+    "/frames/desktop/filing-b/filing-b_0009.webp": {
+      "bytes": 11916,
+      "hash": "aa02b3c09abf"
+    },
+    "/frames/desktop/filing-b/filing-b_0010.webp": {
+      "bytes": 11788,
+      "hash": "c88e4b874c85"
+    },
+    "/frames/desktop/filing-b/filing-b_0011.webp": {
+      "bytes": 11664,
+      "hash": "51d535240d73"
+    },
+    "/frames/desktop/filing-b/filing-b_0012.webp": {
+      "bytes": 11706,
+      "hash": "047e6cd414aa"
+    },
+    "/frames/desktop/filing-b/filing-b_0013.webp": {
+      "bytes": 11726,
+      "hash": "a6b058848faf"
+    },
+    "/frames/desktop/filing-b/filing-b_0014.webp": {
+      "bytes": 11580,
+      "hash": "b6f2a7b7aee8"
+    },
+    "/frames/desktop/filing-b/filing-b_0015.webp": {
+      "bytes": 11540,
+      "hash": "c415a9074225"
+    },
+    "/frames/desktop/filing-b/filing-b_0016.webp": {
+      "bytes": 11746,
+      "hash": "847adfe7170b"
+    },
+    "/frames/desktop/filing-b/filing-b_0017.webp": {
+      "bytes": 11498,
+      "hash": "26ecbb7d8029"
+    },
+    "/frames/desktop/filing-b/filing-b_0018.webp": {
+      "bytes": 11750,
+      "hash": "aabc7364ec3b"
+    },
+    "/frames/desktop/filing-b/filing-b_0019.webp": {
+      "bytes": 11808,
+      "hash": "2b6e3b72a4c4"
+    },
+    "/frames/desktop/filing-b/filing-b_0020.webp": {
+      "bytes": 11784,
+      "hash": "00af16e42396"
+    },
+    "/frames/desktop/filing-b/filing-b_0021.webp": {
+      "bytes": 11724,
+      "hash": "aa4097003451"
+    },
+    "/frames/desktop/filing-b/filing-b_0022.webp": {
+      "bytes": 11854,
+      "hash": "f32dc5d4a8c0"
+    },
+    "/frames/desktop/filing-b/filing-b_0023.webp": {
+      "bytes": 11830,
+      "hash": "12d1c1ee40c8"
+    },
+    "/frames/desktop/filing-b/filing-b_0024.webp": {
+      "bytes": 11554,
+      "hash": "6fbb3b4bc2e9"
+    },
+    "/frames/desktop/filing-b/filing-b_0025.webp": {
+      "bytes": 11486,
+      "hash": "80bb118c62d2"
+    },
+    "/frames/desktop/filing-b/filing-b_0026.webp": {
+      "bytes": 11578,
+      "hash": "d1d87675899b"
+    },
+    "/frames/desktop/filing-b/filing-b_0027.webp": {
+      "bytes": 11542,
+      "hash": "3a5823295fb8"
+    },
+    "/frames/desktop/filing-b/filing-b_0028.webp": {
+      "bytes": 11526,
+      "hash": "902436dc28be"
+    },
+    "/frames/desktop/filing-b/filing-b_0029.webp": {
+      "bytes": 11572,
+      "hash": "0cc4f89c3784"
+    },
+    "/frames/desktop/filing-b/filing-b_0030.webp": {
+      "bytes": 11654,
+      "hash": "0964cc0bf5c6"
+    },
+    "/frames/desktop/idle/idle_0001.webp": {
+      "bytes": 11202,
+      "hash": "8b348364ea46"
+    },
+    "/frames/desktop/idle/idle_0002.webp": {
+      "bytes": 11132,
+      "hash": "edac1d140323"
+    },
+    "/frames/desktop/idle/idle_0003.webp": {
+      "bytes": 11152,
+      "hash": "110f523db8e2"
+    },
+    "/frames/desktop/idle/idle_0004.webp": {
+      "bytes": 11094,
+      "hash": "a24b8ea5c190"
+    },
+    "/frames/desktop/idle/idle_0005.webp": {
+      "bytes": 11390,
+      "hash": "ca075cd3e793"
+    },
+    "/frames/desktop/idle/idle_0006.webp": {
+      "bytes": 11262,
+      "hash": "002077bc3746"
+    },
+    "/frames/desktop/idle/idle_0007.webp": {
+      "bytes": 11396,
+      "hash": "e9cfb9c462a8"
+    },
+    "/frames/desktop/idle/idle_0008.webp": {
+      "bytes": 11386,
+      "hash": "f131188547a9"
+    },
+    "/frames/desktop/idle/idle_0009.webp": {
+      "bytes": 11302,
+      "hash": "65835a7e5dfe"
+    },
+    "/frames/desktop/idle/idle_0010.webp": {
+      "bytes": 11494,
+      "hash": "7b0f5fdab62f"
+    },
+    "/frames/desktop/idle/idle_0011.webp": {
+      "bytes": 11328,
+      "hash": "bbfef275ba7e"
+    },
+    "/frames/desktop/idle/idle_0012.webp": {
+      "bytes": 11322,
+      "hash": "690049a415eb"
+    },
+    "/frames/desktop/idle/idle_0013.webp": {
+      "bytes": 11330,
+      "hash": "51567b71d8dd"
+    },
+    "/frames/desktop/idle/idle_0014.webp": {
+      "bytes": 11246,
+      "hash": "aff42d7c89e4"
+    },
+    "/frames/desktop/idle/idle_0015.webp": {
+      "bytes": 11382,
+      "hash": "21bbdfd0edba"
+    },
+    "/frames/desktop/idle/idle_0016.webp": {
+      "bytes": 11256,
+      "hash": "40448ce6c3a1"
+    },
+    "/frames/desktop/idle/idle_0017.webp": {
+      "bytes": 11180,
+      "hash": "109b1f9e1d78"
+    },
+    "/frames/desktop/idle/idle_0018.webp": {
+      "bytes": 11216,
+      "hash": "c2cba9345c17"
+    },
+    "/frames/desktop/idle/idle_0019.webp": {
+      "bytes": 11016,
+      "hash": "bdc5bc11a647"
+    },
+    "/frames/desktop/idle/idle_0020.webp": {
+      "bytes": 11280,
+      "hash": "5b1162be3a62"
+    },
+    "/frames/desktop/idle/idle_0021.webp": {
+      "bytes": 11098,
+      "hash": "90ac9e9bf185"
+    },
+    "/frames/desktop/idle/idle_0022.webp": {
+      "bytes": 11046,
+      "hash": "c6ccaa33d224"
+    },
+    "/frames/desktop/idle/idle_0023.webp": {
+      "bytes": 11082,
+      "hash": "904fd093c41d"
+    },
+    "/frames/desktop/idle/idle_0024.webp": {
+      "bytes": 10816,
+      "hash": "0d309a429d69"
+    },
+    "/frames/desktop/idle/idle_0025.webp": {
+      "bytes": 11078,
+      "hash": "e7f73c4db91a"
+    },
+    "/frames/desktop/idle/idle_0026.webp": {
+      "bytes": 10972,
+      "hash": "2de0277406bb"
+    },
+    "/frames/desktop/idle/idle_0027.webp": {
+      "bytes": 11076,
+      "hash": "95e586b9d233"
+    },
+    "/frames/desktop/idle/idle_0028.webp": {
+      "bytes": 11076,
+      "hash": "a76b5c812e9a"
+    },
+    "/frames/desktop/idle/idle_0029.webp": {
+      "bytes": 11036,
+      "hash": "29bfc0427b4b"
+    },
+    "/frames/desktop/idle/idle_0030.webp": {
+      "bytes": 11396,
+      "hash": "82c1c867f21a"
+    },
+    "/frames/desktop/idle/idle_0031.webp": {
+      "bytes": 11154,
+      "hash": "bb552954f0b1"
+    },
+    "/frames/desktop/idle/idle_0032.webp": {
+      "bytes": 11190,
+      "hash": "d90f480d3ea9"
+    },
+    "/frames/desktop/idle/idle_0033.webp": {
+      "bytes": 11166,
+      "hash": "1fbd5496ed50"
+    },
+    "/frames/desktop/idle/idle_0034.webp": {
+      "bytes": 11126,
+      "hash": "db60119bfbbc"
+    },
+    "/frames/desktop/idle/idle_0035.webp": {
+      "bytes": 11292,
+      "hash": "9278b2b9872b"
+    },
+    "/frames/desktop/idle/idle_0036.webp": {
+      "bytes": 11166,
+      "hash": "6ce25bc1b6fe"
+    },
+    "/frames/desktop/idle/idle_0037.webp": {
+      "bytes": 11156,
+      "hash": "c7a4f5503493"
+    },
+    "/frames/desktop/idle/idle_0038.webp": {
+      "bytes": 11164,
+      "hash": "22dc965a521a"
+    },
+    "/frames/desktop/idle/idle_0039.webp": {
+      "bytes": 11216,
+      "hash": "fc6bba68374b"
+    },
+    "/frames/desktop/idle/idle_0040.webp": {
+      "bytes": 11216,
+      "hash": "718cc42cf3c9"
+    },
+    "/frames/desktop/idle/idle_0041.webp": {
+      "bytes": 10978,
+      "hash": "8809c0010fa4"
+    },
+    "/frames/desktop/idle/idle_0042.webp": {
+      "bytes": 11050,
+      "hash": "db9016178d4c"
+    },
+    "/frames/desktop/idle/idle_0043.webp": {
+      "bytes": 11012,
+      "hash": "16a51cbc76f4"
+    },
+    "/frames/desktop/idle/idle_0044.webp": {
+      "bytes": 10982,
+      "hash": "124b524ee6a5"
+    },
+    "/frames/desktop/idle/idle_0045.webp": {
+      "bytes": 10954,
+      "hash": "62f13cd089c6"
+    },
+    "/frames/desktop/idle/idle_0046.webp": {
+      "bytes": 10962,
+      "hash": "d3154d9716bf"
+    },
+    "/frames/desktop/idle/idle_0047.webp": {
+      "bytes": 10890,
+      "hash": "e86561513106"
+    },
+    "/frames/desktop/idle/idle_0048.webp": {
+      "bytes": 10922,
+      "hash": "4c47a39dc086"
+    },
+    "/frames/desktop/idle/idle_0049.webp": {
+      "bytes": 10910,
+      "hash": "184998ea061c"
+    },
+    "/frames/desktop/idle/idle_0050.webp": {
+      "bytes": 11150,
+      "hash": "591c62d42be0"
+    },
+    "/frames/desktop/idle/idle_0051.webp": {
+      "bytes": 11012,
+      "hash": "b68858c290a9"
+    },
+    "/frames/desktop/idle/idle_0052.webp": {
+      "bytes": 11062,
+      "hash": "a772b0bb3da9"
+    },
+    "/frames/desktop/idle/idle_0053.webp": {
+      "bytes": 11064,
+      "hash": "6338f69e5c8c"
+    },
+    "/frames/desktop/idle/idle_0054.webp": {
+      "bytes": 10994,
+      "hash": "3accb33b969f"
+    },
+    "/frames/desktop/idle/idle_0055.webp": {
+      "bytes": 11144,
+      "hash": "f5ff8cd69661"
+    },
+    "/frames/desktop/idle/idle_0056.webp": {
+      "bytes": 11068,
+      "hash": "376270bdd9ed"
+    },
+    "/frames/desktop/idle/idle_0057.webp": {
+      "bytes": 11088,
+      "hash": "51cf98d2eb18"
+    },
+    "/frames/desktop/idle/idle_0058.webp": {
+      "bytes": 11086,
+      "hash": "17f6c55a207c"
+    },
+    "/frames/desktop/idle/idle_0059.webp": {
+      "bytes": 11012,
+      "hash": "67568dcc050f"
+    },
+    "/frames/desktop/idle/idle_0060.webp": {
+      "bytes": 11146,
+      "hash": "1559aad8e50e"
+    },
+    "/frames/desktop/lookup/lookup_0001.webp": {
+      "bytes": 13650,
+      "hash": "cbab6a3dc2f0"
+    },
+    "/frames/desktop/lookup/lookup_0002.webp": {
+      "bytes": 13590,
+      "hash": "8ab45502f864"
+    },
+    "/frames/desktop/lookup/lookup_0003.webp": {
+      "bytes": 13598,
+      "hash": "28ed60a68e65"
+    },
+    "/frames/desktop/lookup/lookup_0004.webp": {
+      "bytes": 13730,
+      "hash": "4aec7fbdf471"
+    },
+    "/frames/desktop/lookup/lookup_0005.webp": {
+      "bytes": 13682,
+      "hash": "1dbd6e1e5d31"
+    },
+    "/frames/desktop/lookup/lookup_0006.webp": {
+      "bytes": 13692,
+      "hash": "e0044f306167"
+    },
+    "/frames/desktop/lookup/lookup_0007.webp": {
+      "bytes": 13678,
+      "hash": "231da45cc637"
+    },
+    "/frames/desktop/lookup/lookup_0008.webp": {
+      "bytes": 13664,
+      "hash": "ee36f14f66b6"
+    },
+    "/frames/desktop/lookup/lookup_0009.webp": {
+      "bytes": 13700,
+      "hash": "929333956fac"
+    },
+    "/frames/desktop/lookup/lookup_0010.webp": {
+      "bytes": 13794,
+      "hash": "9eb1a89a922d"
+    },
+    "/frames/desktop/lookup/lookup_0011.webp": {
+      "bytes": 13750,
+      "hash": "144ff0c45180"
+    },
+    "/frames/desktop/lookup/lookup_0012.webp": {
+      "bytes": 13740,
+      "hash": "4d7295cf20d6"
+    },
+    "/frames/desktop/lookup/lookup_0013.webp": {
+      "bytes": 13750,
+      "hash": "42ecede79db4"
+    },
+    "/frames/desktop/lookup/lookup_0014.webp": {
+      "bytes": 13744,
+      "hash": "19a6b6db0890"
+    },
+    "/frames/desktop/lookup/lookup_0015.webp": {
+      "bytes": 13646,
+      "hash": "fcbcf288c76f"
+    },
+    "/frames/desktop/lookup/lookup_0016.webp": {
+      "bytes": 13690,
+      "hash": "2e03cae74352"
+    },
+    "/frames/desktop/lookup/lookup_0017.webp": {
+      "bytes": 13698,
+      "hash": "2e99100d7d28"
+    },
+    "/frames/desktop/lookup/lookup_0018.webp": {
+      "bytes": 13714,
+      "hash": "c0c0f06277c6"
+    },
+    "/frames/desktop/lookup/lookup_0019.webp": {
+      "bytes": 14062,
+      "hash": "d6d4bc4e550f"
+    },
+    "/frames/desktop/lookup/lookup_0020.webp": {
+      "bytes": 14672,
+      "hash": "754a31f8efac"
+    },
+    "/frames/desktop/lookup/lookup_0021.webp": {
+      "bytes": 15894,
+      "hash": "55542bdabdd9"
+    },
+    "/frames/desktop/lookup/lookup_0022.webp": {
+      "bytes": 17142,
+      "hash": "395fd0c1b388"
+    },
+    "/frames/desktop/lookup/lookup_0023.webp": {
+      "bytes": 17144,
+      "hash": "0a031d540b0f"
+    },
+    "/frames/desktop/lookup/lookup_0024.webp": {
+      "bytes": 18210,
+      "hash": "b0d8bc3673ea"
+    },
+    "/frames/desktop/lookup/lookup_0025.webp": {
+      "bytes": 19018,
+      "hash": "55052849d6ed"
+    },
+    "/frames/desktop/lookup/lookup_0026.webp": {
+      "bytes": 18968,
+      "hash": "4377b96bfbce"
+    },
+    "/frames/desktop/lookup/lookup_0027.webp": {
+      "bytes": 19630,
+      "hash": "2bbc77eed8a9"
+    },
+    "/frames/desktop/lookup/lookup_0028.webp": {
+      "bytes": 19652,
+      "hash": "16a477ca28e4"
+    },
+    "/frames/desktop/lookup/lookup_0029.webp": {
+      "bytes": 19310,
+      "hash": "41d0c8cc62f6"
+    },
+    "/frames/desktop/lookup/lookup_0030.webp": {
+      "bytes": 19396,
+      "hash": "753ea2d982c4"
+    },
+    "/frames/desktop/lookup/lookup_0031.webp": {
+      "bytes": 19272,
+      "hash": "200a9df87b48"
+    },
+    "/frames/desktop/lookup/lookup_0032.webp": {
+      "bytes": 19328,
+      "hash": "18f0938005e7"
+    },
+    "/frames/desktop/lookup/lookup_0033.webp": {
+      "bytes": 19338,
+      "hash": "34600d61e931"
+    },
+    "/frames/desktop/lookup/lookup_0034.webp": {
+      "bytes": 19152,
+      "hash": "ca65361b3f01"
+    },
+    "/frames/desktop/lookup/lookup_0035.webp": {
+      "bytes": 19392,
+      "hash": "9ee5cccf44b7"
+    },
+    "/frames/desktop/lookup/lookup_0036.webp": {
+      "bytes": 19358,
+      "hash": "970ef5aa76e2"
+    },
+    "/frames/desktop/lookup/lookup_0037.webp": {
+      "bytes": 19616,
+      "hash": "688478e988f1"
+    },
+    "/frames/desktop/lookup/lookup_0038.webp": {
+      "bytes": 19636,
+      "hash": "04232789d0a3"
+    },
+    "/frames/desktop/lookup/lookup_0039.webp": {
+      "bytes": 20000,
+      "hash": "75cfbb2a626d"
+    },
+    "/frames/desktop/lookup/lookup_0040.webp": {
+      "bytes": 19780,
+      "hash": "7758f4cffc0a"
+    },
+    "/frames/desktop/lookup/lookup_0041.webp": {
+      "bytes": 19304,
+      "hash": "f2bdafdb89be"
+    },
+    "/frames/desktop/lookup/lookup_0042.webp": {
+      "bytes": 18166,
+      "hash": "150137ee1eae"
+    },
+    "/frames/desktop/lookup/lookup_0043.webp": {
+      "bytes": 18158,
+      "hash": "74780b1257d6"
+    },
+    "/frames/desktop/lookup/lookup_0044.webp": {
+      "bytes": 16672,
+      "hash": "d7114df6c532"
+    },
+    "/frames/desktop/lookup/lookup_0045.webp": {
+      "bytes": 15622,
+      "hash": "b659365892ce"
+    },
+    "/frames/desktop/lookup/lookup_0046.webp": {
+      "bytes": 15220,
+      "hash": "ba5f93d3b34f"
+    },
+    "/frames/desktop/lookup/lookup_0047.webp": {
+      "bytes": 14798,
+      "hash": "a341a315b610"
+    },
+    "/frames/desktop/lookup/lookup_0048.webp": {
+      "bytes": 14786,
+      "hash": "30921404d6ba"
+    },
+    "/frames/desktop/lookup/lookup_0049.webp": {
+      "bytes": 14912,
+      "hash": "f8268410916f"
+    },
+    "/frames/desktop/lookup/lookup_0050.webp": {
+      "bytes": 14874,
+      "hash": "0a0ac73d3aa0"
+    },
+    "/frames/desktop/lookup/lookup_0051.webp": {
+      "bytes": 15248,
+      "hash": "082f93dd7089"
+    },
+    "/frames/desktop/lookup/lookup_0052.webp": {
+      "bytes": 15082,
+      "hash": "62e2fa77dbe5"
+    },
+    "/frames/desktop/lookup/lookup_0053.webp": {
+      "bytes": 15094,
+      "hash": "c2e7c7f3c899"
+    },
+    "/frames/desktop/lookup/lookup_0054.webp": {
+      "bytes": 15146,
+      "hash": "9ed5530a1070"
+    },
+    "/frames/desktop/lookup/lookup_0055.webp": {
+      "bytes": 15198,
+      "hash": "284800724415"
+    },
+    "/frames/desktop/lookup/lookup_0056.webp": {
+      "bytes": 15378,
+      "hash": "9f26ff7a2ffc"
+    },
+    "/frames/desktop/lookup/lookup_0057.webp": {
+      "bytes": 15342,
+      "hash": "1cca3b12d329"
+    },
+    "/frames/desktop/lookup/lookup_0058.webp": {
+      "bytes": 15354,
+      "hash": "d3f82bbfeb7c"
+    },
+    "/frames/desktop/lookup/lookup_0059.webp": {
+      "bytes": 15300,
+      "hash": "e9d04f29870f"
+    },
+    "/frames/desktop/lookup/lookup_0060.webp": {
+      "bytes": 15334,
+      "hash": "d594c9bff0af"
+    },
+    "/frames/manifest.json": {
+      "bytes": 4507,
+      "hash": "89f61904d8d5"
+    },
+    "/frames/mobile/error/error_0001.webp": {
+      "bytes": 6050,
+      "hash": "466c110eadbd"
+    },
+    "/frames/mobile/error/error_0002.webp": {
+      "bytes": 6052,
+      "hash": "84d47e5ef33e"
+    },
+    "/frames/mobile/error/error_0003.webp": {
+      "bytes": 6044,
+      "hash": "de1164e8ca81"
+    },
+    "/frames/mobile/error/error_0004.webp": {
+      "bytes": 6054,
+      "hash": "3f118b694a9a"
+    },
+    "/frames/mobile/error/error_0005.webp": {
+      "bytes": 5916,
+      "hash": "fc0c045414ba"
+    },
+    "/frames/mobile/error/error_0006.webp": {
+      "bytes": 5842,
+      "hash": "b01ac7eecf40"
+    },
+    "/frames/mobile/error/error_0007.webp": {
+      "bytes": 5830,
+      "hash": "e33ea33fb7bb"
+    },
+    "/frames/mobile/error/error_0008.webp": {
+      "bytes": 5910,
+      "hash": "86831636e2ab"
+    },
+    "/frames/mobile/error/error_0009.webp": {
+      "bytes": 5920,
+      "hash": "ccfcb5ff93f6"
+    },
+    "/frames/mobile/error/error_0010.webp": {
+      "bytes": 6186,
+      "hash": "4692f69981ec"
+    },
+    "/frames/mobile/error/error_0011.webp": {
+      "bytes": 6142,
+      "hash": "b3820aa54d2c"
+    },
+    "/frames/mobile/error/error_0012.webp": {
+      "bytes": 6192,
+      "hash": "3c44e17127d5"
+    },
+    "/frames/mobile/error/error_0013.webp": {
+      "bytes": 6652,
+      "hash": "287d290998c5"
+    },
+    "/frames/mobile/error/error_0014.webp": {
+      "bytes": 6634,
+      "hash": "49ba95a0ac66"
+    },
+    "/frames/mobile/error/error_0015.webp": {
+      "bytes": 6762,
+      "hash": "ec87ed4ce1da"
+    },
+    "/frames/mobile/error/error_0016.webp": {
+      "bytes": 6828,
+      "hash": "8d8626af79a6"
+    },
+    "/frames/mobile/error/error_0017.webp": {
+      "bytes": 6796,
+      "hash": "550991e46a69"
+    },
+    "/frames/mobile/error/error_0018.webp": {
+      "bytes": 6814,
+      "hash": "5fbe4cff96b1"
+    },
+    "/frames/mobile/error/error_0019.webp": {
+      "bytes": 6944,
+      "hash": "1b885b773054"
+    },
+    "/frames/mobile/error/error_0020.webp": {
+      "bytes": 6940,
+      "hash": "b059e0d4eaaf"
+    },
+    "/frames/mobile/error/error_0021.webp": {
+      "bytes": 6910,
+      "hash": "f669c1d96ed6"
+    },
+    "/frames/mobile/error/error_0022.webp": {
+      "bytes": 7068,
+      "hash": "5827ee14a1cd"
+    },
+    "/frames/mobile/error/error_0023.webp": {
+      "bytes": 7058,
+      "hash": "65cbb3b858f1"
+    },
+    "/frames/mobile/error/error_0024.webp": {
+      "bytes": 6990,
+      "hash": "83567bf5a3cd"
+    },
+    "/frames/mobile/error/error_0025.webp": {
+      "bytes": 6968,
+      "hash": "93987c132024"
+    },
+    "/frames/mobile/error/error_0026.webp": {
+      "bytes": 7074,
+      "hash": "44bfa3215732"
+    },
+    "/frames/mobile/error/error_0027.webp": {
+      "bytes": 7062,
+      "hash": "a22c16b4ae94"
+    },
+    "/frames/mobile/error/error_0028.webp": {
+      "bytes": 7080,
+      "hash": "c922e73d47fb"
+    },
+    "/frames/mobile/error/error_0029.webp": {
+      "bytes": 6992,
+      "hash": "e2ae751e9123"
+    },
+    "/frames/mobile/error/error_0030.webp": {
+      "bytes": 7042,
+      "hash": "dc5c1df14edf"
+    },
+    "/frames/mobile/filing-a/filing-a_0001.webp": {
+      "bytes": 7126,
+      "hash": "432021f5f084"
+    },
+    "/frames/mobile/filing-a/filing-a_0002.webp": {
+      "bytes": 7092,
+      "hash": "8baf6f59eb2f"
+    },
+    "/frames/mobile/filing-a/filing-a_0003.webp": {
+      "bytes": 7112,
+      "hash": "3377cad6c3ce"
+    },
+    "/frames/mobile/filing-a/filing-a_0004.webp": {
+      "bytes": 7122,
+      "hash": "88aefc0d8c4f"
+    },
+    "/frames/mobile/filing-a/filing-a_0005.webp": {
+      "bytes": 7126,
+      "hash": "10c3f7b9b0a8"
+    },
+    "/frames/mobile/filing-a/filing-a_0006.webp": {
+      "bytes": 7124,
+      "hash": "215618f3c7f0"
+    },
+    "/frames/mobile/filing-a/filing-a_0007.webp": {
+      "bytes": 7090,
+      "hash": "ca997dd8cfcb"
+    },
+    "/frames/mobile/filing-a/filing-a_0008.webp": {
+      "bytes": 7076,
+      "hash": "a446c644666d"
+    },
+    "/frames/mobile/filing-a/filing-a_0009.webp": {
+      "bytes": 7162,
+      "hash": "239b75216e0e"
+    },
+    "/frames/mobile/filing-a/filing-a_0010.webp": {
+      "bytes": 7128,
+      "hash": "5269c4ac23ad"
+    },
+    "/frames/mobile/filing-a/filing-a_0011.webp": {
+      "bytes": 7066,
+      "hash": "f8136fb9a8ac"
+    },
+    "/frames/mobile/filing-a/filing-a_0012.webp": {
+      "bytes": 7018,
+      "hash": "1109f5a6ea4f"
+    },
+    "/frames/mobile/filing-a/filing-a_0013.webp": {
+      "bytes": 6988,
+      "hash": "ac2816f3f091"
+    },
+    "/frames/mobile/filing-a/filing-a_0014.webp": {
+      "bytes": 7016,
+      "hash": "be2d36db4f99"
+    },
+    "/frames/mobile/filing-a/filing-a_0015.webp": {
+      "bytes": 7018,
+      "hash": "0582292bc710"
+    },
+    "/frames/mobile/filing-a/filing-a_0016.webp": {
+      "bytes": 6960,
+      "hash": "38d9a91507a8"
+    },
+    "/frames/mobile/filing-a/filing-a_0017.webp": {
+      "bytes": 6948,
+      "hash": "61e6caad7bff"
+    },
+    "/frames/mobile/filing-a/filing-a_0018.webp": {
+      "bytes": 6904,
+      "hash": "c52361ce69e6"
+    },
+    "/frames/mobile/filing-a/filing-a_0019.webp": {
+      "bytes": 6844,
+      "hash": "a0df8492a5bc"
+    },
+    "/frames/mobile/filing-a/filing-a_0020.webp": {
+      "bytes": 6874,
+      "hash": "81b0dad1b4a5"
+    },
+    "/frames/mobile/filing-a/filing-a_0021.webp": {
+      "bytes": 6862,
+      "hash": "0d5131623ba6"
+    },
+    "/frames/mobile/filing-a/filing-a_0022.webp": {
+      "bytes": 6922,
+      "hash": "15c461fc274b"
+    },
+    "/frames/mobile/filing-a/filing-a_0023.webp": {
+      "bytes": 6904,
+      "hash": "412efcaa429d"
+    },
+    "/frames/mobile/filing-a/filing-a_0024.webp": {
+      "bytes": 6900,
+      "hash": "a4897bc65266"
+    },
+    "/frames/mobile/filing-a/filing-a_0025.webp": {
+      "bytes": 6864,
+      "hash": "56d5a68f03ff"
+    },
+    "/frames/mobile/filing-a/filing-a_0026.webp": {
+      "bytes": 6884,
+      "hash": "8f5e10020506"
+    },
+    "/frames/mobile/filing-a/filing-a_0027.webp": {
+      "bytes": 6694,
+      "hash": "6b33989959b4"
+    },
+    "/frames/mobile/filing-a/filing-a_0028.webp": {
+      "bytes": 6702,
+      "hash": "042352850a7f"
+    },
+    "/frames/mobile/filing-a/filing-a_0029.webp": {
+      "bytes": 6706,
+      "hash": "bbcbb685374c"
+    },
+    "/frames/mobile/filing-a/filing-a_0030.webp": {
+      "bytes": 6606,
+      "hash": "be8ff204ed2e"
+    },
+    "/frames/mobile/filing-a/filing-a_0031.webp": {
+      "bytes": 6522,
+      "hash": "09ef8de7516f"
+    },
+    "/frames/mobile/filing-a/filing-a_0032.webp": {
+      "bytes": 6552,
+      "hash": "6c55a47251e3"
+    },
+    "/frames/mobile/filing-a/filing-a_0033.webp": {
+      "bytes": 6470,
+      "hash": "0748af427826"
+    },
+    "/frames/mobile/filing-a/filing-a_0034.webp": {
+      "bytes": 6412,
+      "hash": "fcbb2ac67076"
+    },
+    "/frames/mobile/filing-a/filing-a_0035.webp": {
+      "bytes": 6494,
+      "hash": "0cda23fdfe05"
+    },
+    "/frames/mobile/filing-a/filing-a_0036.webp": {
+      "bytes": 6522,
+      "hash": "177aa7448b69"
+    },
+    "/frames/mobile/filing-a/filing-a_0037.webp": {
+      "bytes": 6354,
+      "hash": "83ac579df6fb"
+    },
+    "/frames/mobile/filing-a/filing-a_0038.webp": {
+      "bytes": 6382,
+      "hash": "372093e1910a"
+    },
+    "/frames/mobile/filing-a/filing-a_0039.webp": {
+      "bytes": 6366,
+      "hash": "840672c7d61b"
+    },
+    "/frames/mobile/filing-a/filing-a_0040.webp": {
+      "bytes": 6336,
+      "hash": "480129b8d315"
+    },
+    "/frames/mobile/filing-a/filing-a_0041.webp": {
+      "bytes": 6394,
+      "hash": "16c88205180a"
+    },
+    "/frames/mobile/filing-a/filing-a_0042.webp": {
+      "bytes": 6372,
+      "hash": "c790e53be696"
+    },
+    "/frames/mobile/filing-a/filing-a_0043.webp": {
+      "bytes": 6406,
+      "hash": "4615063dd028"
+    },
+    "/frames/mobile/filing-a/filing-a_0044.webp": {
+      "bytes": 6428,
+      "hash": "ef5f5623a31f"
+    },
+    "/frames/mobile/filing-a/filing-a_0045.webp": {
+      "bytes": 6430,
+      "hash": "56f843a9965f"
+    },
+    "/frames/mobile/filing-b/filing-b_0001.webp": {
+      "bytes": 6368,
+      "hash": "4f221c83b847"
+    },
+    "/frames/mobile/filing-b/filing-b_0002.webp": {
+      "bytes": 6304,
+      "hash": "042fb1df392a"
+    },
+    "/frames/mobile/filing-b/filing-b_0003.webp": {
+      "bytes": 6308,
+      "hash": "8db0ae4b6722"
+    },
+    "/frames/mobile/filing-b/filing-b_0004.webp": {
+      "bytes": 6286,
+      "hash": "ad48563d9fb4"
+    },
+    "/frames/mobile/filing-b/filing-b_0005.webp": {
+      "bytes": 6242,
+      "hash": "9de6ed0cbe1c"
+    },
+    "/frames/mobile/filing-b/filing-b_0006.webp": {
+      "bytes": 6210,
+      "hash": "8966af4a5ff0"
+    },
+    "/frames/mobile/filing-b/filing-b_0007.webp": {
+      "bytes": 6124,
+      "hash": "87d691d2e81c"
+    },
+    "/frames/mobile/filing-b/filing-b_0008.webp": {
+      "bytes": 6114,
+      "hash": "4abb8529c3d1"
+    },
+    "/frames/mobile/filing-b/filing-b_0009.webp": {
+      "bytes": 6104,
+      "hash": "5074b08f5995"
+    },
+    "/frames/mobile/filing-b/filing-b_0010.webp": {
+      "bytes": 6054,
+      "hash": "0cb0204a80df"
+    },
+    "/frames/mobile/filing-b/filing-b_0011.webp": {
+      "bytes": 6032,
+      "hash": "6c8f4db5da35"
+    },
+    "/frames/mobile/filing-b/filing-b_0012.webp": {
+      "bytes": 6082,
+      "hash": "24ca9561bb67"
+    },
+    "/frames/mobile/filing-b/filing-b_0013.webp": {
+      "bytes": 6030,
+      "hash": "26179f6da25c"
+    },
+    "/frames/mobile/filing-b/filing-b_0014.webp": {
+      "bytes": 5926,
+      "hash": "3f4b07d22228"
+    },
+    "/frames/mobile/filing-b/filing-b_0015.webp": {
+      "bytes": 5956,
+      "hash": "310655e2e4ef"
+    },
+    "/frames/mobile/filing-b/filing-b_0016.webp": {
+      "bytes": 6032,
+      "hash": "6f818f40924d"
+    },
+    "/frames/mobile/filing-b/filing-b_0017.webp": {
+      "bytes": 6042,
+      "hash": "0396d9d76044"
+    },
+    "/frames/mobile/filing-b/filing-b_0018.webp": {
+      "bytes": 6064,
+      "hash": "6d84e92fcd05"
+    },
+    "/frames/mobile/filing-b/filing-b_0019.webp": {
+      "bytes": 6124,
+      "hash": "4c4609673242"
+    },
+    "/frames/mobile/filing-b/filing-b_0020.webp": {
+      "bytes": 6118,
+      "hash": "35cb443d378c"
+    },
+    "/frames/mobile/filing-b/filing-b_0021.webp": {
+      "bytes": 6104,
+      "hash": "7705c3322ba7"
+    },
+    "/frames/mobile/filing-b/filing-b_0022.webp": {
+      "bytes": 6048,
+      "hash": "90591a600277"
+    },
+    "/frames/mobile/filing-b/filing-b_0023.webp": {
+      "bytes": 6024,
+      "hash": "127a5319dc2a"
+    },
+    "/frames/mobile/filing-b/filing-b_0024.webp": {
+      "bytes": 6008,
+      "hash": "23b4728e9774"
+    },
+    "/frames/mobile/filing-b/filing-b_0025.webp": {
+      "bytes": 5936,
+      "hash": "e22914c27a5e"
+    },
+    "/frames/mobile/filing-b/filing-b_0026.webp": {
+      "bytes": 5998,
+      "hash": "82d145f0e8aa"
+    },
+    "/frames/mobile/filing-b/filing-b_0027.webp": {
+      "bytes": 5970,
+      "hash": "9a3ed19eb50a"
+    },
+    "/frames/mobile/filing-b/filing-b_0028.webp": {
+      "bytes": 5934,
+      "hash": "9e8630335bad"
+    },
+    "/frames/mobile/filing-b/filing-b_0029.webp": {
+      "bytes": 5972,
+      "hash": "69da59b9851c"
+    },
+    "/frames/mobile/filing-b/filing-b_0030.webp": {
+      "bytes": 6014,
+      "hash": "0f635076b1e8"
+    },
+    "/frames/mobile/idle/idle_0001.webp": {
+      "bytes": 5854,
+      "hash": "b49df3b35a6f"
+    },
+    "/frames/mobile/idle/idle_0002.webp": {
+      "bytes": 5870,
+      "hash": "4f7ada827aec"
+    },
+    "/frames/mobile/idle/idle_0003.webp": {
+      "bytes": 5870,
+      "hash": "8e804e1e8373"
+    },
+    "/frames/mobile/idle/idle_0004.webp": {
+      "bytes": 5888,
+      "hash": "0daccb1aa2e3"
+    },
+    "/frames/mobile/idle/idle_0005.webp": {
+      "bytes": 5986,
+      "hash": "47ae497c98c6"
+    },
+    "/frames/mobile/idle/idle_0006.webp": {
+      "bytes": 5870,
+      "hash": "1599bd9bd2e7"
+    },
+    "/frames/mobile/idle/idle_0007.webp": {
+      "bytes": 5870,
+      "hash": "ccf6989d48f1"
+    },
+    "/frames/mobile/idle/idle_0008.webp": {
+      "bytes": 5866,
+      "hash": "4166a18cfc88"
+    },
+    "/frames/mobile/idle/idle_0009.webp": {
+      "bytes": 5876,
+      "hash": "d188442469fd"
+    },
+    "/frames/mobile/idle/idle_0010.webp": {
+      "bytes": 5880,
+      "hash": "e015a58dd2ee"
+    },
+    "/frames/mobile/idle/idle_0011.webp": {
+      "bytes": 5854,
+      "hash": "d47c4bdcbaff"
+    },
+    "/frames/mobile/idle/idle_0012.webp": {
+      "bytes": 5816,
+      "hash": "0c98e1e66b5d"
+    },
+    "/frames/mobile/idle/idle_0013.webp": {
+      "bytes": 5812,
+      "hash": "b39bb9757744"
+    },
+    "/frames/mobile/idle/idle_0014.webp": {
+      "bytes": 5818,
+      "hash": "41407b0e5a27"
+    },
+    "/frames/mobile/idle/idle_0015.webp": {
+      "bytes": 5862,
+      "hash": "47925441a4aa"
+    },
+    "/frames/mobile/idle/idle_0016.webp": {
+      "bytes": 5902,
+      "hash": "2fa39aa061bf"
+    },
+    "/frames/mobile/idle/idle_0017.webp": {
+      "bytes": 5858,
+      "hash": "a0cfd1185abd"
+    },
+    "/frames/mobile/idle/idle_0018.webp": {
+      "bytes": 5884,
+      "hash": "ec378dc22b2f"
+    },
+    "/frames/mobile/idle/idle_0019.webp": {
+      "bytes": 5760,
+      "hash": "c7ddca47eff9"
+    },
+    "/frames/mobile/idle/idle_0020.webp": {
+      "bytes": 5820,
+      "hash": "d6bf1cc185fe"
+    },
+    "/frames/mobile/idle/idle_0021.webp": {
+      "bytes": 5710,
+      "hash": "7a71af8cb33f"
+    },
+    "/frames/mobile/idle/idle_0022.webp": {
+      "bytes": 5740,
+      "hash": "4579f05861ae"
+    },
+    "/frames/mobile/idle/idle_0023.webp": {
+      "bytes": 5760,
+      "hash": "0860c01f1ba0"
+    },
+    "/frames/mobile/idle/idle_0024.webp": {
+      "bytes": 5742,
+      "hash": "680e9c11dd3b"
+    },
+    "/frames/mobile/idle/idle_0025.webp": {
+      "bytes": 5756,
+      "hash": "122980bb94ca"
+    },
+    "/frames/mobile/idle/idle_0026.webp": {
+      "bytes": 5766,
+      "hash": "9c8201bb74cd"
+    },
+    "/frames/mobile/idle/idle_0027.webp": {
+      "bytes": 5806,
+      "hash": "8d88cc907a6d"
+    },
+    "/frames/mobile/idle/idle_0028.webp": {
+      "bytes": 5788,
+      "hash": "e0fdba648cca"
+    },
+    "/frames/mobile/idle/idle_0029.webp": {
+      "bytes": 5726,
+      "hash": "73d1afec3006"
+    },
+    "/frames/mobile/idle/idle_0030.webp": {
+      "bytes": 5856,
+      "hash": "1b7b8e4731f8"
+    },
+    "/frames/mobile/idle/idle_0031.webp": {
+      "bytes": 5814,
+      "hash": "30db2062ca6f"
+    },
+    "/frames/mobile/idle/idle_0032.webp": {
+      "bytes": 5866,
+      "hash": "38f7529895d7"
+    },
+    "/frames/mobile/idle/idle_0033.webp": {
+      "bytes": 5862,
+      "hash": "6e6150125e93"
+    },
+    "/frames/mobile/idle/idle_0034.webp": {
+      "bytes": 5860,
+      "hash": "d2278269ffc2"
+    },
+    "/frames/mobile/idle/idle_0035.webp": {
+      "bytes": 5864,
+      "hash": "846611d8f1fd"
+    },
+    "/frames/mobile/idle/idle_0036.webp": {
+      "bytes": 5786,
+      "hash": "31f9aad70538"
+    },
+    "/frames/mobile/idle/idle_0037.webp": {
+      "bytes": 5816,
+      "hash": "23d959da98ce"
+    },
+    "/frames/mobile/idle/idle_0038.webp": {
+      "bytes": 5764,
+      "hash": "92145ad0b9ca"
+    },
+    "/frames/mobile/idle/idle_0039.webp": {
+      "bytes": 5742,
+      "hash": "8ac020644182"
+    },
+    "/frames/mobile/idle/idle_0040.webp": {
+      "bytes": 5744,
+      "hash": "1023904f1312"
+    },
+    "/frames/mobile/idle/idle_0041.webp": {
+      "bytes": 5786,
+      "hash": "46160886234d"
+    },
+    "/frames/mobile/idle/idle_0042.webp": {
+      "bytes": 5722,
+      "hash": "61914398cbb9"
+    },
+    "/frames/mobile/idle/idle_0043.webp": {
+      "bytes": 5724,
+      "hash": "b513aa02afd3"
+    },
+    "/frames/mobile/idle/idle_0044.webp": {
+      "bytes": 5702,
+      "hash": "8ee139fb64d9"
+    },
+    "/frames/mobile/idle/idle_0045.webp": {
+      "bytes": 5762,
+      "hash": "cac7cd1bc859"
+    },
+    "/frames/mobile/idle/idle_0046.webp": {
+      "bytes": 5728,
+      "hash": "527fe64a8987"
+    },
+    "/frames/mobile/idle/idle_0047.webp": {
+      "bytes": 5772,
+      "hash": "535eaa54fb8b"
+    },
+    "/frames/mobile/idle/idle_0048.webp": {
+      "bytes": 5770,
+      "hash": "01eac64e5a79"
+    },
+    "/frames/mobile/idle/idle_0049.webp": {
+      "bytes": 5766,
+      "hash": "79b7fa3b3ece"
+    },
+    "/frames/mobile/idle/idle_0050.webp": {
+      "bytes": 5830,
+      "hash": "6806a49e28bb"
+    },
+    "/frames/mobile/idle/idle_0051.webp": {
+      "bytes": 5820,
+      "hash": "4840228e4ac9"
+    },
+    "/frames/mobile/idle/idle_0052.webp": {
+      "bytes": 5848,
+      "hash": "1cbd6afc9638"
+    },
+    "/frames/mobile/idle/idle_0053.webp": {
+      "bytes": 5826,
+      "hash": "5f282f26e6ef"
+    },
+    "/frames/mobile/idle/idle_0054.webp": {
+      "bytes": 5752,
+      "hash": "059a78dc8933"
+    },
+    "/frames/mobile/idle/idle_0055.webp": {
+      "bytes": 5848,
+      "hash": "e583548ed813"
+    },
+    "/frames/mobile/idle/idle_0056.webp": {
+      "bytes": 5798,
+      "hash": "4838ec1198ed"
+    },
+    "/frames/mobile/idle/idle_0057.webp": {
+      "bytes": 5816,
+      "hash": "07dfcd1f1488"
+    },
+    "/frames/mobile/idle/idle_0058.webp": {
+      "bytes": 5828,
+      "hash": "74263ee31229"
+    },
+    "/frames/mobile/idle/idle_0059.webp": {
+      "bytes": 5832,
+      "hash": "587976693da7"
+    },
+    "/frames/mobile/idle/idle_0060.webp": {
+      "bytes": 5820,
+      "hash": "af4c1822ea3b"
+    },
+    "/frames/mobile/lookup/lookup_0001.webp": {
+      "bytes": 6706,
+      "hash": "2e1babc0e649"
+    },
+    "/frames/mobile/lookup/lookup_0002.webp": {
+      "bytes": 6706,
+      "hash": "b24ddccc5fd3"
+    },
+    "/frames/mobile/lookup/lookup_0003.webp": {
+      "bytes": 6684,
+      "hash": "9ae4ac59ba13"
+    },
+    "/frames/mobile/lookup/lookup_0004.webp": {
+      "bytes": 6722,
+      "hash": "69ec4ed22187"
+    },
+    "/frames/mobile/lookup/lookup_0005.webp": {
+      "bytes": 6756,
+      "hash": "7b576cdfb72b"
+    },
+    "/frames/mobile/lookup/lookup_0006.webp": {
+      "bytes": 6768,
+      "hash": "32d5c468d3e0"
+    },
+    "/frames/mobile/lookup/lookup_0007.webp": {
+      "bytes": 6670,
+      "hash": "ed10342a7fce"
+    },
+    "/frames/mobile/lookup/lookup_0008.webp": {
+      "bytes": 6676,
+      "hash": "2304d2fe600f"
+    },
+    "/frames/mobile/lookup/lookup_0009.webp": {
+      "bytes": 6690,
+      "hash": "e71bb7b0fe72"
+    },
+    "/frames/mobile/lookup/lookup_0010.webp": {
+      "bytes": 6734,
+      "hash": "1e3743627172"
+    },
+    "/frames/mobile/lookup/lookup_0011.webp": {
+      "bytes": 6756,
+      "hash": "23e9a1ef4c0f"
+    },
+    "/frames/mobile/lookup/lookup_0012.webp": {
+      "bytes": 6744,
+      "hash": "ea717dd6cd03"
+    },
+    "/frames/mobile/lookup/lookup_0013.webp": {
+      "bytes": 6730,
+      "hash": "ba069347f818"
+    },
+    "/frames/mobile/lookup/lookup_0014.webp": {
+      "bytes": 6770,
+      "hash": "6d1d114b7139"
+    },
+    "/frames/mobile/lookup/lookup_0015.webp": {
+      "bytes": 6760,
+      "hash": "3bf412403e39"
+    },
+    "/frames/mobile/lookup/lookup_0016.webp": {
+      "bytes": 6706,
+      "hash": "550cfda993eb"
+    },
+    "/frames/mobile/lookup/lookup_0017.webp": {
+      "bytes": 6732,
+      "hash": "828bca88d041"
+    },
+    "/frames/mobile/lookup/lookup_0018.webp": {
+      "bytes": 6754,
+      "hash": "353e2599fe8a"
+    },
+    "/frames/mobile/lookup/lookup_0019.webp": {
+      "bytes": 6974,
+      "hash": "1c947e735ea8"
+    },
+    "/frames/mobile/lookup/lookup_0020.webp": {
+      "bytes": 7340,
+      "hash": "dd8cf0fda499"
+    },
+    "/frames/mobile/lookup/lookup_0021.webp": {
+      "bytes": 8036,
+      "hash": "2433442f91e1"
+    },
+    "/frames/mobile/lookup/lookup_0022.webp": {
+      "bytes": 8738,
+      "hash": "37215393c53c"
+    },
+    "/frames/mobile/lookup/lookup_0023.webp": {
+      "bytes": 8712,
+      "hash": "f81ae5ca48c0"
+    },
+    "/frames/mobile/lookup/lookup_0024.webp": {
+      "bytes": 9320,
+      "hash": "a74b27c713aa"
+    },
+    "/frames/mobile/lookup/lookup_0025.webp": {
+      "bytes": 9632,
+      "hash": "8536e7579b26"
+    },
+    "/frames/mobile/lookup/lookup_0026.webp": {
+      "bytes": 9802,
+      "hash": "32d2d1dad4bd"
+    },
+    "/frames/mobile/lookup/lookup_0027.webp": {
+      "bytes": 10092,
+      "hash": "4ea146390d26"
+    },
+    "/frames/mobile/lookup/lookup_0028.webp": {
+      "bytes": 10114,
+      "hash": "7e5509f05cff"
+    },
+    "/frames/mobile/lookup/lookup_0029.webp": {
+      "bytes": 10124,
+      "hash": "cba416909f62"
+    },
+    "/frames/mobile/lookup/lookup_0030.webp": {
+      "bytes": 10148,
+      "hash": "087c7b052d8b"
+    },
+    "/frames/mobile/lookup/lookup_0031.webp": {
+      "bytes": 10090,
+      "hash": "8712b91b2d69"
+    },
+    "/frames/mobile/lookup/lookup_0032.webp": {
+      "bytes": 10168,
+      "hash": "76a4468f2840"
+    },
+    "/frames/mobile/lookup/lookup_0033.webp": {
+      "bytes": 10164,
+      "hash": "8824653adf3c"
+    },
+    "/frames/mobile/lookup/lookup_0034.webp": {
+      "bytes": 10202,
+      "hash": "2a7547db59ce"
+    },
+    "/frames/mobile/lookup/lookup_0035.webp": {
+      "bytes": 10154,
+      "hash": "cbc91f84dd1a"
+    },
+    "/frames/mobile/lookup/lookup_0036.webp": {
+      "bytes": 10150,
+      "hash": "8c1bef9af51e"
+    },
+    "/frames/mobile/lookup/lookup_0037.webp": {
+      "bytes": 10354,
+      "hash": "2ca28018b094"
+    },
+    "/frames/mobile/lookup/lookup_0038.webp": {
+      "bytes": 10362,
+      "hash": "8026fced791a"
+    },
+    "/frames/mobile/lookup/lookup_0039.webp": {
+      "bytes": 10542,
+      "hash": "6a082a91d1b5"
+    },
+    "/frames/mobile/lookup/lookup_0040.webp": {
+      "bytes": 10478,
+      "hash": "0920746c9fa0"
+    },
+    "/frames/mobile/lookup/lookup_0041.webp": {
+      "bytes": 9920,
+      "hash": "d3f87c18a800"
+    },
+    "/frames/mobile/lookup/lookup_0042.webp": {
+      "bytes": 9326,
+      "hash": "d0004ee8c512"
+    },
+    "/frames/mobile/lookup/lookup_0043.webp": {
+      "bytes": 9372,
+      "hash": "3ef33dd8ff0d"
+    },
+    "/frames/mobile/lookup/lookup_0044.webp": {
+      "bytes": 8650,
+      "hash": "0f9107a4b172"
+    },
+    "/frames/mobile/lookup/lookup_0045.webp": {
+      "bytes": 8060,
+      "hash": "3f6cca1ee4aa"
+    },
+    "/frames/mobile/lookup/lookup_0046.webp": {
+      "bytes": 7770,
+      "hash": "0c84fdc11827"
+    },
+    "/frames/mobile/lookup/lookup_0047.webp": {
+      "bytes": 7476,
+      "hash": "03a98bfefc69"
+    },
+    "/frames/mobile/lookup/lookup_0048.webp": {
+      "bytes": 7482,
+      "hash": "89c93c329a9a"
+    },
+    "/frames/mobile/lookup/lookup_0049.webp": {
+      "bytes": 7508,
+      "hash": "ca1bf1020d82"
+    },
+    "/frames/mobile/lookup/lookup_0050.webp": {
+      "bytes": 7530,
+      "hash": "cd5cb88bda06"
+    },
+    "/frames/mobile/lookup/lookup_0051.webp": {
+      "bytes": 7636,
+      "hash": "a1eeb012f99d"
+    },
+    "/frames/mobile/lookup/lookup_0052.webp": {
+      "bytes": 7606,
+      "hash": "8330c74b9e28"
+    },
+    "/frames/mobile/lookup/lookup_0053.webp": {
+      "bytes": 7656,
+      "hash": "939cdae85c13"
+    },
+    "/frames/mobile/lookup/lookup_0054.webp": {
+      "bytes": 7634,
+      "hash": "7dff415b9bd9"
+    },
+    "/frames/mobile/lookup/lookup_0055.webp": {
+      "bytes": 7682,
+      "hash": "b407c2aa9cf0"
+    },
+    "/frames/mobile/lookup/lookup_0056.webp": {
+      "bytes": 7732,
+      "hash": "068c96d812cd"
+    },
+    "/frames/mobile/lookup/lookup_0057.webp": {
+      "bytes": 7732,
+      "hash": "c8fd7ecf5225"
+    },
+    "/frames/mobile/lookup/lookup_0058.webp": {
+      "bytes": 7686,
+      "hash": "a53846cc26d8"
+    },
+    "/frames/mobile/lookup/lookup_0059.webp": {
+      "bytes": 7662,
+      "hash": "39c0e0a5b680"
+    },
+    "/frames/mobile/lookup/lookup_0060.webp": {
+      "bytes": 7710,
+      "hash": "807ffc71f76d"
+    },
+    "/frames/webm/error.webm": {
+      "bytes": 92968,
+      "hash": "8717a36aaef9"
+    },
+    "/frames/webm/filing-a.webm": {
+      "bytes": 105023,
+      "hash": "46da9ea72c27"
+    },
+    "/frames/webm/filing-b.webm": {
+      "bytes": 79097,
+      "hash": "17ea91c01088"
+    },
+    "/frames/webm/idle.webm": {
+      "bytes": 149157,
+      "hash": "3668844845fb"
+    },
+    "/frames/webm/lookup.webm": {
+      "bytes": 187488,
+      "hash": "cffba7b87801"
+    },
+    "/hero/arm_human.png": {
+      "bytes": 1544104,
+      "hash": "7ff0b8e57108"
+    },
+    "/hero/arm_human.webp": {
+      "bytes": 153414,
+      "hash": "6c0e945546cd"
+    },
+    "/hero/arm_human_depth.png": {
+      "bytes": 45674,
+      "hash": "8c084fabef6c"
+    },
+    "/hero/arm_robotic.png": {
+      "bytes": 1645301,
+      "hash": "f096f382bbf9"
+    },
+    "/hero/arm_robotic.webp": {
+      "bytes": 148942,
+      "hash": "2f6be97fedff"
+    },
+    "/hero/arm_robotic_depth.png": {
+      "bytes": 56576,
+      "hash": "30e5571d86d1"
+    },
+    "/models/hand.glb": {
+      "bytes": 6589312,
+      "hash": "0a4c2b612a9f"
+    },
+    "/models/mechanical_keyboard.glb": {
+      "bytes": 16127936,
+      "hash": "71d992724552"
+    },
+    "/models/robotic_prosthetic_arm.glb": {
+      "bytes": 15769484,
+      "hash": "18a163b1cd1e"
+    },
+    "/scenes/shot1_overhead.jpg": {
+      "bytes": 178639,
+      "hash": "d159d4d56410"
+    },
+    "/scenes/shot2_etc.jpg": {
+      "bytes": 144088,
+      "hash": "f170702eedca"
+    },
+    "/scenes/shot3_bang.jpg": {
+      "bytes": 134163,
+      "hash": "a057af12452f"
+    },
+    "/scenes/shot4_climax.jpg": {
+      "bytes": 211736,
+      "hash": "2145967d763c"
+    }
+  }
+}
