@@ -26,6 +26,10 @@ const navLinks = [
   { href: '/blog', label: 'Blog' },
   { href: '/verify', label: 'Verify' },
 ];
+const footerLinks = [
+  ...navLinks,
+  { href: '/about', label: 'About' },
+];
 ---
 
 <!doctype html>
@@ -237,7 +241,8 @@ const navLinks = [
       <div
         id="mobile-nav-drawer"
         data-mobile-nav-drawer
-        class="etc-mask-reveal mt-2 hidden rounded-[14px] bg-[var(--color-surface)] p-1.5 ring-1 ring-[var(--color-text)]/10 shadow-[0_2px_2px_rgba(22,21,19,0.04),0_8px_16px_rgba(22,21,19,0.06),0_24px_48px_rgba(22,21,19,0.1)] md:hidden"
+        aria-hidden="true"
+        class="mt-2 max-h-0 -translate-y-2 overflow-hidden rounded-[14px] bg-[var(--color-surface)] p-0 opacity-0 pointer-events-none ring-1 ring-[var(--color-text)]/10 shadow-[0_2px_2px_rgba(22,21,19,0.04),0_8px_16px_rgba(22,21,19,0.06),0_24px_48px_rgba(22,21,19,0.1)] transition-[max-height,opacity,transform,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden"
       >
         <nav aria-label="Mobile" class="flex flex-col gap-0.5">
           {navLinks.map((link) => {
@@ -283,9 +288,13 @@ const navLinks = [
           <button
             type="button"
             data-auth-mobile-signout
-            class="mt-1 hidden h-11 w-full cursor-pointer items-center justify-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-4 text-sm font-medium text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
+            aria-label="Sign out"
+            class="mt-1 hidden h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-4 text-sm font-medium text-[var(--color-crimson)] transition-colors"
           >
-            Sign out
+            <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+              <path d="M12.5 14.5v1a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 15.5v-11A1.5 1.5 0 0 1 5.5 3H11a1.5 1.5 0 0 1 1.5 1.5v1M8.5 10H17m0 0-2.5-2.5M17 10l-2.5 2.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Sign out</span>
           </button>
         </nav>
       </div>
@@ -315,7 +324,17 @@ const navLinks = [
 
         const setOpen = (next) => {
           toggle.setAttribute('aria-expanded', String(next));
-          drawer.classList.toggle('hidden', !next);
+          drawer.setAttribute('aria-hidden', String(!next));
+          drawer.classList.toggle('max-h-0', !next);
+          drawer.classList.toggle('-translate-y-2', !next);
+          drawer.classList.toggle('opacity-0', !next);
+          drawer.classList.toggle('pointer-events-none', !next);
+          drawer.classList.toggle('p-0', !next);
+          drawer.classList.toggle('max-h-[460px]', next);
+          drawer.classList.toggle('translate-y-0', next);
+          drawer.classList.toggle('opacity-100', next);
+          drawer.classList.toggle('pointer-events-auto', next);
+          drawer.classList.toggle('p-1.5', next);
           openIcon?.setAttribute('data-active', next ? 'false' : 'true');
           closeIcon?.setAttribute('data-active', next ? 'true' : 'false');
           const mainContent = document.getElementById('main-content');
@@ -389,8 +408,8 @@ const navLinks = [
             </div>
           </div>
 
-          <nav aria-label="Footer" class="flex flex-wrap items-center gap-6 text-xs font-medium text-[var(--color-text-muted)]">
-            {navLinks.map((link) => (
+          <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--color-text-muted)]">
+            {footerLinks.map((link) => (
               <a
                 href={link.href}
                 class="transition-colors hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
@@ -398,12 +417,6 @@ const navLinks = [
                 {link.label}
               </a>
             ))}
-            <a
-              href="/login"
-              class="text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
-            >
-              Sign in
-            </a>
           </nav>
         </div>
       </div>
@@ -660,7 +673,9 @@ const navLinks = [
         const toggle = document.querySelector<HTMLElement>('[data-mobile-nav-toggle]');
         if (drawer && toggle && toggle.getAttribute('aria-expanded') === 'true') {
           toggle.setAttribute('aria-expanded', 'false');
-          drawer.classList.add('hidden');
+          drawer.setAttribute('aria-hidden', 'true');
+          drawer.classList.add('max-h-0', '-translate-y-2', 'opacity-0', 'pointer-events-none', 'p-0');
+          drawer.classList.remove('max-h-[460px]', 'translate-y-0', 'opacity-100', 'pointer-events-auto', 'p-1.5');
           toggle.querySelector('[data-icon-open]')?.setAttribute('data-active', 'true');
           toggle.querySelector('[data-icon-close]')?.setAttribute('data-active', 'false');
         }

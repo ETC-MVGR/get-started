@@ -246,8 +246,18 @@
 {/if}
 
 {#if loading && bundles.length === 0}
-  <div class="rounded-[14px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-10 text-center text-sm text-[var(--color-text-muted)]">
-    Loading catch-up guides…
+  <div aria-busy="true" aria-label="Loading workflows" class="grid gap-6 lg:grid-cols-12">
+    <div class="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 lg:col-span-4">
+      <div class="etc-skeleton h-5 w-32 rounded-md"></div>
+      <div class="etc-skeleton h-14 w-full rounded-[10px]"></div>
+      <div class="etc-skeleton h-14 w-full rounded-[10px]"></div>
+    </div>
+    <div class="space-y-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:col-span-8">
+      <div class="etc-skeleton h-8 w-2/3 rounded-lg"></div>
+      <div class="etc-skeleton h-4 w-full rounded-md"></div>
+      <div class="etc-skeleton h-4 w-4/5 rounded-md"></div>
+      <div class="etc-skeleton h-28 w-full rounded-[12px]"></div>
+    </div>
   </div>
 {:else if bundles.length === 0}
   <div class="rounded-[14px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-10 text-center">

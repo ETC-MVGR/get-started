@@ -382,8 +382,22 @@
 {/if}
 
 {#if loading && events.length === 0}
-  <div class="rounded-[14px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-10 text-center text-sm text-[var(--color-text-muted)]">
-    Checking event schedule…
+  <div aria-busy="true" aria-label="Loading events" class="space-y-6">
+    {#each [0, 1] as sk (sk)}
+      <div class="grid gap-5 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7 lg:grid-cols-12">
+        <div class="etc-skeleton h-52 rounded-[12px] lg:col-span-5"></div>
+        <div class="space-y-4 lg:col-span-7">
+          <div class="etc-skeleton h-4 w-36 rounded-md"></div>
+          <div class="etc-skeleton h-8 w-3/4 rounded-lg"></div>
+          <div class="etc-skeleton h-4 w-full rounded-md"></div>
+          <div class="etc-skeleton h-4 w-5/6 rounded-md"></div>
+          <div class="flex gap-3 pt-2">
+            <div class="etc-skeleton h-10 w-32 rounded-[10px]"></div>
+            <div class="etc-skeleton h-10 w-28 rounded-[10px]"></div>
+          </div>
+        </div>
+      </div>
+    {/each}
   </div>
 {:else if events.length === 0}
   <div class="rounded-[14px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-10 text-center">

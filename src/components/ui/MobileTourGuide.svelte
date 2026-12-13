@@ -1,43 +1,76 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
 
   const STORAGE_KEY = 'etc_mobile_tour_v1_done';
 
   interface TourStep {
+    selector: string;
+    fallbackSelector: string;
     title: string;
     detail: string;
-    href: string;
-    cta: string;
   }
 
   const STEPS: TourStep[] = [
     {
-      title: 'Events & Live Seats',
-      detail: 'Browse upcoming workshops, inspect full-screen posters, and reserve or join waitlists in one tap.',
-      href: '/events',
-      cta: 'Explore Events',
+      selector: '[data-mobile-nav-toggle]',
+      fallbackSelector: '[data-hero-header]',
+      title: 'Navigation Menu',
+      detail: 'Tap here anytime to switch between Events, Workflows, Blog, Verify, and your Profile.',
     },
     {
-      title: 'Step-by-Step Workflows',
-      detail: 'Follow catch-up guides published after every session and submit your work for mentor feedback.',
-      href: '/workflows',
-      cta: 'Open Workflows',
+      selector: '#main-content article, #main-content section, #main-content',
+      fallbackSelector: '#main-content',
+      title: 'Interactive Workspace',
+      detail: 'Tap any card to expand details, inspect full posters, register for seats, or track steps.',
     },
     {
-      title: 'Verifiable Certificates',
-      detail: 'Complete attendance and assigned tasks to unlock signed PDF certificates with QR verification.',
-      href: '/verify',
-      cta: 'Verify Credentials',
+      selector: 'footer',
+      fallbackSelector: '[data-hero-header]',
+      title: 'Quick Links & Info',
+      detail: 'Jump to public resources, certificate verification, or the About page from the footer.',
     },
   ];
 
   let open = $state(false);
-  let showLauncher = $state(false);
   let stepIndex = $state(0);
+  let spotRect = $state<{ top: number; left: number; width: number; height: number } | null>(null);
+  let tooltipTop = $state(120);
+
+  function measureTarget() {
+    const step = STEPS[stepIndex];
+    if (!step) return;
+    const el =
+      document.querySelector<HTMLElement>(step.selector) ||
+      document.querySelector<HTMLElement>(step.fallbackSelector);
+    if (!el) {
+      spotRect = null;
+      tooltipTop = Math.round(window.innerHeight * 0.35);
+      return;
+    }
+
+    const r = el.getBoundingClientRect();
+    const pad = 8;
+    const clampedTop = Math.max(8, Math.min(window.innerHeight - 80, r.top - pad));
+    const clampedH = Math.max(38, Math.min(window.innerHeight * 0.44, r.height + pad * 2));
+    const clampedLeft = Math.max(8, r.left - pad);
+    const clampedW = Math.min(window.innerWidth - 16, r.width + pad * 2);
+
+    spotRect = {
+      top: clampedTop,
+      left: clampedLeft,
+      width: clampedW,
+      height: clampedH,
+    };
+
+    const spaceBelow = window.innerHeight - (clampedTop + clampedH);
+    tooltipTop =
+      spaceBelow >= 210
+        ? clampedTop + clampedH + 16
+        : Math.max(16, clampedTop - 196);
+  }
 
   function dismiss() {
     open = false;
-    showLauncher = true;
     try {
       localStorage.setItem(STORAGE_KEY, '1');
     } catch {
@@ -45,17 +78,14 @@
     }
   }
 
-  function nextStep() {
+  async function nextStep() {
     if (stepIndex < STEPS.length - 1) {
       stepIndex += 1;
+      await tick();
+      measureTarget();
     } else {
       dismiss();
     }
-  }
-
-  function reopen() {
-    stepIndex = 0;
-    open = true;
   }
 
   onMount(() => {
@@ -66,39 +96,50 @@
     } catch {
       seen = false;
     }
-    showLauncher = isMobile;
-    if (isMobile && !seen) {
-      const t = window.setTimeout(() => {
-        open = true;
-      }, 650);
-      return () => window.clearTimeout(t);
-    }
+    if (!isMobile || seen) return;
+
+    const timer = window.setTimeout(() => {
+      open = true;
+      void tick().then(() => measureTarget());
+    }, 750);
+
+    const onResize = () => {
+      if (open) measureTarget();
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+    };
   });
 </script>
-
-{#if showLauncher && !open}
-  <button
-    type="button"
-    onclick={reopen}
-    aria-label="Open quick mobile tour"
-    class="etc-spring-press fixed right-4 z-40 inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-xs font-semibold text-[var(--color-text)] shadow-[0_8px_22px_rgba(22,21,19,0.14)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-    style="bottom: calc(1rem + env(safe-area-inset-bottom, 0px));"
-  >
-    <span class="h-2 w-2 rounded-full bg-[var(--color-accent)]" aria-hidden="true"></span>
-    Quick tour
-  </button>
-{/if}
 
 {#if open}
   <div
     role="dialog"
     aria-modal="true"
-    aria-label="Quick club tour"
-    class="fixed inset-x-0 bottom-0 z-50 px-3 pt-2"
-    style="padding-bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));"
+    aria-label="Quick guided tour"
+    class="fixed inset-0 z-50"
   >
+    <!-- Dimmed & blurred backdrop with spotlight hole -->
     <div
-      class="etc-mask-reveal mx-auto w-full max-w-md rounded-[18px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-5 shadow-[0_18px_46px_rgba(22,21,19,0.22)]"
+      class="tour-blur-backdrop pointer-events-auto fixed inset-0 transition-opacity duration-300"
+      onclick={dismiss}
+      aria-hidden="true"
+    ></div>
+
+    {#if spotRect}
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed rounded-[14px] ring-2 ring-[#0b4cff] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={`top:${spotRect.top}px;left:${spotRect.left}px;width:${spotRect.width}px;height:${spotRect.height}px;box-shadow:0 0 0 9999px rgba(22,21,19,0.45), 0 0 24px rgba(11,76,255,0.45);background:transparent;`}
+      ></div>
+    {/if}
+
+    <!-- Spotlight instruction card -->
+    <div
+      class="etc-mask-reveal fixed inset-x-4 mx-auto max-w-sm rounded-[16px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-5 shadow-[0_20px_48px_rgba(22,21,19,0.28)] transition-[top] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      style={`top:${tooltipTop}px;`}
     >
       <div class="flex items-center justify-between gap-3">
         <div class="flex flex-1 items-center gap-1.5" aria-hidden="true">
@@ -120,32 +161,30 @@
         </button>
       </div>
 
-      <div class="mt-4">
-        <h3 class="font-display text-xl font-bold tracking-[-0.02em] text-[var(--color-text)]">
-          {STEPS[stepIndex].title}
-        </h3>
-        <p class="mt-1.5 text-sm leading-relaxed text-[var(--color-text-muted)]">
-          {STEPS[stepIndex].detail}
-        </p>
-      </div>
+      <h3 class="mt-3.5 font-display text-lg font-bold tracking-[-0.02em] text-[var(--color-text)]">
+        {STEPS[stepIndex].title}
+      </h3>
+      <p class="mt-1 text-sm leading-relaxed text-[var(--color-text-muted)]">
+        {STEPS[stepIndex].detail}
+      </p>
 
-      <div class="mt-5 flex items-center justify-between gap-2.5">
-        <a
-          href={STEPS[stepIndex].href}
-          onclick={dismiss}
-          class="inline-flex h-9 items-center rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-        >
-          {STEPS[stepIndex].cta}
-        </a>
-
+      <div class="mt-4 flex items-center justify-end gap-2">
         <button
           type="button"
           onclick={nextStep}
           class="etc-spring-press inline-flex h-9 cursor-pointer items-center rounded-[9px] bg-[var(--color-accent)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
         >
-          {stepIndex < STEPS.length - 1 ? 'Next' : 'Done'}
+          {stepIndex < STEPS.length - 1 ? 'Next' : 'Got it'}
         </button>
       </div>
     </div>
   </div>
 {/if}
+
+<style>
+  .tour-blur-backdrop {
+    backdrop-filter: blur(4px); /* avoid-ai-design-ignore: K3 */
+    -webkit-backdrop-filter: blur(4px);
+    background: rgba(22, 21, 19, 0.52);
+  }
+</style>

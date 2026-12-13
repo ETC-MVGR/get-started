@@ -185,17 +185,6 @@ const {
         </svg>
         <span>Site</span>
       </a>
-      <button
-        type="button"
-        data-admin-mobile-signout
-        aria-label="Sign out"
-        class="flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-[11px] py-1.5 text-[11px] font-semibold text-[var(--color-crimson)] transition-colors"
-      >
-        <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
-          <path d="M12.5 14.5v1a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 15.5v-11A1.5 1.5 0 0 1 5.5 3H11a1.5 1.5 0 0 1 1.5 1.5v1M8.5 10H17m0 0-2.5-2.5M17 10l-2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span>Exit</span>
-      </button>
     </nav>
 
     <script>
@@ -211,22 +200,17 @@ const {
 
       const pill = document.querySelector<HTMLElement>('[data-admin-user-pill]');
       const signOutBtn = document.querySelector<HTMLButtonElement>('[data-admin-signout-btn]');
-      const mobileSignOutBtn = document.querySelector<HTMLButtonElement>('[data-admin-mobile-signout]');
       const bottomNav = document.querySelector<HTMLElement>('[data-admin-bottom-nav]');
 
       const doSignOut = async () => {
         if (signOutBtn) {
           signOutBtn.disabled = true;
         }
-        if (mobileSignOutBtn) {
-          mobileSignOutBtn.disabled = true;
-        }
         await signOutUser();
         window.location.replace('/login');
       };
 
       signOutBtn?.addEventListener('click', () => void doSignOut());
-      mobileSignOutBtn?.addEventListener('click', () => void doSignOut());
 
       if (bottomNav) {
         let lastY = window.scrollY;

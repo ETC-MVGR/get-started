@@ -1588,13 +1588,25 @@
 
   .canvas-stage-col {
     width: 100%;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
+    max-height: 0;
+    opacity: 0;
+    transform: scale(0.94);
+    overflow: hidden;
+    pointer-events: none;
+    transition:
+      max-height 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 300ms ease,
+      transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .register-grid.mobile-anim-active .canvas-stage-col {
-    display: flex;
+    max-height: 360px;
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
   }
 
   .canvas-frame {
@@ -1741,7 +1753,12 @@
     }
 
     .canvas-stage-col {
-      display: flex;
+      max-height: none;
+      opacity: 1;
+      transform: none;
+      overflow: visible;
+      pointer-events: auto;
+      transition: none;
     }
 
     .register-grid {
