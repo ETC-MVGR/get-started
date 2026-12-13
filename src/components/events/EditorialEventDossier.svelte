@@ -142,8 +142,8 @@
             )}
           aria-label={`Inspect full poster for ${ev.title}`}
           class={[
-            'group block w-full cursor-zoom-in rounded-[10px] ring-1 ring-[var(--color-text)]/10 transition-shadow duration-200 hover:ring-[var(--color-text)]/35',
-            mode === 'upcoming' ? 'max-w-[320px]' : 'max-w-[240px]',
+            'group block w-full cursor-zoom-in rounded-[12px] ring-1 ring-[var(--color-text)]/10 transition-all duration-200 hover:ring-[var(--color-text)]/35 active:scale-[0.985]',
+            mode === 'upcoming' ? 'max-w-[360px]' : 'max-w-[260px]',
           ]}
         >
           <img
@@ -231,8 +231,8 @@
         <div>
           <h3
             class={mode === 'upcoming'
-              ? 'font-display text-2xl font-bold tracking-[-0.03em] text-[var(--color-text)] sm:text-3xl'
-              : 'font-display text-xl font-bold tracking-[-0.025em] text-[var(--color-text)] sm:text-2xl'}
+              ? 'font-display text-3xl font-extrabold tracking-[-0.03em] text-[var(--color-text)] sm:text-4xl'
+              : 'font-display text-2xl font-bold tracking-[-0.025em] text-[var(--color-text)] sm:text-3xl'}
             style="text-wrap:balance;"
           >
             {ev.title}
@@ -252,7 +252,7 @@
           {/if}
 
           {#if ev.summary}
-            <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-text-muted)]" style="text-wrap:pretty;">
+            <p class="mt-3 text-[15px] leading-relaxed text-[var(--color-text-muted)] sm:text-base" style="text-wrap:pretty;">
               {ev.summary}
             </p>
           {/if}

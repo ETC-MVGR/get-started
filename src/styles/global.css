@@ -48,6 +48,15 @@
     display: flex;
     flex-direction: column;
     overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  input,
+  textarea,
+  select {
+    scroll-margin-bottom: 128px;
   }
 
   ::selection {

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import EditorialMotionBackdrop from '../components/ui/EditorialMotionBackdrop.astro';
+import MobileTourGuide from '../components/ui/MobileTourGuide.svelte';
 
 interface Props {
   title?: string;
@@ -408,6 +409,8 @@ const navLinks = [
       </div>
     </footer>
 
+    {requireAuth && <MobileTourGuide client:load />}
+
     <!-- Sign-out confirmation popup -->
     <div
       id="signout-confirm-modal"
@@ -463,6 +466,19 @@ const navLinks = [
       if (import.meta.env.DEV) {
         devPerf.init();
       }
+
+      let mobileFocusTimer: number | null = null;
+      document.addEventListener('focusin', (ev) => {
+        const target = ev.target as HTMLElement | null;
+        if (!target) return;
+        const tag = target.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
+        if (window.innerWidth >= 768) return;
+        if (mobileFocusTimer) window.clearTimeout(mobileFocusTimer);
+        mobileFocusTimer = window.setTimeout(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 240);
+      });
 
       const pill = document.querySelector<HTMLElement>('[data-auth-user-pill]');
       const adminLink = document.querySelector<HTMLElement>('[data-auth-admin-link]');

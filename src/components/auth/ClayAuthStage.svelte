@@ -867,6 +867,20 @@
     };
     window.addEventListener('popstate', onPopState);
 
+    let focusTimer: number | null = null;
+    const onFocusIn = (ev: FocusEvent) => {
+      const target = ev.target as HTMLElement | null;
+      if (!target) return;
+      const tag = target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
+      if (window.innerWidth >= 768) return;
+      if (focusTimer) window.clearTimeout(focusTimer);
+      focusTimer = window.setTimeout(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 240);
+    };
+    document.addEventListener('focusin', onFocusIn);
+
     (window as unknown as Record<string, unknown>).__clayRegisterDebug = {
       seekTimeline: (sec: number) => {
         activeTimeline?.pause(sec);
@@ -889,6 +903,8 @@
     return () => {
       mediaQuery?.removeEventListener('change', onMotionChange);
       window.removeEventListener('popstate', onPopState);
+      document.removeEventListener('focusin', onFocusIn);
+      if (focusTimer) window.clearTimeout(focusTimer);
     };
   });
 
@@ -1508,16 +1524,16 @@
     min-height: 100dvh;
     width: 100%;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: 2.75rem 1rem 2rem;
+    padding: calc(3.25rem + env(safe-area-inset-top, 0px)) 0.85rem calc(2.75rem + env(safe-area-inset-bottom, 0px));
     overflow-x: clip;
   }
 
   .home-crumb {
     position: absolute;
-    top: 1rem;
-    left: 1.35rem;
+    top: calc(0.9rem + env(safe-area-inset-top, 0px));
+    left: 1.15rem;
     z-index: 30;
     display: inline-flex;
     align-items: center;
@@ -1555,7 +1571,7 @@
 
   .canvas-frame {
     position: relative;
-    width: min(74vw, 290px);
+    width: min(64vw, 240px);
     container-type: inline-size;
   }
 
@@ -1637,8 +1653,9 @@
 
   .paper-slot {
     position: relative;
-    width: min(90vw, 356px);
-    height: 478px;
+    width: min(92vw, 364px);
+    min-height: 492px;
+    height: auto;
     filter:
       drop-shadow(0 12px 24px rgba(56, 48, 34, 0.11))
       drop-shadow(0 2px 5px rgba(56, 48, 34, 0.08));
@@ -1647,12 +1664,13 @@
   @media (min-width: 640px) {
     .paper-slot {
       width: 396px;
-      height: 522px;
+      min-height: 522px;
     }
   }
 
   @media (min-width: 768px) {
     .register-stage {
+      align-items: center;
       padding: 1.5rem 2rem;
     }
 

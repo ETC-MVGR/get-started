@@ -52,6 +52,7 @@ export const BLACK_HOLE_FRAGMENT = /* glsl */ `
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     float portraitZoom = aspect < 0.85 ? 0.85 / max(aspect, 0.45) : 1.0;
+    float mobileDamp = aspect < 0.85 ? 0.62 : 1.0;
     vec2 p = (vUv - 0.5) * vec2(aspect, 1.0) * portraitZoom;
     p += uPointer * 0.015;
 
@@ -96,7 +97,7 @@ export const BLACK_HOLE_FRAGMENT = /* glsl */ `
 
         vec3 darkVoid = vec3(0.018, 0.020, 0.028);
         float accretionAlpha = clamp((ringBand * 0.88 + outerBand * 0.42) * (0.45 + 0.55 * swirl), 0.0, 0.94);
-        vec3 accretionTone = mix(darkVoid, cobalt, 0.4 + 0.5 * swirl);
+        vec3 accretionTone = mix(darkVoid, cobalt, (0.4 + 0.5 * swirl) * mix(0.72, 1.0, mobileDamp));
         col = mix(col, accretionTone, accretionAlpha * (0.42 + uSingularity * 0.58) * vis);
       }
 
@@ -107,7 +108,7 @@ export const BLACK_HOLE_FRAGMENT = /* glsl */ `
 
         // Sharp luminous cobalt-white Einstein photon ring around the black void
         float photonRing = exp(-pow((dist - horizonR * 1.08) * 38.0, 2.0));
-        col += mix(cobalt, vec3(0.92, 0.96, 1.0), 0.55) * photonRing * (0.85 + uSingularity * 0.8) * vis;
+        col += mix(cobalt, vec3(0.92, 0.96, 1.0), 0.55) * photonRing * (0.85 + uSingularity * 0.8) * vis * mobileDamp;
       }
     }
 
