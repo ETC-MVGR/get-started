@@ -1,21 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AboutCalmWater from '../components/about/AboutCalmWater.svelte';
+import AboutPageExperience from '../components/about/AboutPageExperience.svelte';
 ---
 
 <BaseLayout
   title="About — Emerging Technologies Club"
-  description="Emerging Technologies Club at MVGRCE."
+  description="Architecture, Blueprint, and Execution — Emerging Technologies Club at MVGRCE."
   requireAuth={false}
   immersiveViolet={true}
 >
-  <AboutCalmWater />
-  <section class="relative z-10 mx-auto flex min-h-[70dvh] max-w-4xl flex-col justify-center px-5 py-20 text-[#f5f4f0] sm:px-10">
-    <h1 class="font-display text-4xl font-bold tracking-[-0.03em] sm:text-5xl" style="text-wrap:balance;">
-      About
-    </h1>
-    <p class="mt-4 max-w-xl text-base leading-relaxed text-violet-100/85" style="text-wrap:pretty;">
-      Emerging Technologies Club, Department of Data Engineering, MVGR College of Engineering (A).
-    </p>
-  </section>
+  <AboutPageExperience client:load />
 </BaseLayout>

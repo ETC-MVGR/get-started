@@ -25,7 +25,7 @@
   >
     <path
       d="M0,74 C240,124 480,26 720,76 C960,126 1200,28 1440,78 L1440,0 L0,0 Z"
-      fill="#7c3aed"
+      fill="#0b4cff"
     />
   </svg>
   <svg
@@ -35,7 +35,7 @@
   >
     <path
       d="M0,92 C280,44 520,136 800,82 C1080,28 1280,114 1440,68 L1440,0 L0,0 Z"
-      fill="#a78bfa"
+      fill="#38bdf8"
     />
   </svg>
 
@@ -50,8 +50,7 @@
 
 <style>
   .about-water-bg {
-    /* avoid-ai-design-ignore: C1 */
-    background: linear-gradient(180deg, #3b0764 0%, #4c1d95 48%, #2e1065 100%);
+    background: linear-gradient(180deg, #041944 0%, #082b6e 48%, #051e52 100%);
   }
   .about-bubble {
     animation-name: aboutBubbleRise;

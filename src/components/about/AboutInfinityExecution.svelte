@@ -182,11 +182,11 @@
 
 <div
   bind:this={stageEl}
-  class="relative overflow-hidden rounded-[20px] border border-white/16 bg-[#240b52]/75 p-5 shadow-[0_18px_52px_rgba(14,4,36,0.5)] sm:p-8"
+  class="relative overflow-hidden rounded-[20px] border border-white/16 bg-[#062052]/80 p-5 shadow-[0_18px_52px_rgba(3,15,44,0.5)] sm:p-8"
 >
   <div class="flex flex-wrap items-center justify-between gap-3 pb-4">
     <div>
-      <p class="text-xs font-semibold text-violet-200/85">Phase 3: Execution</p>
+      <p class="text-xs font-semibold text-sky-200/85">Phase 3: Execution</p>
       <h3 class="mt-0.5 font-display text-xl font-bold tracking-tight text-[#f5f4f0] sm:text-2xl">
         {isMacroZoom ? 'Macro focus: six core trails in motion' : 'Vision orbiting into infinity'}
       </h3>
@@ -204,7 +204,7 @@
   </div>
 
   <!-- Infinity Orbit & Macro Zoom Canvas Stage -->
-  <div class="relative flex h-[280px] w-full items-center justify-center overflow-hidden rounded-[14px] border border-white/12 bg-[#1a073d]/70 sm:h-[340px]">
+  <div class="relative flex h-[280px] w-full items-center justify-center overflow-hidden rounded-[14px] border border-white/12 bg-[#04163b]/75 sm:h-[340px]">
     <!-- Twin Ex-HOD & HOD circles inside the two loops of Infinity (recede softly on macro zoom) -->
     <div
       class="pointer-events-none relative z-[1] flex w-full max-w-[440px] items-center justify-between px-8 transition-all duration-700 sm:px-14"
@@ -214,17 +214,17 @@
         <img
           src="/about/ex-hod.svg"
           alt="Ex-HOD portrait"
-          class="h-20 w-20 rounded-full border-2 border-violet-200/70 object-cover shadow-[0_0_24px_rgba(167,139,250,0.4)] sm:h-24 sm:w-24"
+          class="h-20 w-20 rounded-full border-2 border-sky-200/70 object-cover shadow-[0_0_24px_rgba(56,189,248,0.38)] sm:h-24 sm:w-24"
         />
-        <span class="text-[11px] font-semibold text-violet-100/90">Ex-HOD</span>
+        <span class="text-[11px] font-semibold text-sky-100/90">Ex-HOD</span>
       </div>
       <div class="flex flex-col items-center gap-1.5">
         <img
           src="/about/hod.svg"
           alt="HOD portrait"
-          class="h-20 w-20 rounded-full border-2 border-violet-200/70 object-cover shadow-[0_0_24px_rgba(167,139,250,0.4)] sm:h-24 sm:w-24"
+          class="h-20 w-20 rounded-full border-2 border-sky-200/70 object-cover shadow-[0_0_24px_rgba(56,189,248,0.38)] sm:h-24 sm:w-24"
         />
-        <span class="text-[11px] font-semibold text-violet-100/90">HOD</span>
+        <span class="text-[11px] font-semibold text-sky-100/90">HOD</span>
       </div>
     </div>
 
@@ -235,14 +235,14 @@
     ></canvas>
   </div>
 
-  <p class="mt-4 text-xs leading-relaxed text-violet-200/80">
+  <p class="mt-4 text-xs leading-relaxed text-sky-200/80">
     Scroll or let the sequence play: six orbits converge into an infinity loop around our founding leadership, then slow into a macro close-up revealing the six core builders executing today.
   </p>
 </div>
 
 <style>
   button:focus-visible {
-    outline: 2px solid #ddd6fe;
+    outline: 2px solid #bae6fd;
     outline-offset: 2px;
   }
 </style>

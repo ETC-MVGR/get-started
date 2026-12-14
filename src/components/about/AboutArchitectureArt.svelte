@@ -7,7 +7,7 @@
 
 <!-- 2D Layered Paper-Cut Art: Community Pillars, Gathering Amphitheater & Converging Arches -->
 <div
-  class="papercut-stage relative overflow-hidden rounded-[16px] border border-white/18 bg-[#381373]/75 p-4 shadow-[0_14px_40px_rgba(17,5,44,0.4)] sm:p-6"
+  class="papercut-stage relative overflow-hidden rounded-[16px] border border-white/18 bg-[#072459]/80 p-4 shadow-[0_14px_40px_rgba(3,15,44,0.45)] sm:p-6"
   class:is-active={active}
 >
   <svg
@@ -18,59 +18,59 @@
   >
     <defs>
       <filter id="pc-shadow-1" x="-10%" y="-10%" width="120%" height="130%">
-        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#170736" flood-opacity="0.42" />
+        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#03102e" flood-opacity="0.45" />
       </filter>
       <filter id="pc-shadow-2" x="-10%" y="-10%" width="120%" height="130%">
-        <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#13052e" flood-opacity="0.48" />
+        <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#020c24" flood-opacity="0.5" />
       </filter>
       <linearGradient id="pc-sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#4c1d95" />
-        <stop offset="100%" stop-color="#2e1065" />
+        <stop offset="0%" stop-color="#0b3d91" />
+        <stop offset="100%" stop-color="#041944" />
       </linearGradient>
     </defs>
 
-    <!-- Back layer: deep twilight violet paper -->
+    <!-- Back layer: deep oceanic cobalt paper -->
     <rect width="520" height="320" rx="14" fill="url(#pc-sky)" />
 
     <!-- Paper Layer 1: Distant community dome & rising sun disc -->
     <g class="pc-layer pc-l1" filter="url(#pc-shadow-1)">
-      <circle cx="388" cy="88" r="34" fill="#ddd6fe" opacity="0.88" />
-      <path d="M0 190 Q130 120 260 170 T520 150 L520 320 L0 320 Z" fill="#5b21b6" />
+      <circle cx="388" cy="88" r="34" fill="#dbeafe" opacity="0.9" />
+      <path d="M0 190 Q130 120 260 170 T520 150 L520 320 L0 320 Z" fill="#1046a8" />
     </g>
 
     <!-- Paper Layer 2: Twin Architectural Pillars & Open Bridge -->
     <g class="pc-layer pc-l2" filter="url(#pc-shadow-1)">
       <path
         d="M52 320 L52 130 Q52 108 74 108 L138 108 Q160 108 160 130 L160 320 Z"
-        fill="#6d28d9"
+        fill="#1658c7"
       />
       <path
         d="M196 320 L196 92 Q196 70 218 70 L302 70 Q324 70 324 92 L324 320 Z"
-        fill="#7c3aed"
+        fill="#0b4cff"
       />
       <!-- Open center archway (reason everyone gathers) -->
-      <path d="M226 320 L226 168 A34 34 0 0 1 294 168 L294 320 Z" fill="#3b0764" />
+      <path d="M226 320 L226 168 A34 34 0 0 1 294 168 L294 320 Z" fill="#051c47" />
       <path
         d="M360 320 L360 140 Q360 118 382 118 L446 118 Q468 118 468 140 L468 320 Z"
-        fill="#6d28d9"
+        fill="#1658c7"
       />
     </g>
 
     <!-- Paper Layer 3: Warm paper-cut terraced steps -->
     <g class="pc-layer pc-l3" filter="url(#pc-shadow-2)">
-      <path d="M0 244 C115 212 205 256 315 224 C405 198 465 222 520 210 L520 320 L0 320 Z" fill="#a78bfa" />
+      <path d="M0 244 C115 212 205 256 315 224 C405 198 465 222 520 210 L520 320 L0 320 Z" fill="#60a5fa" />
     </g>
 
     <!-- Paper Layer 4: Foreground cream paper community silhouettes & nodes -->
     <g class="pc-layer pc-l4" filter="url(#pc-shadow-2)">
       <path d="M0 278 C140 248 250 288 380 264 C445 252 488 260 520 254 L520 320 L0 320 Z" fill="#f5f4f0" />
       <!-- Connected community beacons -->
-      <circle cx="106" cy="256" r="6" fill="#5b21b6" />
-      <circle cx="260" cy="242" r="7.5" fill="#4c1d95" />
-      <circle cx="414" cy="248" r="6" fill="#5b21b6" />
+      <circle cx="106" cy="256" r="6" fill="#0b3d91" />
+      <circle cx="260" cy="242" r="7.5" fill="#0b4cff" />
+      <circle cx="414" cy="248" r="6" fill="#0b3d91" />
       <path
         d="M106 256 Q183 222 260 242 T414 248"
-        stroke="#7c3aed"
+        stroke="#0b4cff"
         stroke-width="2"
         stroke-dasharray="5 5"
         fill="none"
