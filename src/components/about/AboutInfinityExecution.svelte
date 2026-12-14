@@ -186,7 +186,7 @@
 >
   <div class="flex flex-wrap items-center justify-between gap-3 pb-4">
     <div>
-      <p class="text-xs font-semibold text-sky-200/85">Phase 3: Execution</p>
+      <p class="text-xs font-semibold text-sky-200/85">Execution</p>
       <h3 class="mt-0.5 font-display text-xl font-bold tracking-tight text-[#f5f4f0] sm:text-2xl">
         {isMacroZoom ? 'Macro focus: six core trails in motion' : 'Vision orbiting into infinity'}
       </h3>

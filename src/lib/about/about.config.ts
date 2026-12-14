@@ -23,19 +23,19 @@ export const ABOUT_CONFIG = {
   },
   phases: {
     architecture: {
-      chip: 'Phase 1: Architecture',
+      chip: 'Architecture',
       title: 'The reason everyone is here: our community',
       subtitle:
         'A founding department vision that opened the doors for students to gather, experiment, and build beyond the syllabus.',
     },
     blueprint: {
-      chip: 'Phase 2: Blueprint',
+      chip: 'Blueprint',
       title: 'Turning curiosity into repeatable structure',
       subtitle:
         'Guided technical tracks, hands-on workshops, and mentor-reviewed workflows drawn together as one living plan.',
     },
     execution: {
-      chip: 'Phase 3: Execution',
+      chip: 'Execution',
       title: 'From shared foundation to six core builders',
       subtitle:
         'Leadership vision orbits forward in motion, slowing into sharp focus on the six core members carrying every session.',
@@ -44,13 +44,13 @@ export const ABOUT_CONFIG = {
   exHod: {
     name: 'Ex-HOD (Placeholder)',
     title: 'Founder & Former Head of Department',
-    photo: '/about/placeholders/ex-hod.svg',
+    photo: '/about/ex-hod.webp',
     bio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet, laying the architectural foundation for peer-led student engineering at MVGR.',
   } satisfies LeadershipProfile,
   hod: {
     name: 'HOD (Placeholder)',
     title: 'Head of Department, Data Engineering',
-    photo: '/about/placeholders/hod.svg',
+    photo: '/about/hod.webp',
     bio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta. Mauris massa, guiding the club’s technical blueprint and mentoring student groups across every edition.',
   } satisfies LeadershipProfile,
   members: [

@@ -86,7 +86,7 @@
           height="220"
           loading="lazy"
           decoding="async"
-          class="relative h-full w-full rounded-full border border-[var(--color-border)] object-cover"
+          class="relative h-full w-full rounded-full border border-[var(--color-border)] bg-white object-cover object-top"
         />
       </div>
 

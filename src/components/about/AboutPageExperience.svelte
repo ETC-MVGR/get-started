@@ -129,7 +129,7 @@
           class="relative h-40 w-40 rounded-full border-2 border-sky-200/75 object-cover shadow-[0_12px_32px_rgba(3,15,44,0.45)] sm:h-48 sm:w-48"
         />
       </div>
-      <p class="mt-5 text-xs font-semibold text-sky-200">Phase 1: Architecture</p>
+      <p class="mt-5 text-xs font-semibold text-sky-200">Architecture</p>
       <h2 class="mt-1 font-display text-2xl font-bold tracking-tight text-[#f5f4f0]">
         Where the foundation began
       </h2>
@@ -161,7 +161,7 @@
           class="relative h-40 w-40 rounded-full border-2 border-sky-200/75 object-cover shadow-[0_12px_32px_rgba(3,15,44,0.45)] sm:h-48 sm:w-48"
         />
       </div>
-      <p class="mt-5 text-xs font-semibold text-sky-200">Phase 2: Blueprint</p>
+      <p class="mt-5 text-xs font-semibold text-sky-200">Blueprint</p>
       <h2 class="mt-1 font-display text-2xl font-bold tracking-tight text-[#f5f4f0]">
         Turning vision into structure
       </h2>

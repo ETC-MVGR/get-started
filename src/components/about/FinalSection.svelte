@@ -64,7 +64,7 @@
             height="64"
             loading="lazy"
             decoding="async"
-            class="h-16 w-16 rounded-full border-2 border-[#0b4cff] object-cover"
+            class="h-16 w-16 rounded-full border-2 border-[#0b4cff] bg-white object-cover object-top"
           />
           <div>
             <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0b4cff]">
