@@ -3,6 +3,7 @@
   import { ABOUT_CONFIG } from '../../lib/about/about.config';
   import { createHybridPhaseController } from '../../lib/about/hybridEngine';
   import { ABOUT_TIMELINE_CONFIG } from '../../lib/about/timeline.config';
+  import AboutBlueprintArt from './AboutBlueprintArt.svelte';
 
   let sectionEl = $state<HTMLElement | null>(null);
   let mainPathEl = $state<SVGPathElement | null>(null);
@@ -104,64 +105,7 @@
         {ABOUT_CONFIG.phases.blueprint.subtitle}
       </p>
 
-      <div class="relative overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[#fbfaf7] p-3">
-        <svg
-          viewBox="0 0 640 360"
-          class="h-auto w-full"
-          role="img"
-          aria-label="Self-drawing technical blueprint schematic with animated drafting pencil"
-        >
-          <!-- Drafting Sheet Surface -->
-          <rect x="20" y="20" width="600" height="320" rx="10" fill="#ffffff" stroke="#161513" stroke-opacity="0.12" />
-          <g style={`opacity:${gridOpacity.toFixed(2)}`}>
-            <line x1="20" y1="90" x2="620" y2="90" stroke="#0b4cff" stroke-opacity="0.09" />
-            <line x1="20" y1="180" x2="620" y2="180" stroke="#0b4cff" stroke-opacity="0.09" />
-            <line x1="20" y1="270" x2="620" y2="270" stroke="#0b4cff" stroke-opacity="0.09" />
-            <line x1="160" y1="20" x2="160" y2="340" stroke="#0b4cff" stroke-opacity="0.09" />
-            <line x1="320" y1="20" x2="320" y2="340" stroke="#0b4cff" stroke-opacity="0.09" />
-            <line x1="480" y1="20" x2="480" y2="340" stroke="#0b4cff" stroke-opacity="0.09" />
-          </g>
-
-          <!-- Self-drawing Main Blueprint Structural Outline -->
-          <path
-            bind:this={mainPathEl}
-            d="M84 252 L84 128 L230 82 L414 82 L552 128 L552 252 Z M162 252 L162 152 L478 152 L478 252"
-            fill="none"
-            stroke="#0b4cff"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-dasharray={mainLen}
-            stroke-dashoffset={mainLen * (1 - outlineProgress)}
-          />
-
-          <!-- Compass Arcs, Section Marks, & Dimension Arrows -->
-          <path
-            bind:this={detailPathEl}
-            d="M230 82 A92 92 0 0 1 414 82 M100 282 H536 M100 274 V290 M536 274 V290 M250 186 H390 M250 214 H352"
-            fill="none"
-            stroke="#161513"
-            stroke-opacity="0.72"
-            stroke-width="1.6"
-            stroke-dasharray={detailLen}
-            stroke-dashoffset={detailLen * (1 - detailProgress)}
-          />
-
-          <!-- Blueprint Labels -->
-          <g style={`opacity:${labelOpacity.toFixed(2)}`} fill="#161513" font-size="11" font-family="monospace">
-            <text x="108" y="298">SPAN 452mm · SEC A-A</text>
-            <text x="278" y="68" fill="#0b4cff">COMPASS ARC</text>
-            <text x="260" y="206">WORKFLOWS + MENTORSHIP</text>
-          </g>
-
-          <!-- Animated Drafting Pencil / Stylus -->
-          <g transform={`translate(${pencilX.toFixed(1)}, ${pencilY.toFixed(1)}) rotate(-32)`}>
-            <polygon points="0,0 10,-5 10,5" fill="#9e2f2c" />
-            <rect x="10" y="-5" width="44" height="10" rx="2" fill="#161513" />
-            <rect x="54" y="-5" width="8" height="10" rx="1" fill="#0b4cff" />
-          </g>
-        </svg>
-      </div>
+      <AboutBlueprintArt active={progress > 0.05} />
     </div>
   </div>
 </section>

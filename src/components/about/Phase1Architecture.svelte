@@ -3,6 +3,7 @@
   import { ABOUT_CONFIG } from '../../lib/about/about.config';
   import { createHybridPhaseController } from '../../lib/about/hybridEngine';
   import { ABOUT_TIMELINE_CONFIG } from '../../lib/about/timeline.config';
+  import AboutArchitectureArt from './AboutArchitectureArt.svelte';
 
   let sectionEl = $state<HTMLElement | null>(null);
   let progress = $state(0);
@@ -106,89 +107,7 @@
         {ABOUT_CONFIG.phases.architecture.subtitle}
       </p>
 
-      <div class="relative overflow-hidden rounded-[16px] border border-[var(--color-border)] bg-[#fbfaf7] p-3">
-        <svg
-          viewBox="0 0 640 360"
-          class="h-auto w-full"
-          role="img"
-          aria-label="Layered architectural colonnade with community silhouettes gathering inside"
-        >
-          <defs>
-            <filter id="paperDepthLight" x="-10%" y="-10%" width="120%" height="125%">
-              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#161513" flood-opacity="0.08" />
-            </filter>
-          </defs>
-
-          <!-- Layer 1: Crisp architectural sky & geometric sun/compass disk -->
-          <g style={layerShift(0, 0, -1)}>
-            <rect width="640" height="360" fill="#ffffff" />
-            <line x1="0" y1="90" x2="640" y2="90" stroke="#161513" stroke-opacity="0.06" stroke-width="1" />
-            <line x1="0" y1="180" x2="640" y2="180" stroke="#161513" stroke-opacity="0.06" stroke-width="1" />
-            <circle cx="525" cy="76" r="34" fill="#f5f4f0" stroke="#0b4cff" stroke-opacity="0.28" stroke-width="1.5" />
-            <circle cx="525" cy="76" r="18" fill="none" stroke="#161513" stroke-opacity="0.16" stroke-dasharray="4 4" />
-          </g>
-
-          <!-- Layer 2: Distant stone horizon -->
-          <g style={layerShift(1, -1, 0)} filter="url(#paperDepthLight)">
-            <path d="M0 245 L90 222 L175 238 L270 212 L370 232 L465 216 L565 234 L640 218 L640 360 L0 360 Z" fill="#f5f4f0" stroke="#161513" stroke-opacity="0.08" />
-          </g>
-
-          <!-- Layer 3: Outer colonnade piers -->
-          <g style={layerShift(2, 1, 0)} filter="url(#paperDepthLight)">
-            <rect x="64" y="128" width="54" height="190" rx="4" fill="#ebe8e0" stroke="#161513" stroke-opacity="0.14" />
-            <rect x="522" y="128" width="54" height="190" rx="4" fill="#ebe8e0" stroke="#161513" stroke-opacity="0.14" />
-            <rect x="148" y="106" width="60" height="212" rx="4" fill="#f5f4f0" stroke="#161513" stroke-opacity="0.18" />
-            <rect x="432" y="106" width="60" height="212" rx="4" fill="#f5f4f0" stroke="#161513" stroke-opacity="0.18" />
-          </g>
-
-          <!-- Layer 4: Grand Central Cobalt-Framed Arch -->
-          <g style={layerShift(3, 0, 1)} filter="url(#paperDepthLight)">
-            <path
-              d="M224 316 V152 A96 96 0 0 1 416 152 V316 H368 V178 A48 48 0 0 0 272 178 V316 Z"
-              fill="#ffffff"
-              stroke="#0b4cff"
-              stroke-width="2"
-            />
-            <path
-              d="M244 316 V162 A76 76 0 0 1 396 162 V316"
-              fill="none"
-              stroke="#161513"
-              stroke-opacity="0.18"
-              stroke-dasharray="6 6"
-            />
-          </g>
-
-          <!-- Layer 5: Architectural lanterns & plumb lines -->
-          <g style={layerShift(4, -0.5, -1)}>
-            <line x1="178" y1="106" x2="178" y2="152" stroke="#161513" stroke-opacity="0.4" stroke-width="1.4" />
-            <circle cx="178" cy="156" r="5.5" fill="#9e2f2c" />
-            <line x1="462" y1="106" x2="462" y2="152" stroke="#161513" stroke-opacity="0.4" stroke-width="1.4" />
-            <circle cx="462" cy="156" r="5.5" fill="#9e2f2c" />
-            <line x1="320" y1="56" x2="320" y2="122" stroke="#0b4cff" stroke-width="1.6" />
-            <circle cx="320" cy="128" r="7" fill="#0b4cff" />
-          </g>
-
-          <!-- Layer 6: Stepped courtyard -->
-          <g style={layerShift(5, 0, 1)} filter="url(#paperDepthLight)">
-            <rect x="34" y="294" width="572" height="22" rx="4" fill="#ebe8e0" stroke="#161513" stroke-opacity="0.14" />
-            <rect x="0" y="316" width="640" height="44" fill="#161513" />
-          </g>
-
-          <!-- Layer 7: Community member silhouettes gathering inside & around the arch -->
-          <g style={layerShift(6, 0.5, 0)} fill="#161513">
-            <circle cx="292" cy="264" r="6" />
-            <path d="M284 294 C284 277 300 277 300 294 Z" />
-            <circle cx="320" cy="256" r="6.5" fill="#0b4cff" />
-            <path d="M311 294 C311 273 329 273 329 294 Z" fill="#0b4cff" />
-            <circle cx="348" cy="265" r="6" />
-            <path d="M340 294 C340 277 356 277 356 294 Z" />
-            <circle cx="184" cy="276" r="5" />
-            <path d="M177 294 C177 281 191 281 191 294 Z" />
-            <circle cx="456" cy="276" r="5" />
-            <path d="M449 294 C449 281 463 281 463 294 Z" />
-          </g>
-        </svg>
-      </div>
+      <AboutArchitectureArt active={progress > 0.05} />
     </div>
   </div>
 </section>
