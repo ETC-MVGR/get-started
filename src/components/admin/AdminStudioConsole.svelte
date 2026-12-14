@@ -55,6 +55,10 @@
   });
   let errorMsg = $state('');
   let statusBanner = $state('');
+  let showMatrix = $state(false);
+  let showAuditOverview = $state(false);
+  let showWorkflowList = $state(false);
+  let showReviewQueue = $state(false);
 
   // Admin telemetry state
   let adminEvents = $state<EventRow[]>([]);
@@ -495,12 +499,20 @@
             onOpenReviews={() => (activeSection = 'reviews')}
           />
 
-          <!-- Integrated Event & Workflow Linkage Matrix -->
-          <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3">
-              <h2 class="font-display text-base font-bold text-[var(--color-text)]">
-                Event &amp; Workflow Matrix
-              </h2>
+          <!-- Collapsible Event & Workflow Matrix (short by default) -->
+          <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                aria-expanded={showMatrix}
+                onclick={() => (showMatrix = !showMatrix)}
+                class="flex cursor-pointer items-center gap-2 text-left font-display text-sm font-bold text-[var(--color-text)] hover:text-[var(--color-accent)]"
+              >
+                <span>Event &amp; workflow matrix ({adminEvents.length})</span>
+                <span class="text-xs font-medium text-[var(--color-text-muted)]">
+                  {showMatrix ? 'Hide' : 'Expand'}
+                </span>
+              </button>
               <button
                 type="button"
                 onclick={() => (activeSection = 'workflows')}
@@ -510,7 +522,8 @@
               </button>
             </div>
 
-            <div class="mt-4 divide-y divide-[var(--color-border)]">
+            {#if showMatrix}
+              <div class="mt-4 divide-y divide-[var(--color-border)] border-t border-[var(--color-border)] pt-2">
               {#each adminEvents as ev (ev.id)}
                 {@const linkedWfs = wfBundles.filter((b) => b.workflow.event_id === ev.id)}
                 {@const completed = isEventCompleted(ev)}
@@ -565,13 +578,58 @@
               {:else}
                 <p class="py-4 text-xs text-[var(--color-text-muted)]">No events found yet.</p>
               {/each}
-            </div>
+              </div>
+            {/if}
           </div>
+
+          {#if isAdmin}
+            <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5">
+              <button
+                type="button"
+                aria-expanded={showAuditOverview}
+                onclick={() => (showAuditOverview = !showAuditOverview)}
+                class="flex w-full cursor-pointer items-center justify-between gap-2 text-left font-display text-sm font-bold text-[var(--color-text)] hover:text-[var(--color-accent)]"
+              >
+                <span>Audit log ({auditLogs.length})</span>
+                <span class="text-xs font-medium text-[var(--color-text-muted)]">
+                  {showAuditOverview ? 'Hide' : 'Expand'}
+                </span>
+              </button>
+
+              {#if showAuditOverview}
+                <div class="mt-3 divide-y divide-[var(--color-border)] border-t border-[var(--color-border)] pt-2 text-xs">
+                  {#each auditLogs as log (log.id)}
+                    <div class="flex flex-wrap items-center justify-between gap-2 py-2">
+                      <span class="font-semibold text-[var(--color-text)]">{log.action}</span>
+                      <span class="truncate text-[var(--color-text-muted)]">
+                        {(log.metadata as Record<string, string>)?.title ?? log.entity_id}
+                      </span>
+                      <span class="tabular-nums text-[11px] text-[var(--color-text-muted)]">
+                        {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                  {:else}
+                    <p class="py-3 text-[var(--color-text-muted)]">No admin mutations recorded yet.</p>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+          {/if}
         {:else if activeSection === 'events' && isAdmin}
           <AdminEventsManager />
         {:else if activeSection === 'reviews'}
           <div class="grid min-w-0 gap-6 xl:grid-cols-12">
             <div class="min-w-0 space-y-2.5 xl:col-span-4">
+              <button
+                type="button"
+                aria-expanded={showReviewQueue}
+                onclick={() => (showReviewQueue = !showReviewQueue)}
+                class="flex w-full cursor-pointer items-center justify-between rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-left text-xs font-semibold text-[var(--color-text)] xl:hidden"
+              >
+                <span>Review queue ({queue.length})</span>
+                <span class="text-[var(--color-text-muted)]">{showReviewQueue ? 'Hide' : 'Expand'}</span>
+              </button>
+              <div class={showReviewQueue ? 'space-y-2.5' : 'hidden space-y-2.5 xl:block'}>
               {#each queue as item (item.submission.id)}
                 <button
                   type="button"
@@ -600,6 +658,7 @@
                   No student submissions queued yet.
                 </div>
               {/each}
+              </div>
             </div>
 
             <div class="min-w-0 xl:col-span-8">
@@ -718,7 +777,17 @@
           <div class="grid min-w-0 gap-6 xl:grid-cols-12">
             <div class="min-w-0 space-y-3 xl:col-span-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-[var(--color-text)]">Workflows</h3>
+                <button
+                  type="button"
+                  aria-expanded={showWorkflowList}
+                  onclick={() => (showWorkflowList = !showWorkflowList)}
+                  class="flex cursor-pointer items-center gap-2 text-sm font-bold text-[var(--color-text)] hover:text-[var(--color-accent)]"
+                >
+                  <span>Workflows ({wfBundles.length})</span>
+                  <span class="text-xs font-medium text-[var(--color-text-muted)]">
+                    {showWorkflowList ? 'Hide' : 'Expand'}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onclick={resetWorkflowForm}
@@ -727,6 +796,7 @@
                   New guide
                 </button>
               </div>
+              {#if showWorkflowList}
               {#each wfBundles as b (b.workflow.id)}
                 <button
                   type="button"
@@ -749,6 +819,7 @@
                   </p>
                 </button>
               {/each}
+              {/if}
             </div>
 
             <form

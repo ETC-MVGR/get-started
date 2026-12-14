@@ -69,7 +69,26 @@
   let isSubmitting = $state(false);
   let submitPhase = $state<'idle' | 'checking' | 'animating'>('idle');
   let sheetHidden = $state(false);
+  let emailVerificationPending = $state(false);
+  let verifiedEmailAddress = $state('');
   let clayReady = $state(false);
+
+  function getInboxLink(addr: string): { href: string; external: boolean; label: string } {
+    const domain = addr.trim().toLowerCase().split('@')[1] ?? '';
+    if (domain === 'gmail.com' || domain === 'googlemail.com') {
+      return { href: 'https://mail.google.com/', external: true, label: 'Open Gmail' };
+    }
+    if (domain === 'outlook.com' || domain === 'hotmail.com' || domain === 'live.com' || domain === 'msn.com') {
+      return { href: 'https://outlook.live.com/mail/', external: true, label: 'Open Outlook' };
+    }
+    if (domain === 'yahoo.com' || domain === 'ymail.com') {
+      return { href: 'https://mail.yahoo.com/', external: true, label: 'Open Yahoo Mail' };
+    }
+    if (domain === 'proton.me' || domain === 'protonmail.com') {
+      return { href: 'https://mail.proton.me/', external: true, label: 'Open Proton Mail' };
+    }
+    return { href: 'mailto:', external: false, label: 'Open mail app' };
+  }
   let showAccessStamp = $state(false);
   let showNotFoundStamp = $state(false);
   let reducedMotion = $state(false);
@@ -427,6 +446,9 @@
     if (reducedMotion) {
       statusMessage = res.message ?? (mode === 'login' ? 'Access confirmed.' : 'Filed in!');
       if (res.requiresEmailVerification) {
+        verifiedEmailAddress = email.trim();
+        emailVerificationPending = true;
+        sheetHidden = true;
         isSubmitting = false;
         submitPhase = 'idle';
         return;
@@ -492,10 +514,12 @@
     statusMessage = res.message ?? 'Confirmed!';
 
     if (res.requiresEmailVerification) {
+      verifiedEmailAddress = email.trim();
       player.play('filing-b', {
         fps: manifest['filing-b'].fps,
         crossfadeMs: 120,
         onComplete: () => {
+          emailVerificationPending = true;
           isSubmitting = false;
           submitPhase = 'idle';
         },
@@ -661,6 +685,7 @@
 
     const applyModeSwap = () => {
       forgotMode = false;
+      emailVerificationPending = false;
       statusMessage = '';
       nameError = '';
       emailError = '';
@@ -758,14 +783,29 @@
       window.history.replaceState({}, '', nextUrl);
     }
 
-    getSupabaseClient();
+    if (mode !== 'reset') {
+      getSupabaseClient();
+    }
     if (mode === 'login' || mode === 'reset') {
       void document.fonts.load('400 12px "Special Elite"');
     }
 
     const stay = params.get('stayOnSuccess') === '1';
-    if (mode === 'reset') {
-      const recovery = await verifyRecoveryAccess();
+    const recoveryPromise = mode === 'reset' ? verifyRecoveryAccess() : null;
+
+    if (canvasEl) {
+      player = new ClayFramePlayer(canvasEl, manifest);
+      await player.preloadClip('idle');
+      clayReady = true;
+      if (reducedMotion) {
+        player.freeze('idle', 1);
+      } else {
+        player.play('idle', { fps: manifest.idle.fps, loop: true, pingPong: true });
+      }
+    }
+
+    if (recoveryPromise) {
+      const recovery = await recoveryPromise;
       if (recovery.ok) {
         recoveryStatus = 'verified';
         recoveryMaskedEmail = recovery.maskedEmail ?? 'your account';
@@ -779,15 +819,6 @@
     }
 
     if (!canvasEl) return;
-    player = new ClayFramePlayer(canvasEl, manifest);
-    await player.preloadClip('idle');
-    clayReady = true;
-
-    if (reducedMotion) {
-      player.freeze('idle', 1);
-    } else {
-      player.play('idle', { fps: manifest.idle.fps, loop: true, pingPong: true });
-    }
 
     if (mode === 'reset') {
       if (recoveryStatus === 'verified') {
@@ -1044,6 +1075,41 @@
             ></span>
           {/each}
         </div>
+
+        {#if emailVerificationPending}
+          {@const inbox = getInboxLink(verifiedEmailAddress)}
+          <div class="verify-mail-card etc-mask-reveal" role="status" aria-live="polite">
+            <div class="verify-mail-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6" />
+                <path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h1 class="verify-mail-title">Check your email</h1>
+            <p class="verify-mail-copy">
+              We sent a confirmation link to
+              {#if verifiedEmailAddress}
+                <strong>{verifiedEmailAddress}</strong>.
+              {:else}
+                your inbox.
+              {/if}
+              Open your mail and tap the link to activate your account.
+            </p>
+            <div class="verify-mail-actions">
+              <a
+                href={inbox.href}
+                target={inbox.external ? '_blank' : undefined}
+                rel={inbox.external ? 'noopener noreferrer' : undefined}
+                class="verify-mail-primary"
+              >
+                {inbox.label}
+              </a>
+              <a href="/login" class="verify-mail-secondary">
+                Go to sign in
+              </a>
+            </div>
+          </div>
+        {/if}
 
         <!-- 3D Flipping Cream Binder Sheet -->
         <div
@@ -2117,6 +2183,106 @@
     line-height: 1.2;
     color: #4f4c58;
     box-shadow: 2px 2px 0 rgba(79, 76, 88, 0.08);
+  }
+
+  .verify-mail-card {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    margin: auto;
+    display: flex;
+    max-width: 360px;
+    max-height: fit-content;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.75rem 1.5rem;
+    border-radius: 14px;
+    border: 1px solid rgba(43, 42, 51, 0.14);
+    background: #fcfaf4;
+    box-shadow:
+      0 1px 2px rgba(22, 21, 19, 0.04),
+      0 8px 24px rgba(22, 21, 19, 0.08);
+  }
+
+  .verify-mail-icon {
+    display: flex;
+    height: 44px;
+    width: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(11, 76, 255, 0.08);
+    color: #0b4cff;
+  }
+
+  .verify-mail-title {
+    margin: 0.85rem 0 0;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #161513;
+  }
+
+  .verify-mail-copy {
+    margin: 0.55rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #5b574f;
+  }
+
+  .verify-mail-copy strong {
+    color: #161513;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  .verify-mail-actions {
+    margin-top: 1.25rem;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .verify-mail-primary {
+    display: inline-flex;
+    height: 42px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #161513;
+    padding: 0 1.25rem;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #f5f4f0;
+    text-decoration: none;
+    transition: background-color 180ms ease;
+  }
+
+  .verify-mail-primary:hover {
+    background: #0b4cff;
+  }
+
+  .verify-mail-secondary {
+    display: inline-flex;
+    height: 36px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #5b574f;
+    text-decoration: none;
+  }
+
+  .verify-mail-secondary:hover {
+    color: #161513;
+    text-decoration: underline;
   }
 
   .sheet-footer {

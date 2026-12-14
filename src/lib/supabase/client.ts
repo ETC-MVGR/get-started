@@ -49,7 +49,9 @@ export function getSupabaseClient(): SupabaseClient<Database> | null {
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: true,
-          flowType: 'pkce',
+          // Static Astro routes have no SSR cookie store; implicit tokens allow email reset/signup
+          // links to work even when opened from a different mobile app or browser.
+          flowType: 'implicit',
         },
       },
     );

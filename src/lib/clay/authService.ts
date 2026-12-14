@@ -96,6 +96,41 @@ export function evaluatePasswordStrength(password: string): PasswordStrengthResu
   };
 }
 
+const RECOVERY_PROOF_STORAGE_KEY = 'etc_recovery_proof';
+
+function writeRecoverySessionProof(userId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(
+      RECOVERY_PROOF_STORAGE_KEY,
+      JSON.stringify({ uid: userId, exp: Date.now() + 15 * 60_000 }),
+    );
+  } catch {
+    // ignore storage restriction
+  }
+}
+
+function readRecoverySessionProof(userId?: string | null): boolean {
+  if (typeof window === 'undefined' || !userId) return false;
+  try {
+    const raw = sessionStorage.getItem(RECOVERY_PROOF_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { uid?: string; exp?: number };
+    return parsed.uid === userId && typeof parsed.exp === 'number' && parsed.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function clearRecoverySessionProof(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(RECOVERY_PROOF_STORAGE_KEY);
+  } catch {
+    // ignore storage restriction
+  }
+}
+
 function hasRecoveryAmrClaim(accessToken?: string | null): boolean {
   if (!accessToken) return false;
   const parts = accessToken.split('.');
@@ -105,9 +140,10 @@ function hasRecoveryAmrClaim(accessToken?: string | null): boolean {
     const pad = b64.length % 4 === 0 ? b64 : `${b64}${'='.repeat(4 - (b64.length % 4))}`;
     const payload = JSON.parse(atob(pad)) as { amr?: Array<{ method?: string } | string> };
     if (!Array.isArray(payload.amr)) return false;
-    return payload.amr.some((entry) =>
-      typeof entry === 'string' ? entry === 'recovery' : entry?.method === 'recovery',
-    );
+    return payload.amr.some((entry) => {
+      const m = typeof entry === 'string' ? entry : entry?.method;
+      return m === 'recovery' || m === 'otp';
+    });
   } catch {
     return false;
   }
@@ -461,6 +497,8 @@ export async function verifyRecoveryAccess(): Promise<RecoveryVerificationStatus
   const tokenHash = params.get('token_hash');
   const queryType = params.get('type');
   const hashType = hashParams.get('type');
+  const hashAccessToken = hashParams.get('access_token');
+  const hashRefreshToken = hashParams.get('refresh_token');
   const hasRecoveryTokenInUrl =
     Boolean(tokenHash && queryType === 'recovery') ||
     hashType === 'recovery' ||
@@ -473,17 +511,30 @@ export async function verifyRecoveryAccess(): Promise<RecoveryVerificationStatus
     return { ok: true, maskedEmail: maskEmail('ada@mvgrce.edu.in') };
   }
 
+  // Initialize client before scrubbing URL so detectSessionInUrl can read hash tokens if needed
+  const supabase = getSupabaseClient();
+
   // Always scrub tokens/errors from URL bar immediately so nothing leaks in history or Referer headers
   if (window.location.search || window.location.hash) {
     window.history.replaceState({}, '', window.location.pathname);
   }
 
   if (errDesc) {
-    return { ok: false, errorMessage: errDesc.replace(/\+/g, ' ') };
+    clearRecoverySessionProof();
+    const normalizedErr = errDesc.replace(/\+/g, ' ');
+    const isExpired =
+      normalizedErr.toLowerCase().includes('invalid') ||
+      normalizedErr.toLowerCase().includes('expired');
+    return {
+      ok: false,
+      errorMessage: isExpired
+        ? 'This reset link has expired or was already opened (some mail apps pre-scan links). Request a new link below.'
+        : normalizedErr,
+    };
   }
 
-  const supabase = getSupabaseClient();
   if (!supabase) {
+    clearRecoverySessionProof();
     return {
       ok: false,
       errorMessage: 'This recovery link is missing, expired, or invalid.',
@@ -499,6 +550,7 @@ export async function verifyRecoveryAccess(): Promise<RecoveryVerificationStatus
 
   try {
     let session: Session | null = null;
+    let verifiedViaUrlToken = false;
 
     if (tokenHash && queryType === 'recovery') {
       const { data, error } = await supabase.auth.verifyOtp({
@@ -506,28 +558,59 @@ export async function verifyRecoveryAccess(): Promise<RecoveryVerificationStatus
         type: 'recovery',
       });
       if (error || !data.session) {
+        clearRecoverySessionProof();
         return {
           ok: false,
           errorMessage: error?.message || 'Recovery token expired or already used. Request a new link.',
         };
       }
       session = data.session;
-    } else if (code) {
-      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+      verifiedViaUrlToken = true;
+    } else if (hashAccessToken && hashRefreshToken && hashType === 'recovery') {
+      const { data, error } = await supabase.auth.setSession({
+        access_token: hashAccessToken,
+        refresh_token: hashRefreshToken,
+      });
       if (error || !data.session) {
+        clearRecoverySessionProof();
         return {
           ok: false,
           errorMessage: error?.message || 'Recovery link expired or already used. Request a new link.',
         };
       }
       session = data.session;
+      verifiedViaUrlToken = true;
+    } else if (code) {
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error || !data.session) {
+        clearRecoverySessionProof();
+        const msg = error?.message ?? '';
+        const isPkceMismatch =
+          msg.toLowerCase().includes('code verifier') || msg.toLowerCase().includes('pkce');
+        return {
+          ok: false,
+          errorMessage: isPkceMismatch
+            ? 'This reset link was opened in a different browser or app than where it was requested. Request a fresh link here and open it in this browser.'
+            : msg || 'Recovery link expired or already used. Request a new link.',
+        };
+      }
+      session = data.session;
+      verifiedViaUrlToken = true;
     } else if (hasRecoveryTokenInUrl) {
       await new Promise<void>((r) => setTimeout(r, 150));
       session = (await supabase.auth.getSession()).data.session;
+      verifiedViaUrlToken = Boolean(session?.user);
     } else {
-      // No recovery parameters arrived; check strictly for an active PASSWORD_RECOVERY claim only
+      // On page refresh after URL scrub, accept an active Supabase session backed by
+      // either a live recovery/otp AMR claim or the same-tab recovery proof.
       session = (await supabase.auth.getSession()).data.session;
-      if (!session || (!recoveryEventFired && !hasRecoveryAmrClaim(session.access_token))) {
+      const validProof =
+        Boolean(session?.user) &&
+        (recoveryEventFired ||
+          hasRecoveryAmrClaim(session?.access_token) ||
+          readRecoverySessionProof(session?.user?.id));
+      if (!validProof) {
+        clearRecoverySessionProof();
         return {
           ok: false,
           errorMessage: 'Encrypted recovery token required. Open the link from your reset email or request a new one.',
@@ -535,14 +618,22 @@ export async function verifyRecoveryAccess(): Promise<RecoveryVerificationStatus
       }
     }
 
-    // Enforce server-signed JWT recovery claim (`amr` contains recovery) or PASSWORD_RECOVERY auth event
-    if (!session?.user || (!recoveryEventFired && !hasRecoveryAmrClaim(session.access_token))) {
+    const authorized =
+      Boolean(session?.user) &&
+      (verifiedViaUrlToken ||
+        recoveryEventFired ||
+        hasRecoveryAmrClaim(session?.access_token) ||
+        readRecoverySessionProof(session?.user?.id));
+
+    if (!authorized || !session?.user) {
+      clearRecoverySessionProof();
       return {
         ok: false,
         errorMessage: 'Session is not authorized for password recovery. Request a fresh reset link.',
       };
     }
 
+    writeRecoverySessionProof(session.user.id);
     verifiedRecoveryProof = true;
     return {
       ok: true,
@@ -592,6 +683,7 @@ export async function updateRecoveredPassword(newPassword: string): Promise<Clay
   }
 
   verifiedRecoveryProof = false;
+  clearRecoverySessionProof();
   syncSessionFlag(null);
   // Revoke all active refresh/access sessions across devices after a password reset
   await supabase.auth.signOut({ scope: 'global' });
@@ -605,6 +697,7 @@ export async function updateRecoveredPassword(newPassword: string): Promise<Clay
 
 export async function signOutUser(): Promise<void> {
   verifiedRecoveryProof = false;
+  clearRecoverySessionProof();
   const supabase = getSupabaseClient();
   syncSessionFlag(null);
   if (supabase) {

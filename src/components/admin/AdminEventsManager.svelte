@@ -90,6 +90,8 @@
   let mediaGallery = $state<EventMediaItem[]>([]);
 
   let editorTab = $state<EditorTab>('basics');
+  let showEventsList = $state(false);
+  let showAuditLog = $state(false);
   let saving = $state(false);
   let uploading = $state(false);
   let errorMsg = $state('');
@@ -460,11 +462,21 @@
   {/if}
 
   <div class="grid min-w-0 gap-6 xl:grid-cols-12">
-    <!-- Sidebar: Event list + audit log -->
-    <div class="min-w-0 space-y-6 xl:col-span-4">
-      <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+    <!-- Sidebar: Compact collapsible Event list + Audit log -->
+    <div class="min-w-0 space-y-4 xl:col-span-4">
+      <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-[var(--color-text)]">Events</h2>
+          <button
+            type="button"
+            aria-expanded={showEventsList}
+            onclick={() => (showEventsList = !showEventsList)}
+            class="flex min-w-0 cursor-pointer items-center gap-2 text-left text-sm font-semibold text-[var(--color-text)] hover:text-[var(--color-accent)]"
+          >
+            <span>Events ({events.length})</span>
+            <span class="text-xs font-medium text-[var(--color-text-muted)]">
+              {showEventsList ? 'Hide' : 'Expand'}
+            </span>
+          </button>
           <button
             type="button"
             onclick={resetForm}
@@ -474,69 +486,77 @@
           </button>
         </div>
 
-        <ul class="mt-4 space-y-2">
-          {#each events as ev (ev.id)}
-            {@const c = counts[ev.id] ?? { confirmed_count: 0, waitlisted_count: 0 }}
-            <li>
-              <button
-                type="button"
-                onclick={() => loadIntoEditor(ev)}
-                class={[
-                  'w-full cursor-pointer rounded-[10px] border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
-                  editingId === ev.id
-                    ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/6'
-                    : 'border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-border-strong)]',
-                ]}
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <span class="truncate text-sm font-semibold text-[var(--color-text)]">{ev.title}</span>
-                  <span class="rounded-full bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[11px] font-medium capitalize text-[var(--color-text-muted)]">
-                    {ev.status}
-                  </span>
-                </div>
-                <p class="mt-1 text-xs tabular-nums text-[var(--color-text-muted)]">
-                  {c.confirmed_count}/{ev.capacity} seats, {new Date(ev.starts_at).toLocaleDateString()}
-                </p>
-                <p class="mt-0.5 truncate text-[11px] text-[var(--color-text-muted)]">
-                  {ev.category_track}
-                </p>
-                {#if ev.previous_event_id}
-                  {@const parentEv = events.find((p) => p.id === ev.previous_event_id)}
-                  {#if parentEv}
-                    <p class="mt-1 text-[11px] font-medium text-[var(--color-accent)]">
-                      Continues from: {parentEv.title}
-                    </p>
-                  {/if}
-                {/if}
-              </button>
-            </li>
-          {:else}
-            <li class="py-4 text-center text-xs text-[var(--color-text-muted)]">
-              No events created yet.
-            </li>
-          {/each}
-        </ul>
+        {#if !showEventsList}
+          <p class="mt-2 truncate text-xs text-[var(--color-text-muted)]">
+            {editingId ? `Editing: ${title}` : `${events.length} saved — click Expand to switch events`}
+          </p>
+        {:else}
+          <ul class="mt-3 space-y-2">
+            {#each events as ev (ev.id)}
+              {@const c = counts[ev.id] ?? { confirmed_count: 0, waitlisted_count: 0 }}
+              <li>
+                <button
+                  type="button"
+                  onclick={() => loadIntoEditor(ev)}
+                  class={[
+                    'w-full cursor-pointer rounded-[10px] border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
+                    editingId === ev.id
+                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/6'
+                      : 'border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-border-strong)]',
+                  ]}
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate text-xs font-semibold text-[var(--color-text)]">{ev.title}</span>
+                    <span class="rounded-full bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[10px] font-medium capitalize text-[var(--color-text-muted)]">
+                      {ev.status}
+                    </span>
+                  </div>
+                  <p class="mt-0.5 text-[11px] tabular-nums text-[var(--color-text-muted)]">
+                    {c.confirmed_count}/{ev.capacity} seats, {new Date(ev.starts_at).toLocaleDateString()}
+                  </p>
+                </button>
+              </li>
+            {:else}
+              <li class="py-3 text-center text-xs text-[var(--color-text-muted)]">
+                No events created yet.
+              </li>
+            {/each}
+          </ul>
+        {/if}
       </div>
 
-      <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-        <h2 class="text-sm font-semibold text-[var(--color-text)]">Audit log</h2>
-        <ul class="mt-3 space-y-2.5 text-xs">
-          {#each auditLogs as log (log.id)}
-            <li class="border-b border-[var(--color-border)] pb-2 last:border-b-0 last:pb-0">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-semibold text-[var(--color-text)]">{log.action}</span>
-                <span class="text-[11px] tabular-nums text-[var(--color-text-muted)]">
-                  {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </span>
-              </div>
-              <p class="truncate text-[11px] text-[var(--color-text-muted)]">
-                {(log.metadata as Record<string, string>)?.title ?? log.entity_id}
-              </p>
-            </li>
-          {:else}
-            <li class="text-xs text-[var(--color-text-muted)]">No admin mutations recorded yet.</li>
-          {/each}
-        </ul>
+      <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <button
+          type="button"
+          aria-expanded={showAuditLog}
+          onclick={() => (showAuditLog = !showAuditLog)}
+          class="flex w-full cursor-pointer items-center justify-between gap-2 text-left text-sm font-semibold text-[var(--color-text)] hover:text-[var(--color-accent)]"
+        >
+          <span>Audit log ({auditLogs.length})</span>
+          <span class="text-xs font-medium text-[var(--color-text-muted)]">
+            {showAuditLog ? 'Hide' : 'Expand'}
+          </span>
+        </button>
+
+        {#if showAuditLog}
+          <ul class="mt-3 space-y-2.5 border-t border-[var(--color-border)] pt-3 text-xs">
+            {#each auditLogs as log (log.id)}
+              <li class="border-b border-[var(--color-border)] pb-2 last:border-b-0 last:pb-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-[var(--color-text)]">{log.action}</span>
+                  <span class="text-[11px] tabular-nums text-[var(--color-text-muted)]">
+                    {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+                <p class="truncate text-[11px] text-[var(--color-text-muted)]">
+                  {(log.metadata as Record<string, string>)?.title ?? log.entity_id}
+                </p>
+              </li>
+            {:else}
+              <li class="text-xs text-[var(--color-text-muted)]">No admin mutations recorded yet.</li>
+            {/each}
+          </ul>
+        {/if}
       </div>
     </div>
 
