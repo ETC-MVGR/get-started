@@ -21,7 +21,10 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          image_url: string | null
           link_url: string
+          repeat_minutes: number
+          style: string
           title: string
         }
         Insert: {
@@ -30,7 +33,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           link_url?: string
+          repeat_minutes?: number
+          style?: string
           title: string
         }
         Update: {
@@ -39,7 +45,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           link_url?: string
+          repeat_minutes?: number
+          style?: string
           title?: string
         }
         Relationships: []

@@ -999,9 +999,7 @@
       {@const onCobaltRail = ui.scrollProgress >= 0.675 && ui.scrollProgress <= 0.795}
       <nav
         aria-label="Intro scene snap points"
-        class="fixed right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border px-1 py-1.5 transition-colors duration-200 sm:right-6 sm:gap-1.5 sm:px-1.5 sm:py-2.5 {onCobaltRail
-          ? 'border-white/30 bg-[#0b4cff]/85'
-          : 'border-[#161513]/15 bg-[#fbfaf7]/95 shadow-[0_2px_10px_rgba(22,21,19,0.08)]'}"
+        class="fixed right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full px-1 py-1 opacity-25 transition-opacity duration-300 hover:opacity-75 focus-within:opacity-85 sm:right-5 sm:gap-1.5"
       >
         {#each SNAP_BEATS as beat, idx (beat.id)}
           {@const active = activeBeatIndex === idx}
@@ -1011,16 +1009,16 @@
             aria-current={active ? 'step' : undefined}
             title={beat.label}
             onclick={() => jumpToProgress(beat.progress)}
-            class="group relative flex w-3.5 cursor-pointer items-center justify-center rounded-full py-0.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b4cff] sm:w-5"
+            class="group relative flex w-3 cursor-pointer items-center justify-center rounded-full py-0.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0b4cff] sm:w-4"
           >
             <span
-              class="block w-1 rounded-full transition-all duration-200 sm:w-1.5 {active
+              class="block w-[3px] rounded-full transition-all duration-200 sm:w-1 {active
                 ? onCobaltRail
-                  ? 'h-3.5 bg-white sm:h-5'
-                  : 'h-3.5 bg-[#0b4cff] sm:h-5'
+                  ? 'h-3 bg-white/65 sm:h-4'
+                  : 'h-3 bg-[#0b4cff]/55 sm:h-4'
                 : onCobaltRail
-                  ? 'h-1 bg-white/45 group-hover:bg-white/80 sm:h-1.5'
-                  : 'h-1 bg-[#161513]/25 group-hover:bg-[#161513]/60 sm:h-1.5'}"
+                  ? 'h-1 bg-white/30 group-hover:bg-white/60'
+                  : 'h-1 bg-[#161513]/20 group-hover:bg-[#161513]/45'}"
             ></span>
           </button>
         {/each}

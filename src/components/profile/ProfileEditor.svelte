@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import {
     getMyProfile,
+    isProfileComplete,
     listMyRegistrations,
     updateMyProfile,
     type EventRow,
@@ -9,6 +10,13 @@
     type RegistrationRow,
   } from '../../lib/events/eventService';
   import { formatBatchDisplay, getBatchYearOptions } from '../../lib/academicYear';
+  import {
+    getNotificationPermissionState,
+    isNotificationsEnabledPreference,
+    requestNotificationPermission,
+    setNotificationsEnabledPreference,
+    type NotificationPermissionState,
+  } from '../../lib/platform/notificationService';
 
   let loading = $state(true);
   let saving = $state(false);
@@ -20,15 +28,28 @@
   let year = $state('');
   let errorMsg = $state('');
   let statusMsg = $state('');
+  let notifPermission = $state<NotificationPermissionState>('prompt');
+  let notifEnabled = $state(true);
+  let togglingNotif = $state(false);
+  let notifHint = $state('');
+
+  const notifActive = $derived(notifPermission === 'granted' && notifEnabled);
 
   const batchOptions = getBatchYearOptions();
   const computedBatchLabel = $derived(year ? formatBatchDisplay(year) : '');
+  const needsCompletion = $derived(Boolean(profile && !isProfileComplete(profile)));
 
   async function loadAll() {
     loading = true;
     errorMsg = '';
     try {
-      const [prof, regs] = await Promise.all([getMyProfile(), listMyRegistrations()]);
+      const [prof, regs, perm] = await Promise.all([
+        getMyProfile(),
+        listMyRegistrations(),
+        getNotificationPermissionState(),
+      ]);
+      notifPermission = perm;
+      notifEnabled = isNotificationsEnabledPreference();
       if (!prof) {
         window.location.replace('/login?next=/profile');
         return;
@@ -54,6 +75,14 @@
       errorMsg = 'Please enter your full name.';
       return;
     }
+    if (!institution.trim()) {
+      errorMsg = 'Please enter your institution.';
+      return;
+    }
+    if (!year.trim()) {
+      errorMsg = 'Please select your joining batch / year.';
+      return;
+    }
     saving = true;
     errorMsg = '';
     statusMsg = '';
@@ -64,6 +93,36 @@
       errorMsg = err instanceof Error ? err.message : 'Could not update profile.';
     } finally {
       saving = false;
+    }
+  }
+
+  async function handleToggleNotifications() {
+    if (togglingNotif || notifPermission === 'unsupported') return;
+    togglingNotif = true;
+    notifHint = '';
+    try {
+      if (notifActive) {
+        setNotificationsEnabledPreference(false);
+        notifEnabled = false;
+        notifHint = 'Notifications muted on this device.';
+        return;
+      }
+
+      const nextPerm = await requestNotificationPermission();
+      notifPermission = nextPerm;
+      if (nextPerm === 'granted') {
+        setNotificationsEnabledPreference(true);
+        notifEnabled = true;
+        notifHint = 'System notifications allowed.';
+      } else if (nextPerm === 'denied') {
+        setNotificationsEnabledPreference(false);
+        notifEnabled = false;
+        notifHint = 'Blocked by system settings. Allow notifications in your device or browser settings.';
+      } else {
+        notifHint = 'Permission prompt dismissed. Tap again whenever you are ready.';
+      }
+    } finally {
+      togglingNotif = false;
     }
   }
 
@@ -105,6 +164,14 @@
     </div>
   </div>
 {:else}
+  {#if needsCompletion}
+    <div
+      role="alert"
+      class="mb-6 rounded-[14px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-900"
+    >
+      Please complete all profile details (full name, institution, and joining batch / year) before continuing.
+    </div>
+  {/if}
   <div class="grid gap-8 lg:grid-cols-12">
     <form
       onsubmit={handleSave}
@@ -142,6 +209,7 @@
           <input
             id="prof-inst"
             type="text"
+            required
             bind:value={institution}
             placeholder="e.g. MVGR College of Engineering"
             class="mt-1.5 w-full rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] focus:border-[var(--color-accent)] focus:outline-none"
@@ -154,10 +222,11 @@
           </label>
           <select
             id="prof-year"
+            required
             bind:value={year}
             class="mt-1.5 w-full rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] focus:border-[var(--color-accent)] focus:outline-none"
           >
-            <option value="">Select your batch year</option>
+            <option value="" disabled>Select your batch year</option>
             {#each batchOptions as opt (opt.value)}
               <option value={opt.value}>{opt.label}</option>
             {/each}
@@ -165,6 +234,51 @@
           {#if computedBatchLabel}
             <p class="mt-1.5 text-xs font-medium text-[var(--color-accent)]">
               Academic timetable: {computedBatchLabel}
+            </p>
+          {/if}
+        </div>
+
+        <div class="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-bg)] p-4">
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-[var(--color-text)]">System notifications</p>
+              <p class="mt-0.5 text-xs text-[var(--color-text-muted)]">
+                {#if notifPermission === 'unsupported'}
+                  System notifications are not supported in this browser.
+                {:else if notifPermission === 'denied'}
+                  Blocked in system or browser settings.
+                {:else if notifActive}
+                  Allowed for event alerts and club reminders.
+                {:else}
+                  Allow permission to receive live event alerts.
+                {/if}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={notifActive}
+              aria-label="Toggle system notifications"
+              disabled={togglingNotif || notifPermission === 'unsupported'}
+              onclick={handleToggleNotifications}
+              class={[
+                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50',
+                notifActive
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+                  : 'border-[var(--color-border-strong)] bg-[var(--color-surface)]',
+              ]}
+            >
+              <span
+                class={[
+                  'inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
+                  notifActive ? 'translate-x-6' : 'translate-x-1',
+                ]}
+              ></span>
+            </button>
+          </div>
+          {#if notifHint}
+            <p role="status" class="mt-2 text-xs font-medium text-[var(--color-text-muted)]">
+              {notifHint}
             </p>
           {/if}
         </div>

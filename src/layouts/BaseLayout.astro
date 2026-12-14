@@ -498,6 +498,7 @@ const footerLinks = navLinks;
       import { getSupabaseClient } from '../lib/supabase/client';
       import { signOutUser } from '../lib/clay/authService';
       import { getRoleHomeRoute, isRouteAllowedForRole } from '../lib/auth/accessRouting';
+      import { isProfileComplete } from '../lib/events/eventService';
       import { devPerf } from '../lib/perf/devPerfMonitor';
       import { initCapacitorBridge } from '../lib/platform/capacitorBridge';
       import { initNotificationListener } from '../lib/platform/notificationService';
@@ -640,9 +641,9 @@ const footerLinks = navLinks;
           }
           return;
         }
-        const { data: prof } = await supabase
+        const { data: prof, error: profError } = await supabase
           .from('profiles')
-          .select('name, role')
+          .select('name, role, institution, year')
           .eq('id', user.id)
           .maybeSingle();
         const resolvedName =
@@ -654,6 +655,18 @@ const footerLinks = navLinks;
         const resolvedRole = prof?.role ?? 'candidate';
         if (!isRouteAllowedForRole(window.location.pathname, resolvedRole)) {
           window.location.replace(getRoleHomeRoute(resolvedRole));
+          return;
+        }
+        const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (
+          !profError &&
+          !isProfileComplete(prof) &&
+          normalizedPath !== '/profile' &&
+          normalizedPath !== '/login' &&
+          normalizedPath !== '/register' &&
+          normalizedPath !== '/reset-password'
+        ) {
+          window.location.replace('/profile?complete=1');
           return;
         }
         syncNavHint(true, resolvedName, resolvedRole);

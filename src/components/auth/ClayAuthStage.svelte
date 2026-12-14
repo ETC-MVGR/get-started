@@ -1840,8 +1840,9 @@
     width: min(92vw, 364px);
     height: 492px;
     filter:
-      drop-shadow(0 12px 24px rgba(56, 48, 34, 0.11))
-      drop-shadow(0 2px 5px rgba(56, 48, 34, 0.08));
+      drop-shadow(0 2px 6px rgba(43, 36, 26, 0.16))
+      drop-shadow(0 14px 28px rgba(43, 36, 26, 0.17))
+      drop-shadow(0 24px 48px rgba(43, 36, 26, 0.1));
   }
 
   @media (min-width: 640px) {

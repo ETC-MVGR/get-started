@@ -3,7 +3,7 @@ import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { getSupabaseClient } from '../supabase/client';
 
-export const APK_CURRENT_VERSION = '1.0.0';
+export const APK_CURRENT_VERSION = '1.0.2';
 const GITHUB_LATEST_RELEASE_API = 'https://api.github.com/repos/ETC-MVGR/get-started/releases/latest';
 const UPDATE_CHECK_KEY = 'etc_apk_update_last_check_ms';
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -113,7 +113,15 @@ export async function checkForApkUpdate(force = false): Promise<void> {
     const tag = release.tag_name?.trim();
     if (!tag) return;
 
-    if (compareSemver(tag, APK_CURRENT_VERSION) > 0) {
+    let currentVersion = APK_CURRENT_VERSION;
+    try {
+      const info = await App.getInfo();
+      if (info?.version) currentVersion = info.version;
+    } catch {
+      // Fallback to APK_CURRENT_VERSION when App.getInfo is unavailable
+    }
+
+    if (compareSemver(tag, currentVersion) > 0) {
       const apkAsset = release.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk'));
       const downloadUrl = apkAsset?.browser_download_url || release.html_url;
       if (downloadUrl) {

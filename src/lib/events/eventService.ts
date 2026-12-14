@@ -60,6 +60,12 @@ export function slugifyTitle(title: string): string {
     .slice(0, 72);
 }
 
+export function isProfileComplete(
+  prof: { name?: string | null; institution?: string | null; year?: string | null } | null | undefined,
+): boolean {
+  return Boolean(prof?.name?.trim() && prof?.institution?.trim() && prof?.year?.trim());
+}
+
 export async function getMyProfile(): Promise<ProfileRow | null> {
   const supabase = getSupabaseClient();
   if (!supabase) return null;
@@ -92,12 +98,19 @@ export async function updateMyProfile(patch: {
   } = await supabase.auth.getSession();
   if (!session?.user) throw new Error('Please sign in first.');
 
+  const cleanName = patch.name.trim();
+  const cleanInstitution = patch.institution.trim();
+  const cleanYear = patch.year.trim();
+  if (!cleanName || !cleanInstitution || !cleanYear) {
+    throw new Error('Please fill in your full name, institution, and joining batch / year.');
+  }
+
   const { data, error } = await supabase
     .from('profiles')
     .update({
-      name: patch.name.trim(),
-      institution: patch.institution.trim(),
-      year: patch.year.trim(),
+      name: cleanName,
+      institution: cleanInstitution,
+      year: cleanYear,
     })
     .eq('id', session.user.id)
     .select()

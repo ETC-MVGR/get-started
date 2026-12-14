@@ -76,6 +76,9 @@
   let notifBody = $state('');
   let notifLink = $state('/events');
   let notifAudience = $state('all');
+  let notifStyle = $state<'compact' | 'image' | 'reminder'>('compact');
+  let notifImageUrl = $state('/events/unlock-ai-2.webp');
+  let notifRepeatMinutes = $state(5);
   let sendingNotif = $state(false);
   const batchChoices = getBatchYearOptions();
 
@@ -291,6 +294,9 @@
         body: notifBody,
         linkUrl: notifLink,
         audience: notifAudience,
+        style: notifStyle,
+        imageUrl: notifStyle === 'image' ? notifImageUrl : null,
+        repeatMinutes: notifStyle === 'reminder' ? notifRepeatMinutes : 0,
       });
       sentNotifications = [created, ...sentNotifications];
       notifTitle = '';
@@ -1147,6 +1153,57 @@
                   </select>
                 </div>
               </div>
+
+              <div>
+                <span class="block text-xs font-semibold text-[var(--color-text)]">Notification style</span>
+                <div class="mt-1 grid grid-cols-3 gap-1.5">
+                  {#each [
+                    { id: 'compact', label: 'Small text' },
+                    { id: 'image', label: 'With image' },
+                    { id: 'reminder', label: 'Reminder' },
+                  ] as st (st.id)}
+                    <button
+                      type="button"
+                      onclick={() => (notifStyle = st.id as 'compact' | 'image' | 'reminder')}
+                      class={[
+                        'cursor-pointer rounded-[8px] border px-2 py-2 text-xs font-semibold transition-colors',
+                        notifStyle === st.id
+                          ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-white'
+                          : 'border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)]',
+                      ].join(' ')}
+                    >
+                      {st.label}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+
+              {#if notifStyle === 'image'}
+                <div>
+                  <label for="notif-image" class="block text-xs font-semibold text-[var(--color-text)]">Poster / Image URL</label>
+                  <input
+                    id="notif-image"
+                    type="text"
+                    bind:value={notifImageUrl}
+                    placeholder="/events/unlock-ai-2.webp"
+                    class="mt-1 w-full rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-xs"
+                  />
+                </div>
+              {:else if notifStyle === 'reminder'}
+                <div>
+                  <label for="notif-repeat" class="block text-xs font-semibold text-[var(--color-text)]">Reminder cadence</label>
+                  <select
+                    id="notif-repeat"
+                    bind:value={notifRepeatMinutes}
+                    class="mt-1 w-full rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-xs"
+                  >
+                    <option value={0}>Pinned until dismissed</option>
+                    <option value={5}>Repeat every 5 minutes</option>
+                    <option value={15}>Repeat every 15 minutes</option>
+                    <option value={60}>Repeat every 60 minutes</option>
+                  </select>
+                </div>
+              {/if}
 
               <button
                 type="submit"
