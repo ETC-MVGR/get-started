@@ -1,20 +1,42 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   interface Props {
     active?: boolean;
   }
   let { active = true }: Props = $props();
 
+  let containerEl = $state<HTMLDivElement | null>(null);
   let videoEl = $state<HTMLVideoElement | null>(null);
-  let hasPlayed = $state(false);
   let ended = $state(false);
 
-  $effect(() => {
-    if (!active || !videoEl || hasPlayed) return;
+  onMount(() => {
+    if (!containerEl || !videoEl) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    hasPlayed = true;
-    void videoEl.play().catch(() => {
-      // Autoplay fallback handled by user interaction / replay
-    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry || !videoEl) return;
+        if (entry.isIntersecting) {
+          ended = false;
+          if (videoEl.ended || videoEl.paused) {
+            if (videoEl.ended || videoEl.currentTime > 0.2) {
+              videoEl.currentTime = 0;
+            }
+            void videoEl.play().catch(() => {});
+          }
+        } else {
+          videoEl.pause();
+          videoEl.currentTime = 0;
+          ended = false;
+        }
+      },
+      { threshold: 0.35 },
+    );
+
+    io.observe(containerEl);
+    return () => io.disconnect();
   });
 
   function replay() {
@@ -26,7 +48,7 @@
 </script>
 
 <!-- Layered cyanotype craft-paper composition extending outside the video edges -->
-<div class="group relative mx-auto w-full px-3 py-4 sm:px-6 sm:py-6">
+<div bind:this={containerEl} data-active={active} class="group relative mx-auto w-full px-3 py-4 sm:px-6 sm:py-6">
   <!-- Outer drafting blueprint calibration marks in card margin -->
   <svg
     aria-hidden="true"
