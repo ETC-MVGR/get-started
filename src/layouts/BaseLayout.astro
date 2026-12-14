@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import EditorialMotionBackdrop from '../components/ui/EditorialMotionBackdrop.astro';
 import MobileTourGuide from '../components/ui/MobileTourGuide.svelte';
+import MobilePullToRefresh from '../components/ui/MobilePullToRefresh.svelte';
 
 interface Props {
   title?: string;
@@ -446,6 +447,7 @@ const footerLinks = navLinks;
     </footer>
 
     {requireAuth && <MobileTourGuide client:load />}
+    <MobilePullToRefresh client:load />
 
     <!-- Sign-out confirmation popup -->
     <div
@@ -498,8 +500,10 @@ const footerLinks = navLinks;
       import { getRoleHomeRoute, isRouteAllowedForRole } from '../lib/auth/accessRouting';
       import { devPerf } from '../lib/perf/devPerfMonitor';
       import { initCapacitorBridge } from '../lib/platform/capacitorBridge';
+      import { initNotificationListener } from '../lib/platform/notificationService';
 
       initCapacitorBridge();
+      void initNotificationListener();
       if (import.meta.env.DEV) {
         devPerf.init();
       }

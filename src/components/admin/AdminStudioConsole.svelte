@@ -21,11 +21,18 @@
     type WorkflowBundle,
   } from '../../lib/workflows/teachingService';
   import type { Database } from '../../lib/supabase/database.types';
+  import { getBatchYearOptions } from '../../lib/academicYear';
+  import {
+    deleteBroadcastNotification,
+    listRecentNotifications,
+    sendBroadcastNotification,
+    type NotificationRow,
+  } from '../../lib/platform/notificationService';
   import AdminHeroMotion from './AdminHeroMotion.svelte';
   import AdminEventsManager from './AdminEventsManager.svelte';
 
   type StatusChoice = Database['public']['Enums']['event_status'];
-  type AdminSection = 'overview' | 'events' | 'workflows' | 'reviews' | 'audit';
+  type AdminSection = 'overview' | 'events' | 'workflows' | 'reviews' | 'notifications' | 'audit';
 
   let loading = $state(true);
   let profile = $state<ProfileRow | null>(null);
@@ -64,6 +71,13 @@
   let adminEvents = $state<EventRow[]>([]);
   let eventCounts = $state<Record<string, EventSeatCount>>({});
   let auditLogs = $state<AuditLogRow[]>([]);
+  let sentNotifications = $state<NotificationRow[]>([]);
+  let notifTitle = $state('');
+  let notifBody = $state('');
+  let notifLink = $state('/events');
+  let notifAudience = $state('all');
+  let sendingNotif = $state(false);
+  const batchChoices = getBatchYearOptions();
 
   // Mentor review queue state
   let queue = $state<ReviewQueueItem[]>([]);
@@ -185,18 +199,20 @@
     try {
       profile = await getMyProfile();
       if (profile && (profile.role === 'admin' || profile.role === 'mentor')) {
-        const [q, wfs, evRes] = await Promise.all([
+        const [q, wfs, evRes, notifs] = await Promise.all([
           listStaffReviewQueue(),
           listStaffWorkflows(),
           profile.role === 'admin'
             ? listAdminEvents()
             : Promise.resolve({ events: [], counts: {}, auditLogs: [] }),
+          listRecentNotifications(20).catch(() => []),
         ]);
         queue = q;
         wfBundles = wfs;
         adminEvents = evRes.events;
         eventCounts = evRes.counts;
         auditLogs = evRes.auditLogs;
+        sentNotifications = notifs;
         if (q.length > 0 && !selectedSubId) {
           selectSubmission(q[0]);
         }
@@ -260,6 +276,40 @@
       errorMsg = err instanceof Error ? err.message : 'Could not save workflow.';
     } finally {
       savingWf = false;
+    }
+  }
+
+  async function handleSendNotification(e: SubmitEvent) {
+    e.preventDefault();
+    if (sendingNotif) return;
+    sendingNotif = true;
+    errorMsg = '';
+    statusBanner = '';
+    try {
+      const created = await sendBroadcastNotification({
+        title: notifTitle,
+        body: notifBody,
+        linkUrl: notifLink,
+        audience: notifAudience,
+      });
+      sentNotifications = [created, ...sentNotifications];
+      notifTitle = '';
+      notifBody = '';
+      statusBanner = `Broadcast notification sent (${created.title}).`;
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : 'Could not send notification.';
+    } finally {
+      sendingNotif = false;
+    }
+  }
+
+  async function handleDeleteNotification(id: string) {
+    errorMsg = '';
+    try {
+      await deleteBroadcastNotification(id);
+      sentNotifications = sentNotifications.filter((n) => n.id !== id);
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : 'Could not delete notification.';
     }
   }
 
@@ -370,6 +420,19 @@
               <span class="text-[11px] tabular-nums opacity-75">{queue.length}</span>
             </button>
 
+            <button
+              bind:this={mobileTabRefs['notifications']}
+              type="button"
+              onclick={() => selectAdminSection('notifications')}
+              class={[
+                'relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-2 text-xs font-semibold transition-colors duration-200',
+                activeSection === 'notifications' ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-muted)]',
+              ]}
+            >
+              <span>Notify</span>
+              <span class="text-[11px] tabular-nums opacity-75">{sentNotifications.length}</span>
+            </button>
+
             {#if isAdmin}
               <button
                 bind:this={mobileTabRefs['audit']}
@@ -450,6 +513,22 @@
               <span>Review Queue</span>
               <span class="rounded-full bg-black/10 px-2 py-0.5 text-[11px] tabular-nums">
                 {queue.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onclick={() => selectAdminSection('notifications')}
+              class={[
+                'flex cursor-pointer items-center justify-between rounded-[9px] px-3 py-2 text-left text-xs font-semibold transition-colors',
+                activeSection === 'notifications'
+                  ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+                  : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]',
+              ]}
+            >
+              <span>Notifications</span>
+              <span class="rounded-full bg-black/10 px-2 py-0.5 text-[11px] tabular-nums">
+                {sentNotifications.length}
               </span>
             </button>
 
@@ -1000,6 +1079,117 @@
               </div>
             </form>
           </div>
+        {:else if activeSection === 'notifications'}
+          <div class="grid gap-6 lg:grid-cols-12">
+            <form
+              onsubmit={handleSendNotification}
+              class="space-y-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 lg:col-span-5"
+            >
+              <div>
+                <h2 class="font-display text-base font-bold text-[var(--color-text)]">Send Notification</h2>
+                <p class="mt-0.5 text-xs text-[var(--color-text-muted)]">
+                  Deliver a live alert to Android APK notification trays and Web sessions.
+                </p>
+              </div>
+
+              <div>
+                <label for="notif-title" class="block text-xs font-semibold text-[var(--color-text)]">Title</label>
+                <input
+                  id="notif-title"
+                  type="text"
+                  required
+                  bind:value={notifTitle}
+                  placeholder="e.g. Unlock AI 2.0 seats open"
+                  class="mt-1 w-full rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="notif-body" class="block text-xs font-semibold text-[var(--color-text)]">Message</label>
+                <textarea
+                  id="notif-body"
+                  rows="3"
+                  required
+                  bind:value={notifBody}
+                  placeholder="Write a concise update for members…"
+                  class="mt-1 w-full rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+                ></textarea>
+              </div>
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="notif-audience" class="block text-xs font-semibold text-[var(--color-text)]">Audience</label>
+                  <select
+                    id="notif-audience"
+                    bind:value={notifAudience}
+                    class="mt-1 w-full rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-xs"
+                  >
+                    <option value="all">All members</option>
+                    <option value="admins">Staff only (Admins & Mentors)</option>
+                    {#each batchChoices.slice(0, 4) as b (b.value)}
+                      <option value={`batch:${b.value}`}>{b.shortLabel}</option>
+                    {/each}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="notif-link" class="block text-xs font-semibold text-[var(--color-text)]">Open route</label>
+                  <select
+                    id="notif-link"
+                    bind:value={notifLink}
+                    class="mt-1 w-full rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-xs"
+                  >
+                    <option value="/events">Events (/events)</option>
+                    <option value="/workflows">Workflows (/workflows)</option>
+                    <option value="/blog">Blog (/blog)</option>
+                    <option value="/about">About (/about)</option>
+                    <option value="/verify">Verify (/verify)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={sendingNotif}
+                class="inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-[10px] bg-[var(--color-accent)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-strong)] disabled:opacity-60"
+              >
+                {sendingNotif ? 'Sending…' : 'Send notification now'}
+              </button>
+            </form>
+
+            <div class="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 lg:col-span-7">
+              <div class="flex items-center justify-between">
+                <h2 class="font-display text-base font-bold text-[var(--color-text)]">Recent Broadcasts</h2>
+                <span class="text-xs text-[var(--color-text-muted)]">{sentNotifications.length} sent</span>
+              </div>
+
+              <div class="divide-y divide-[var(--color-border)]">
+                {#each sentNotifications as item (item.id)}
+                  <div class="flex items-start justify-between gap-3 py-3">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-[var(--color-text)]">{item.title}</p>
+                      <p class="mt-0.5 text-xs leading-relaxed text-[var(--color-text-muted)]">{item.body}</p>
+                      <p class="mt-1 text-[11px] text-[var(--color-text-muted)]">
+                        {item.audience} · {item.link_url} · {new Date(item.created_at).toLocaleString()}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onclick={() => void handleDeleteNotification(item.id)}
+                      class="shrink-0 cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                {:else}
+                  <p class="py-8 text-center text-xs text-[var(--color-text-muted)]">
+                    No notifications sent yet. Use the form to broadcast an update.
+                  </p>
+                {/each}
+              </div>
+            </div>
+          </div>
+
         {:else if activeSection === 'audit' && isAdmin}
           <div class="min-w-0 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
             <h2 class="font-display text-base font-bold text-[var(--color-text)]">Admin Audit Log</h2>

@@ -53,6 +53,13 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
+  @media (max-width: 1023px) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
+  }
+
   input,
   textarea,
   select {

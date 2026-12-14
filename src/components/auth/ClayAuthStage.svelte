@@ -1292,7 +1292,7 @@
                         name="batchYear"
                         disabled={isSubmitting}
                         bind:value={batchYear}
-                        class="handwriting-input hand-font bg-transparent"
+                        class="handwriting-input batch-select bg-transparent"
                       >
                         <option value="">Select batch (e.g. 2024 → 3rd Year)</option>
                         {#each batchOptions as opt (opt.value)}
@@ -2125,6 +2125,19 @@
     font-style: normal;
     letter-spacing: -0.01em;
     color: rgba(43, 42, 51, 0.44);
+  }
+
+  .batch-select {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 0.24rem 1.25rem 0.24rem 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    cursor: pointer;
   }
 
   .pw-input {

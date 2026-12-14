@@ -205,8 +205,10 @@ const {
       import { signOutUser } from '../lib/clay/authService';
       import { devPerf } from '../lib/perf/devPerfMonitor';
       import { initCapacitorBridge } from '../lib/platform/capacitorBridge';
+      import { initNotificationListener } from '../lib/platform/notificationService';
 
       initCapacitorBridge();
+      void initNotificationListener();
       if (import.meta.env.DEV) {
         devPerf.init();
       }
