@@ -46,7 +46,7 @@
     </svg>
   </div>
 
-  <!-- Traditional Serif Editorial Tribute Cards for Ex-HOD and HOD -->
+  <!-- Traditional Serif Editorial Tribute Cards for Faculty Founder & HOD -->
   <div class="grid gap-6 md:grid-cols-2">
     {#each [ABOUT_CONFIG.exHod, ABOUT_CONFIG.hod] as leader, idx (leader.name)}
       <article
@@ -64,24 +64,47 @@
             height="64"
             loading="lazy"
             decoding="async"
-            class="h-16 w-16 rounded-full border-2 border-[#0b4cff] bg-white object-cover object-top"
+            class="h-16 w-16 shrink-0 rounded-full border-2 border-[#0b4cff] bg-white object-cover object-top"
           />
-          <div>
-            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0b4cff]">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-[#0b4cff]">
               {leader.title}
             </p>
             <h3 class="mt-0.5 font-serif text-2xl font-semibold tracking-[-0.015em] text-[#161513]">
               {leader.name}
             </h3>
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5c5850]">
+              {#if leader.credentials}
+                <span class="font-medium text-[#161513]">{leader.credentials}</span>
+              {/if}
+              {#if leader.email}
+                <a
+                  href={`mailto:${leader.email}`}
+                  class="rounded-sm underline decoration-[var(--color-border-strong)] underline-offset-2 transition-colors hover:text-[#0b4cff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4cff]"
+                >
+                  {leader.email}
+                </a>
+              {/if}
+            </div>
           </div>
         </div>
 
-        <p class="mt-5 font-serif text-[16px] leading-relaxed text-[#2f2c27]">
+        <p class="mt-5 font-serif text-[15.5px] leading-relaxed text-[#2f2c27]">
           <span class="float-left mr-2.5 mt-0.5 font-serif text-4xl font-bold leading-none text-[#0b4cff]">
             {leader.bio.charAt(0)}
           </span>
           {leader.bio.slice(1)}
         </p>
+
+        {#if leader.highlights && leader.highlights.length > 0}
+          <ul class="mt-5 flex flex-wrap gap-1.5 border-t border-[var(--color-border)] pt-4">
+            {#each leader.highlights as item (item)}
+              <li class="rounded-full border border-[var(--color-border)] bg-[#fbfaf7] px-2.5 py-1 text-[11px] font-medium text-[#5c5850]">
+                {item}
+              </li>
+            {/each}
+          </ul>
+        {/if}
       </article>
     {/each}
   </div>

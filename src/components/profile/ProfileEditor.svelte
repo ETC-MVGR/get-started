@@ -8,6 +8,7 @@
     type ProfileRow,
     type RegistrationRow,
   } from '../../lib/events/eventService';
+  import { formatBatchDisplay, getBatchYearOptions } from '../../lib/academicYear';
 
   let loading = $state(true);
   let saving = $state(false);
@@ -20,15 +21,8 @@
   let errorMsg = $state('');
   let statusMsg = $state('');
 
-  const yearOptions = [
-    '',
-    '1st Year',
-    '2nd Year',
-    '3rd Year',
-    '4th Year',
-    'Postgraduate',
-    'Alumni / Mentor',
-  ];
+  const batchOptions = getBatchYearOptions();
+  const computedBatchLabel = $derived(year ? formatBatchDisplay(year) : '');
 
   async function loadAll() {
     loading = true;
@@ -156,18 +150,23 @@
 
         <div>
           <label for="prof-year" class="block text-xs font-semibold text-[var(--color-text)]">
-            Year / Batch
+            Joining Batch / Year
           </label>
           <select
             id="prof-year"
             bind:value={year}
             class="mt-1.5 w-full rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] focus:border-[var(--color-accent)] focus:outline-none"
           >
-            <option value="">Select year</option>
-            {#each yearOptions.slice(1) as opt}
-              <option value={opt}>{opt}</option>
+            <option value="">Select your batch year</option>
+            {#each batchOptions as opt (opt.value)}
+              <option value={opt.value}>{opt.label}</option>
             {/each}
           </select>
+          {#if computedBatchLabel}
+            <p class="mt-1.5 text-xs font-medium text-[var(--color-accent)]">
+              Academic timetable: {computedBatchLabel}
+            </p>
+          {/if}
         </div>
       </div>
 

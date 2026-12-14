@@ -236,6 +236,7 @@ export async function registerUser(payload: RegisterPayload): Promise<ClayAuthRe
   const emailRedirectTo =
     typeof window !== 'undefined' ? `${window.location.origin}/login?verified=1` : undefined;
 
+  const batchYear = payload.year?.trim() ?? '';
   const { data, error } = await supabase.auth.signUp({
     email: payload.email.trim(),
     password: payload.password,
@@ -243,6 +244,7 @@ export async function registerUser(payload: RegisterPayload): Promise<ClayAuthRe
       emailRedirectTo,
       data: {
         name: payload.name.trim(),
+        batch_year: batchYear,
       },
     },
   });
@@ -277,6 +279,17 @@ export async function registerUser(payload: RegisterPayload): Promise<ClayAuthRe
       requiresEmailVerification: true,
       message: `Sheet created! Confirm the link sent to ${payload.email.trim()} to sign in.`,
     };
+  }
+
+  const metaBatch = typeof data.user?.user_metadata?.batch_year === 'string'
+    ? data.user.user_metadata.batch_year.trim()
+    : '';
+  if (data.session?.user?.id && metaBatch) {
+    await supabase
+      .from('profiles')
+      .update({ year: metaBatch })
+      .eq('id', data.session.user.id)
+      .eq('year', '');
   }
 
   syncSessionFlag(data.session);
@@ -319,6 +332,17 @@ export async function loginUser(payload: LoginPayload): Promise<ClayAuthResult> 
       ok: false,
       message: friendly,
     };
+  }
+
+  const metaBatch = typeof data.user?.user_metadata?.batch_year === 'string'
+    ? data.user.user_metadata.batch_year.trim()
+    : '';
+  if (data.session?.user?.id && metaBatch) {
+    await supabase
+      .from('profiles')
+      .update({ year: metaBatch })
+      .eq('id', data.session.user.id)
+      .eq('year', '');
   }
 
   syncSessionFlag(data.session);

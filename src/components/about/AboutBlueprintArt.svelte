@@ -75,19 +75,18 @@
     style="clip-path: polygon(0.8% 0%, 24% 1.3%, 48% 0%, 72% 1.3%, 93% 0%, 99.4% 1.8%, 100% 34%, 98.8% 64%, 100% 90%, 98.8% 100%, 72% 98.8%, 46% 100%, 20% 98.9%, 0% 100%, 0.9% 64%, 0% 30%);"
   ></div>
 
-  <!-- Seamless Torn-Edge Blueprint Sheet (no rectangular video box) -->
-  <div class="relative z-10 shadow-[0_16px_38px_rgba(4,25,68,0.26)]">
+  <!-- Seamless Blueprint Sheet (hardware-composited, no per-frame mask lag) -->
+  <div class="relative z-10 overflow-hidden rounded-[10px] shadow-[0_16px_38px_rgba(4,25,68,0.26)]">
     <video
       bind:this={videoEl}
       src="/about/videos/phase2-blueprint.mp4"
       poster="/about/videos/phase2-poster.webp"
       muted
       playsinline
-      preload="metadata"
+      preload="auto"
       onended={() => (ended = true)}
       aria-label="Cyanotype blue wash transforming the ETC sketch into a glowing blueprint"
-      class="block aspect-video h-auto w-full object-cover"
-      style="clip-path: polygon(0.5% 0.9%, 13% 0%, 27% 0.8%, 44% 0.1%, 61% 0.9%, 77% 0%, 90% 0.8%, 99.5% 0.4%, 100% 21%, 99.2% 43%, 100% 65%, 99.3% 84%, 99.6% 99.3%, 84% 100%, 66% 99.1%, 48% 100%, 30% 99.2%, 13% 100%, 0.4% 99.1%, 0% 79%, 0.8% 57%, 0% 35%, 0.7% 16%);"
+      class="block aspect-video h-auto w-full object-cover will-change-transform"
     ></video>
 
     <!-- Overlapping foreground blueprint tape strips bridging the torn sheet to outer layers -->

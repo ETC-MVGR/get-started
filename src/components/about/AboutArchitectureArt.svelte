@@ -75,19 +75,18 @@
     style="clip-path: polygon(1% 0%, 22% 1.3%, 44% 0%, 68% 1.4%, 91% 0%, 99.5% 1.5%, 100% 30%, 98.7% 58%, 100% 86%, 99% 100%, 76% 98.8%, 50% 100%, 25% 98.7%, 0% 100%, 0.8% 66%, 0% 34%);"
   ></div>
 
-  <!-- Seamless Torn-Edge Video Sheet (no rectangular border) -->
-  <div class="relative z-10 shadow-[0_14px_34px_rgba(22,21,19,0.14)]">
+  <!-- Seamless Video Sheet (hardware-composited, no per-frame mask lag) -->
+  <div class="relative z-10 overflow-hidden rounded-[10px] shadow-[0_14px_34px_rgba(22,21,19,0.14)]">
     <video
       bind:this={videoEl}
       src="/about/videos/phase1-sketch.mp4"
       poster="/about/videos/phase1-poster.webp"
       muted
       playsinline
-      preload="metadata"
+      preload="auto"
       onended={() => (ended = true)}
       aria-label="Light-toned architectural sketch plan drawing the ETC logo"
-      class="block aspect-video h-auto w-full object-cover"
-      style="clip-path: polygon(0.6% 0.8%, 12% 0%, 25% 0.9%, 41% 0.1%, 58% 0.8%, 74% 0%, 88% 0.9%, 99.4% 0.3%, 100% 18%, 99.2% 38%, 100% 59%, 99.3% 80%, 99.8% 99.2%, 86% 100%, 69% 99.1%, 51% 100%, 33% 99.2%, 15% 100%, 0.4% 99.3%, 0% 82%, 0.8% 60%, 0% 39%, 0.7% 19%);"
+      class="block aspect-video h-auto w-full object-cover will-change-transform"
     ></video>
 
     <!-- Overlapping foreground craft-paper tape & pin elements bridging seam to outer layers -->

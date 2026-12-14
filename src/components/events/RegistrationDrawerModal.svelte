@@ -5,7 +5,8 @@
     type RegistrationPayload,
     type TeamMemberInput,
   } from '../../lib/events/dossier';
-  import type { EventRow, ProfileRow } from '../../lib/events/eventService';
+  import { updateMyProfile, type EventRow, type ProfileRow } from '../../lib/events/eventService';
+  import { formatBatchDisplay, getBatchYearOptions } from '../../lib/academicYear';
 
   interface Props {
     event: EventRow | null;
@@ -23,7 +24,10 @@
   let leaderEmail = $state('');
   let leaderPhone = $state('');
   let trackPreference = $state('');
+  let batchYear = $state('');
   let note = $state('');
+  const batchOptions = getBatchYearOptions();
+  const computedBatchLabel = $derived(batchYear ? formatBatchDisplay(batchYear) : '');
   let hardwareConfirmed = $state(false);
   let members = $state<TeamMemberInput[]>([]);
   let validationError = $state('');
@@ -45,6 +49,7 @@
     leaderName = profile?.name ?? '';
     leaderEmail = profile?.email ?? '';
     leaderPhone = '';
+    batchYear = profile?.year ?? '';
     trackPreference = tracks[0] ?? '';
 
     const initialSize = isTeam ? Math.max(2, minSize) : 1;
@@ -71,6 +76,23 @@
     e.preventDefault();
     if (!event || busy) return;
     validationError = '';
+
+    if (!batchYear.trim()) {
+      validationError = 'Please select your joining batch year (e.g. 2024 → 3rd Year).';
+      return;
+    }
+
+    if (profile && batchYear !== profile.year) {
+      try {
+        await updateMyProfile({
+          name: profile.name || leaderName.trim() || 'Member',
+          institution: profile.institution || 'MVGR College of Engineering',
+          year: batchYear,
+        });
+      } catch {
+        // Non-blocking profile sync
+      }
+    }
 
     if (tracks.length > 0 && !trackPreference) {
       validationError = 'Please choose a track preference.';
@@ -304,6 +326,28 @@
             </span>
           </label>
         {/if}
+
+        <div>
+          <label for="reg-batch" class="block text-xs font-semibold text-[var(--color-text)]">
+            Joining batch / year
+          </label>
+          <select
+            id="reg-batch"
+            required
+            bind:value={batchYear}
+            class="mt-1 w-full rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-sm text-[var(--color-text)]"
+          >
+            <option value="">Select batch year</option>
+            {#each batchOptions as opt (opt.value)}
+              <option value={opt.value}>{opt.label}</option>
+            {/each}
+          </select>
+          {#if computedBatchLabel}
+            <p class="mt-1 text-[11px] font-medium text-[var(--color-accent)]">
+              Current academic standing: {computedBatchLabel}
+            </p>
+          {/if}
+        </div>
 
         <div>
           <label for="reg-note" class="block text-xs font-semibold text-[var(--color-text)]">

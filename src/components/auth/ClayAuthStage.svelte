@@ -21,6 +21,7 @@
     type ClayAuthResult,
   } from '../../lib/clay/authService';
   import { getSupabaseClient } from '../../lib/supabase/client';
+  import { getBatchYearOptions } from '../../lib/academicYear';
 
   interface Props {
     mode: 'register' | 'login' | 'reset';
@@ -45,7 +46,9 @@
   let mediaQuery: MediaQueryList | null = null;
 
   let name = $state('');
+  let batchYear = $state('');
   let email = $state('');
+  const batchOptions = getBatchYearOptions();
   let password = $state('');
   let confirmPassword = $state('');
   let showPassword = $state(false);
@@ -625,7 +628,7 @@
         ? await updateRecoveredPassword(password)
         : mode === 'login'
           ? await loginUser({ email, password })
-          : await registerUser({ name, email, password });
+          : await registerUser({ name, email, password, year: batchYear });
 
     if (res.ok) {
       if (mode === 'reset') {
@@ -1279,6 +1282,26 @@
                         <path d="M 2 6 Q 65 2, 130 5.5 T 258 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
                       </svg>
                       <p id="auth-name-err" class="field-error">{nameError}</p>
+                    </div>
+
+                    <!-- Batch / Academic Year -->
+                    <div class="field-group">
+                      <label for="auth-batch" class="field-label">Batch year</label>
+                      <select
+                        id="auth-batch"
+                        name="batchYear"
+                        disabled={isSubmitting}
+                        bind:value={batchYear}
+                        class="handwriting-input hand-font bg-transparent"
+                      >
+                        <option value="">Select batch (e.g. 2024 → 3rd Year)</option>
+                        {#each batchOptions as opt (opt.value)}
+                          <option value={opt.value}>{opt.label}</option>
+                        {/each}
+                      </select>
+                      <svg aria-hidden="true" viewBox="0 0 260 10" preserveAspectRatio="none" class="field-underline" fill="none">
+                        <path d="M 2 5.5 Q 90 3, 175 6 T 258 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                      </svg>
                     </div>
                   {/if}
 
