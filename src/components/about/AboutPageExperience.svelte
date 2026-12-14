@@ -129,12 +129,12 @@
           class="relative h-40 w-40 rounded-full border-2 border-violet-200/75 object-cover shadow-[0_12px_32px_rgba(14,4,36,0.45)] sm:h-48 sm:w-48"
         />
       </div>
-      <p class="mt-5 text-xs font-semibold text-violet-200">01 — Architecture</p>
+      <p class="mt-5 text-xs font-semibold text-violet-200">Phase 1: Architecture</p>
       <h2 class="mt-1 font-display text-2xl font-bold tracking-tight text-[#f5f4f0]">
         Where the foundation began
       </h2>
       <p class="mt-2 max-w-md text-sm leading-relaxed text-violet-100/85">
-        Our Ex-HOD laid the cornerstone of ETC — creating a space where curiosity turns into real-world engineering and every student has a reason to gather as a community.
+        Our Ex-HOD laid the cornerstone of ETC, creating a space where curiosity turns into real-world engineering and every student has a reason to gather as a community.
       </p>
     </div>
 
@@ -161,12 +161,12 @@
           class="relative h-40 w-40 rounded-full border-2 border-violet-200/75 object-cover shadow-[0_12px_32px_rgba(14,4,36,0.45)] sm:h-48 sm:w-48"
         />
       </div>
-      <p class="mt-5 text-xs font-semibold text-violet-200">02 — Blueprint</p>
+      <p class="mt-5 text-xs font-semibold text-violet-200">Phase 2: Blueprint</p>
       <h2 class="mt-1 font-display text-2xl font-bold tracking-tight text-[#f5f4f0]">
         Turning vision into structure
       </h2>
       <p class="mt-2 max-w-md text-sm leading-relaxed text-violet-100/85">
-        Under our HOD’s mentorship, that founding idea matured into a structured technical blueprint — hands-on workshops, mentor-reviewed workflows, and collaborative tracks.
+        Under our HOD’s mentorship, that founding idea matured into a structured technical blueprint with hands-on workshops, mentor-reviewed workflows, and collaborative tracks.
       </p>
     </div>
 

@@ -13,11 +13,9 @@
   ];
 </script>
 
-<!-- avoid-ai-design-ignore: C1 (user explicitly requested submerged violet water palette for /about) -->
 <div
   aria-hidden="true"
-  class="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-  style="background: linear-gradient(180deg, #3b0764 0%, #4c1d95 48%, #2e1065 100%);"
+  class="about-water-bg pointer-events-none fixed inset-0 z-0 overflow-hidden"
 >
   <!-- Layered 2D water surface crest at top edge -->
   <svg
@@ -51,6 +49,10 @@
 </div>
 
 <style>
+  .about-water-bg {
+    /* avoid-ai-design-ignore: C1 */
+    background: linear-gradient(180deg, #3b0764 0%, #4c1d95 48%, #2e1065 100%);
+  }
   .about-bubble {
     animation-name: aboutBubbleRise;
     animation-timing-function: linear;

@@ -43,6 +43,7 @@ const directoryRows = [
     <div class="divide-y divide-[var(--color-border)]">
       {directoryRows.map((row) => (
         <a
+          data-obstacle
           href={row.href}
           class="group grid items-baseline gap-3 py-7 transition-colors duration-150 hover:bg-[var(--color-surface-elevated)]/65 sm:px-4 md:grid-cols-12 md:gap-6 md:py-9 focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
         >

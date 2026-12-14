@@ -64,6 +64,21 @@ const footerLinks = [
       rel="stylesheet"
     />
     <title>{title}</title>
+    <script is:inline>
+      (() => {
+        try {
+          if (
+            window.location.pathname === '/about' &&
+            sessionStorage.getItem('etc_about_flood') === '1' &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            document.documentElement.classList.add('etc-about-flood-persisted');
+          }
+        } catch {
+          // ignore storage restriction
+        }
+      })();
+    </script>
     {requireAuth && (
       <script is:inline>
         (() => {
@@ -90,7 +105,7 @@ const footerLinks = [
     data-require-auth={requireAuth ? 'true' : 'false'}
     class={`relative antialiased ${
       immersiveViolet
-        ? 'bg-[#2e1065] text-[#f5f4f0]'
+        ? 'bg-[#3b0764] text-[#f5f4f0]'
         : 'bg-[var(--color-bg)] text-[var(--color-text)]'
     }`}
   >
@@ -729,70 +744,75 @@ const footerLinks = [
       });
     </script>
 
-    <!-- Ship-window layered violet water flood transition when navigating to /about -->
-    <div id="about-water-flood" aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden hidden">
-      <!-- Layer 1 (z-5): Behind main content cards/buttons — pours across background first -->
-      <div
-        data-flood-back
-        class="fixed inset-x-0 bottom-0 z-[5] h-[118dvh] translate-y-full will-change-transform"
-        style="transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);"
-      >
-        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="block h-20 w-full -mb-px sm:h-28">
-          <path
-            d="M0,96 C180,32 360,152 540,92 C720,32 900,144 1080,86 C1260,30 1350,118 1440,84 L1440,160 L0,160 Z"
-            fill="rgba(124, 58, 237, 0.72)"
-          />
-          <path
-            d="M0,112 C240,56 420,154 660,104 C900,54 1140,148 1440,94 L1440,160 L0,160 Z"
-            fill="rgba(109, 40, 217, 0.88)"
-          />
-        </svg>
-        <div class="h-full w-full bg-gradient-to-b from-[#6d28d9]/90 via-[#5b21b6]/95 to-[#4c1d95]"></div>
-      </div>
+    <!-- Persistent Root Flood Overlay (BFS Gutter Canvas + Global Water Level + /about Settle) -->
+    <div id="etc-bfs-flood-root" aria-hidden="true" class="pointer-events-none">
+      <!-- Gooey SVG blur/contrast filter for coarse grid liquid merging -->
+      <svg class="absolute h-0 w-0" aria-hidden="true">
+        <defs>
+          <filter id="etc-bfs-goo">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+            <feColorMatrix
+              in="blur"
+              mode="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+              result="goo"
+            />
+          </filter>
+        </defs>
+      </svg>
 
-      <!-- Layer 2 (z-25): Pours through & over main containers/buttons while header still floats above -->
-      <div
-        data-flood-mid
-        class="fixed inset-x-0 bottom-0 z-[25] h-[118dvh] translate-y-full will-change-transform"
-        style="transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1) 190ms;"
-      >
-        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="block h-20 w-full -mb-px sm:h-28">
-          <path
-            d="M0,88 C210,144 430,28 690,88 C950,148 1190,34 1440,96 L1440,160 L0,160 Z"
-            fill="rgba(91, 33, 182, 0.86)"
-          />
-        </svg>
-        <div class="relative h-full w-full bg-gradient-to-b from-[#5b21b6]/92 via-[#4c1d95]/96 to-[#2e1065]">
-          <span class="absolute left-[14%] top-[18%] h-3 w-3 rounded-full bg-white/30"></span>
-          <span class="absolute left-[38%] top-[12%] h-4 w-4 rounded-full bg-violet-200/35"></span>
-          <span class="absolute left-[66%] top-[22%] h-2.5 w-2.5 rounded-full bg-white/35"></span>
-          <span class="absolute left-[84%] top-[14%] h-3.5 w-3.5 rounded-full bg-violet-100/30"></span>
-        </div>
-      </div>
+      <!-- Low-res BFS canvas behind cards (z-5: between body background and z-10 cards) -->
+      <canvas
+        id="etc-bfs-canvas"
+        class="fixed inset-0 z-[5] hidden h-full w-full pointer-events-none"
+        style="filter: url(#etc-bfs-goo); image-rendering: auto;"
+      ></canvas>
 
-      <!-- Layer 3 (z-60): Final deep violet seal over header & everything before /about opens -->
+      <!-- Phase 2 global water level rising after gutters fill + persisted across navigation -->
+      <!-- avoid-ai-design-ignore: C1 -->
       <div
-        data-flood-front
-        class="fixed inset-x-0 bottom-0 z-[60] h-[118dvh] translate-y-full will-change-transform"
-        style="transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1) 390ms;"
-      >
-        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="block h-20 w-full -mb-px sm:h-28">
-          <path
-            d="M0,104 C260,36 520,148 780,82 C1040,20 1240,132 1440,76 L1440,160 L0,160 Z"
-            fill="#4c1d95"
-          />
-        </svg>
-        <div class="h-full w-full bg-gradient-to-b from-[#4c1d95] via-[#3b0764] to-[#2e1065]"></div>
-      </div>
+        id="etc-bfs-global-water"
+        class="etc-bfs-global-water fixed inset-0 z-[55] hidden pointer-events-none opacity-0 transition-opacity duration-500 ease-out"
+      ></div>
     </div>
+
+    <style>
+      .etc-bfs-global-water {
+        /* avoid-ai-design-ignore: C1 */
+        background: linear-gradient(180deg, #5b21b6 0%, #4c1d95 55%, #3b0764 100%);
+      }
+      html.etc-about-flood-persisted #etc-bfs-global-water {
+        display: block;
+        opacity: 1;
+        transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    </style>
 
     <script is:inline>
       (() => {
-        const floodRoot = document.getElementById('about-water-flood');
-        if (!floodRoot) return;
-        const back = floodRoot.querySelector('[data-flood-back]');
-        const mid = floodRoot.querySelector('[data-flood-mid]');
-        const front = floodRoot.querySelector('[data-flood-front]');
+        const root = document.getElementById('etc-bfs-flood-root');
+        const canvas = document.getElementById('etc-bfs-canvas');
+        const globalWater = document.getElementById('etc-bfs-global-water');
+        if (!root || !(canvas instanceof HTMLCanvasElement) || !globalWater) return;
+
+        // If arriving on /about with persisted flood overlay, smoothly settle into calm violet background
+        if (document.documentElement.classList.contains('etc-about-flood-persisted')) {
+          try {
+            sessionStorage.removeItem('etc_about_flood');
+          } catch {
+            // ignore
+          }
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              globalWater.style.opacity = '0';
+              window.setTimeout(() => {
+                document.documentElement.classList.remove('etc-about-flood-persisted');
+                globalWater.style.display = 'none';
+              }, 680);
+            });
+          });
+        }
+
         let flooding = false;
 
         document.addEventListener('click', (ev) => {
@@ -812,24 +832,140 @@ const footerLinks = [
 
           ev.preventDefault();
           flooding = true;
-          floodRoot.classList.remove('hidden');
+
           // Close mobile drawer if open
           const toggle = document.querySelector('[data-mobile-nav-toggle]');
           if (toggle && toggle.getAttribute('aria-expanded') === 'true') {
             toggle.click();
           }
 
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              back?.classList.remove('translate-y-full');
-              mid?.classList.remove('translate-y-full');
-              front?.classList.remove('translate-y-full');
-            });
-          });
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const cellSize = Math.max(14, Math.min(20, Math.round(Math.min(vw, vh) / 38)));
+          const cols = Math.ceil(vw / cellSize);
+          const rows = Math.ceil(vh / cellSize);
+          const total = cols * rows;
 
-          window.setTimeout(() => {
-            window.location.assign('/about?submerged=1');
-          }, 980);
+          // Size low-res canvas to coarse grid resolution (CSS stretches it cleanly behind cards)
+          canvas.width = cols;
+          canvas.height = rows;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            window.location.assign('/about');
+            return;
+          }
+
+          // Rasterize all [data-obstacle] bounding rects into the coarse grid
+          const obstacles = Array.from(document.querySelectorAll('[data-obstacle]')).map((el) =>
+            el.getBoundingClientRect(),
+          );
+          const blocked = new Uint8Array(total);
+          for (let r = 0; r < rows; r += 1) {
+            const cy = r * cellSize + cellSize * 0.5;
+            for (let c = 0; c < cols; c += 1) {
+              const cx = c * cellSize + cellSize * 0.5;
+              for (let k = 0; k < obstacles.length; k += 1) {
+                const rect = obstacles[k];
+                if (cx >= rect.left && cx <= rect.right && cy >= rect.top && cy <= rect.bottom) {
+                  blocked[r * cols + c] = 1;
+                  break;
+                }
+              }
+            }
+          }
+
+          // BFS flood from top edge (row 0) through free cells
+          const arrival = new Int32Array(total);
+          arrival.fill(-1);
+          const queue = new Int32Array(total);
+          let head = 0;
+          let tail = 0;
+
+          for (let c = 0; c < cols; c += 1) {
+            if (blocked[c] === 0) {
+              arrival[c] = 0;
+              queue[tail++] = c;
+            }
+          }
+          // Fallback if entire top edge is blocked
+          if (tail === 0) {
+            for (let idx = 0; idx < total; idx += 1) {
+              if (blocked[idx] === 0) {
+                arrival[idx] = 0;
+                queue[tail++] = idx;
+                break;
+              }
+            }
+          }
+
+          let maxDist = 1;
+          const dr = [1, 0, 0, -1];
+          const dc = [0, -1, 1, 0];
+
+          while (head < tail) {
+            const cur = queue[head++];
+            const curDist = arrival[cur];
+            if (curDist > maxDist) maxDist = curDist;
+            const r = Math.floor(cur / cols);
+            const c = cur % cols;
+
+            for (let d = 0; d < 4; d += 1) {
+              const nr = r + dr[d];
+              const nc = c + dc[d];
+              if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+              const nIdx = nr * cols + nc;
+              if (blocked[nIdx] === 1 || arrival[nIdx] !== -1) continue;
+              arrival[nIdx] = curDist + 1;
+              queue[tail++] = nIdx;
+            }
+          }
+
+          canvas.classList.remove('hidden');
+          const gutterDurationMs = 680;
+          const submergeDelayMs = 540;
+          const totalDurationMs = 1120;
+          const startTime = performance.now();
+          let submergeTriggered = false;
+
+          const renderStep = (now) => {
+            const elapsed = now - startTime;
+            const gutterProgress = Math.min(1, elapsed / gutterDurationMs);
+            const threshold = gutterProgress * (maxDist + 1);
+
+            ctx.clearRect(0, 0, cols, rows);
+            ctx.fillStyle = '#6d28d9';
+            for (let r = 0; r < rows; r += 1) {
+              for (let c = 0; c < cols; c += 1) {
+                const dist = arrival[r * cols + c];
+                if (dist !== -1 && dist <= threshold) {
+                  ctx.fillRect(c, r, 1.25, 1.25);
+                }
+              }
+            }
+
+            if (!submergeTriggered && elapsed >= submergeDelayMs) {
+              submergeTriggered = true;
+              // Phase 2: raise global water level + trigger internal violet tint pseudo-element on cards
+              document.documentElement.classList.add('etc-flood-submerge');
+              globalWater.classList.remove('hidden');
+              requestAnimationFrame(() => {
+                globalWater.style.opacity = '1';
+              });
+            }
+
+            if (elapsed < totalDurationMs) {
+              requestAnimationFrame(renderStep);
+            } else {
+              try {
+                sessionStorage.setItem('etc_about_flood', '1');
+              } catch {
+                // ignore
+              }
+              window.location.assign('/about');
+            }
+          };
+
+          requestAnimationFrame(renderStep);
         });
       })();
     </script>
