@@ -1,10 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {
-    hybridControl,
-    toggleHybridMode,
-    toggleHybridPause,
-  } from '../../lib/about/hybridEngine';
   import FinalSection from './FinalSection.svelte';
   import Phase1Architecture from './Phase1Architecture.svelte';
   import Phase2Blueprint from './Phase2Blueprint.svelte';
@@ -32,28 +27,6 @@
     class="h-full bg-[#0b4cff] transition-[width] duration-75"
     style={`width:${Math.round(pageScrollRatio * 100)}%`}
   ></div>
-</div>
-
-<!-- Corner Hybrid Autoplay / Manual Control -->
-<div
-  class="fixed bottom-4 right-4 z-30 flex items-center gap-1 rounded-full border border-[var(--color-border-strong)] bg-white/95 p-1 shadow-[0_8px_24px_rgba(22,21,19,0.1)]"
-  aria-label="Story playback controls"
->
-  <button
-    type="button"
-    onclick={toggleHybridMode}
-    class="cursor-pointer rounded-full px-3 py-1 text-xs font-semibold text-[#161513] transition-colors hover:bg-[#f5f4f0]"
-  >
-    {$hybridControl.mode === 'auto' ? 'Auto' : 'Manual'}
-  </button>
-  <button
-    type="button"
-    onclick={toggleHybridPause}
-    aria-pressed={$hybridControl.paused}
-    class="cursor-pointer rounded-full bg-[#161513] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#0b4cff]"
-  >
-    {$hybridControl.paused ? 'Resume' : 'Pause'}
-  </button>
 </div>
 
 <div class="relative mx-auto max-w-6xl space-y-20 px-5 py-12 text-[#161513] sm:px-8 sm:py-16">
@@ -88,10 +61,3 @@
   <Phase3Execution />
   <FinalSection />
 </div>
-
-<style>
-  button:focus-visible {
-    outline: 2px solid #0b4cff;
-    outline-offset: 2px;
-  }
-</style>
