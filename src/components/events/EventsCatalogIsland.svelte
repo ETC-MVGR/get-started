@@ -410,7 +410,6 @@
   <div class="space-y-10">
     <!-- Multi-Filter Editorial Control Bar -->
     <section
-      data-obstacle
       aria-label="Filter events"
       class="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
     >
@@ -512,7 +511,7 @@
 
     <!-- Integrated Event & Workflow Progression -->
     {#if integratedChains.length > 0 && !hasActiveFilters}
-      <section data-obstacle aria-label="Integrated event progression" class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
+      <section aria-label="Integrated event progression" class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4">
           <h2 class="font-display text-base font-bold tracking-[-0.02em] text-[var(--color-text)]">
             Integrated learning track

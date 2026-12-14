@@ -1,123 +1,71 @@
 ---
 /**
- * Pure-CSS GPU-composited architectural drafting backdrop:
- * Flowing Bezier signal lines, slow orbital calibration rings, drifting wireframe squares,
- * and registration crosshairs placed cleanly in peripheral negative space.
+ * White abstract lined backdrop:
+ * Pure white surface with flowing Bezier drafting lines and subtle architectural
+ * hairlines in peripheral negative space (GPU-composited, zero-jank).
  */
 ---
 
 <div
   aria-hidden="true"
-  class="etc-backdrop pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+  class="etc-backdrop pointer-events-none fixed inset-0 z-0 overflow-hidden bg-white select-none"
 >
-  <!-- Subtle drafting coordinate hairlines -->
-  <div class="etc-grid"></div>
-
-  <!-- Flowing full-viewport abstract Bezier vectors -->
   <svg
     viewBox="0 0 1440 900"
     preserveAspectRatio="none"
     class="etc-lines absolute inset-0 h-full w-full"
     fill="none"
   >
+    <!-- Subtle architectural diagonal & horizontal hairlines -->
+    <line x1="-80" y1="140" x2="1520" y2="340" stroke="#161513" stroke-opacity="0.055" stroke-width="1" />
+    <line x1="-80" y1="480" x2="1520" y2="290" stroke="#161513" stroke-opacity="0.045" stroke-width="1" />
+    <line x1="-80" y1="790" x2="1520" y2="620" stroke="#161513" stroke-opacity="0.055" stroke-width="1" />
+    <line x1="260" y1="-40" x2="140" y2="940" stroke="#161513" stroke-opacity="0.045" stroke-width="1" />
+    <line x1="1180" y1="-40" x2="1280" y2="940" stroke="#161513" stroke-opacity="0.045" stroke-width="1" />
+
+    <!-- Flowing abstract Bezier drafting curves -->
     <path
       d="M -60 190 C 210 110, 420 340, 740 210 C 1030 92, 1220 290, 1510 160"
       stroke="#0b4cff"
-      stroke-opacity="0.24"
-      stroke-width="2"
+      stroke-opacity="0.16"
+      stroke-width="1.5"
       stroke-dasharray="14 10"
       class="flow-a"
     />
     <path
       d="M -40 710 C 260 580, 520 820, 860 660 C 1130 532, 1300 690, 1500 560"
-      stroke="#9e2f2c"
-      stroke-opacity="0.22"
-      stroke-width="1.8"
+      stroke="#161513"
+      stroke-opacity="0.11"
+      stroke-width="1.35"
       stroke-dasharray="10 14"
       class="flow-b"
     />
     <path
+      d="M -40 420 C 310 340, 620 520, 960 370 C 1200 264, 1340 390, 1510 320"
+      stroke="#0b4cff"
+      stroke-opacity="0.09"
+      stroke-width="1.15"
+      stroke-dasharray="6 10"
+      class="flow-c"
+    />
+    <path
       d="M 1180 -40 C 1110 210, 1340 420, 1210 740 C 1150 860, 1290 920, 1360 960"
       stroke="#161513"
-      stroke-opacity="0.09"
-      stroke-width="1.2"
+      stroke-opacity="0.08"
+      stroke-width="1.1"
       stroke-dasharray="6 8"
       class="flow-c"
     />
     <path
       d="M 130 -30 C 190 220, 48 480, 170 930"
       stroke="#161513"
-      stroke-opacity="0.08"
+      stroke-opacity="0.07"
       stroke-width="1.1"
     />
   </svg>
-
-  <!-- Right upper orbital arc & rotating geometry -->
-  <svg
-    viewBox="0 0 260 260"
-    class="orbit-ring absolute -right-12 top-14 h-44 w-44 sm:h-64 sm:w-64"
-    fill="none"
-  >
-    <circle cx="130" cy="130" r="108" stroke="#0b4cff" stroke-opacity="0.24" stroke-width="1.5" stroke-dasharray="18 12" />
-    <circle cx="130" cy="130" r="76" stroke="#161513" stroke-opacity="0.16" stroke-width="1.2" />
-    <circle cx="238" cy="130" r="4" fill="#0b4cff" fill-opacity="0.45" />
-    <circle cx="130" cy="22" r="3" fill="#9e2f2c" fill-opacity="0.5" />
-  </svg>
-
-  <!-- Left lower floating chamfered wireframe square & calibration crosshair -->
-  <svg
-    viewBox="0 0 180 180"
-    class="drift-box absolute bottom-10 left-4 h-36 w-36 sm:left-8 sm:h-44 sm:w-44"
-    fill="none"
-  >
-    <rect
-      x="36"
-      y="36"
-      width="84"
-      height="84"
-      rx="14"
-      transform="rotate(14 78 78)"
-      stroke="#0b4cff"
-      stroke-opacity="0.18"
-      stroke-width="1.4"
-    />
-    <rect
-      x="54"
-      y="54"
-      width="56"
-      height="56"
-      rx="10"
-      transform="rotate(-11 82 82)"
-      stroke="#9e2f2c"
-      stroke-opacity="0.18"
-      stroke-width="1.2"
-    />
-    <path d="M 140 24 V 44 M 130 34 H 150" stroke="#161513" stroke-opacity="0.22" stroke-width="1.4" stroke-linecap="round" />
-  </svg>
-
-  <!-- Floating micro registration nodes -->
-  <div class="micro-cross left-[8%] top-[24%]"></div>
-  <div class="micro-cross right-[10%] bottom-[22%]"></div>
 </div>
 
 <style>
-  .etc-grid {
-    position: absolute;
-    inset: 0;
-    opacity: 0.56;
-    background-image:
-      linear-gradient(to right, rgba(22, 21, 19, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(22, 21, 19, 0.055) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-
-  @media (min-width: 768px) {
-    .etc-grid {
-      opacity: 0.38;
-      background-size: 72px 72px;
-    }
-  }
-
   .flow-a {
     animation: dashDriftA 22s linear infinite;
   }
@@ -126,42 +74,6 @@
   }
   .flow-c {
     animation: dashDriftA 34s linear infinite reverse;
-  }
-
-  .orbit-ring {
-    animation: slowOrbit 42s linear infinite;
-    will-change: transform;
-  }
-
-  .drift-box {
-    animation: slowFloat 11s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  .micro-cross {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    opacity: 0.22;
-    animation: slowFloat 8.5s ease-in-out infinite reverse;
-  }
-  .micro-cross::before,
-  .micro-cross::after {
-    content: '';
-    position: absolute;
-    background: #161513;
-  }
-  .micro-cross::before {
-    left: 6.5px;
-    top: 0;
-    width: 1px;
-    height: 14px;
-  }
-  .micro-cross::after {
-    left: 0;
-    top: 6.5px;
-    width: 14px;
-    height: 1px;
   }
 
   @keyframes dashDriftA {
@@ -174,31 +86,11 @@
       stroke-dashoffset: 240;
     }
   }
-  @keyframes slowOrbit {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes slowFloat {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) rotate(0deg);
-    }
-    50% {
-      transform: translate3d(8px, -12px, 0) rotate(3deg);
-    }
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .flow-a,
     .flow-b,
-    .flow-c,
-    .orbit-ring,
-    .drift-box,
-    .micro-cross {
+    .flow-c {
       animation: none;
     }
   }

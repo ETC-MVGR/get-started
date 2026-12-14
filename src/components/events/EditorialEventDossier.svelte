@@ -111,7 +111,6 @@
 
 <article
   id={`event-${ev.slug}`}
-  data-obstacle
   class={[
     'overflow-hidden rounded-[16px] border bg-[var(--color-surface)] transition-[opacity,border-color,box-shadow] duration-200',
     expanded

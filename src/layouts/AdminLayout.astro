@@ -34,16 +34,29 @@ const {
     <script is:inline>
       (() => {
         try {
+          const nowMs = Date.now();
           const hasToken = Object.keys(localStorage).some((k) => {
             if (!k.startsWith('sb-') || !k.endsWith('-auth-token')) return false;
             const raw = localStorage.getItem(k);
             if (!raw) return false;
             const parsed = JSON.parse(raw);
-            return Boolean(parsed?.access_token || parsed?.currentSession?.access_token);
+            const token = parsed?.access_token || parsed?.currentSession?.access_token;
+            if (!token) return false;
+            const expiresAt = parsed?.expires_at ?? parsed?.currentSession?.expires_at;
+            if (typeof expiresAt === 'number' && expiresAt * 1000 <= nowMs) return false;
+            return true;
           });
           if (!hasToken) {
             const target = window.location.pathname + window.location.search;
             window.location.replace('/login?next=' + encodeURIComponent(target));
+            return;
+          }
+          const rawHint = localStorage.getItem('etc_nav_hint_v1');
+          if (rawHint) {
+            const hint = JSON.parse(rawHint);
+            if (hint?.role && hint.role !== 'admin' && hint.role !== 'mentor') {
+              window.location.replace('/events');
+            }
           }
         } catch {
           window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));

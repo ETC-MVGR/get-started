@@ -11,6 +11,7 @@
   import {
     checkOAuthCallback,
     evaluatePasswordStrength,
+    getAuthenticatedRedirectIfActive,
     loginUser,
     registerUser,
     sendPasswordReset,
@@ -882,6 +883,11 @@
           serverError = oauthStatus.errorMessage ?? 'Google sign-in failed.';
         }
       } else {
+        const activeDest = await getAuthenticatedRedirectIfActive();
+        if (activeDest) {
+          window.location.replace(activeDest);
+          return;
+        }
         // Background preload other clips only after initial interactive paint
         player.preloadSequence(
           mode === 'login' ? ['lookup', 'error', 'filing-a', 'filing-b'] : ['filing-a', 'filing-b', 'error', 'lookup'],

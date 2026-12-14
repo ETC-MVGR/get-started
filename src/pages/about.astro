@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AboutPageExperience from '../components/about/AboutPageExperience.svelte';
+import AboutPage from '../components/about/AboutPage.svelte';
 ---
 
 <BaseLayout
   title="About — Emerging Technologies Club"
-  description="Architecture, Blueprint, and Execution — Emerging Technologies Club at MVGRCE."
+  description="Architecture, Blueprint, and Execution: the founding leadership and core builders of Emerging Technologies Club at MVGRCE."
   requireAuth={false}
-  immersiveViolet={true}
 >
-  <AboutPageExperience client:load />
+  <AboutPage client:load />
 </BaseLayout>

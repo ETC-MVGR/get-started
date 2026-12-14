@@ -3,6 +3,10 @@ import { Browser } from '@capacitor/browser';
 import { isNativeApp } from '../platform/capacitorBridge';
 import { getSupabaseClient, hasSupabaseConfig, syncSessionFlag } from '../supabase/client';
 import {
+  resolveStrictDestination,
+  sanitizeNextPath,
+} from '../auth/accessRouting';
+import {
   mockForgotPassword,
   mockLogin,
   mockRegister,
@@ -151,22 +155,16 @@ function hasRecoveryAmrClaim(accessToken?: string | null): boolean {
 
 const OAUTH_NEXT_STORAGE_KEY = 'etc_auth_next';
 
-export function resolveSafeNextPath(rawNext?: string | null): string | null {
-  if (!rawNext || typeof rawNext !== 'string') return null;
-  const trimmed = rawNext.trim();
-  // Restrict to single-origin relative paths; reject protocol-relative `//`, scheme URLs, and backslashes
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) {
-    return null;
-  }
-  return trimmed;
+export function resolveSafeNextPath(rawNext?: string | null, role?: string | null): string | null {
+  return sanitizeNextPath(rawNext, role);
 }
 
-export function getRequestedNextPath(): string | null {
+export function getRequestedNextPath(role?: string | null): string | null {
   if (typeof window === 'undefined') return null;
-  const fromQuery = resolveSafeNextPath(new URLSearchParams(window.location.search).get('next'));
+  const fromQuery = sanitizeNextPath(new URLSearchParams(window.location.search).get('next'), role);
   if (fromQuery) return fromQuery;
   try {
-    return resolveSafeNextPath(sessionStorage.getItem(OAUTH_NEXT_STORAGE_KEY));
+    return sanitizeNextPath(sessionStorage.getItem(OAUTH_NEXT_STORAGE_KEY), role);
   } catch {
     return null;
   }
@@ -177,27 +175,46 @@ async function resolvePostAuthDestination(
   userId?: string | null,
   explicitNext?: string | null,
 ): Promise<string> {
-  const safeNext = resolveSafeNextPath(explicitNext) ?? getRequestedNextPath();
-  if (safeNext) {
-    try {
-      sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
-    } catch {
-      // ignore storage errors
-    }
-    return safeNext;
+  let role: string | null = 'candidate';
+  if (supabase && userId) {
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle();
+    role = prof?.role ?? 'candidate';
   }
 
-  if (!supabase || !userId) return '/events';
+  const rawNext =
+    sanitizeNextPath(explicitNext) ??
+    (typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('next')
+      : null) ??
+    (() => {
+      try {
+        return typeof window !== 'undefined' ? sessionStorage.getItem(OAUTH_NEXT_STORAGE_KEY) : null;
+      } catch {
+        return null;
+      }
+    })();
 
-  const { data: prof } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', userId)
-    .maybeSingle();
+  try {
+    sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
 
-  if (prof?.role === 'admin') return '/admin';
-  if (prof?.role === 'mentor') return '/admin#mentor-workbench';
-  return '/events';
+  return resolveStrictDestination(role, rawNext);
+}
+
+export async function getAuthenticatedRedirectIfActive(): Promise<string | null> {
+  if (hasExplicitMockParam() || !hasSupabaseConfig()) return null;
+  const supabase = getSupabaseClient();
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user?.id;
+  if (!userId) return null;
+  return resolvePostAuthDestination(supabase, userId);
 }
 
 function hasExplicitMockParam(): boolean {
