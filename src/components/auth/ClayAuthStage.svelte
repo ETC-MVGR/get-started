@@ -901,6 +901,26 @@
     };
     window.addEventListener('popstate', onPopState);
 
+    const onHashChange = () => {
+      if (mode !== 'reset') return;
+      if (!window.location.hash && !window.location.search) return;
+      recoveryStatus = 'verifying';
+      showNotFoundStamp = false;
+      void verifyRecoveryAccess().then(async (recovery) => {
+        if (recovery.ok) {
+          recoveryStatus = 'verified';
+          recoveryMaskedEmail = recovery.maskedEmail ?? 'your account';
+        } else {
+          recoveryStatus = 'invalid';
+          recoveryError =
+            recovery.errorMessage ?? 'This recovery link is missing, expired, or invalid.';
+          await tick();
+          void revealNotFoundStamp();
+        }
+      });
+    };
+    window.addEventListener('hashchange', onHashChange);
+
     let focusTimer: number | null = null;
     const onFocusIn = (ev: FocusEvent) => {
       const target = ev.target as HTMLElement | null;
@@ -937,6 +957,7 @@
     return () => {
       mediaQuery?.removeEventListener('change', onMotionChange);
       window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onHashChange);
       document.removeEventListener('focusin', onFocusIn);
       if (focusTimer) window.clearTimeout(focusTimer);
     };

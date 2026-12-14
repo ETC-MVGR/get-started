@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutPageExperience from '../components/about/AboutPageExperience.svelte';
 ---
 
-<BaseLayout title="About — Emerging Technologies Club" requireAuth={false}>
-  <section class="mx-auto min-h-[60dvh] max-w-4xl px-5 py-16 sm:px-10">
-    <h1 class="font-display text-3xl font-bold tracking-[-0.03em] text-[var(--color-text)] sm:text-4xl">
-      About
-    </h1>
-  </section>
+<BaseLayout
+  title="About — Emerging Technologies Club"
+  description="Architecture, Blueprint, and Execution: the story, leadership, and core builders of Emerging Technologies Club at MVGRCE."
+  requireAuth={false}
+  immersiveViolet={true}
+>
+  <AboutPageExperience client:load />
 </BaseLayout>

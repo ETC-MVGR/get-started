@@ -233,12 +233,15 @@ export async function registerUser(payload: RegisterPayload): Promise<ClayAuthRe
   if (error) {
     const lower = error.message.toLowerCase();
     const exists = lower.includes('already registered') || lower.includes('already exists');
+    const rateLimited = lower.includes('rate limit') || lower.includes('too many');
     return {
       ok: false,
       emailAlreadyExists: exists,
       message: exists
         ? 'This email is already registered. Try signing in instead.'
-        : error.message || "Couldn't file that, try again",
+        : rateLimited
+          ? 'Email limit reached for this hour. Wait a little while or sign in with Google.'
+          : error.message || "Couldn't file that, try again",
     };
   }
 
@@ -334,9 +337,13 @@ export async function sendPasswordReset(email: string): Promise<ClayAuthResult> 
   const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo });
 
   if (error) {
+    const lower = error.message.toLowerCase();
+    const rateLimited = lower.includes('rate limit') || lower.includes('too many');
     return {
       ok: false,
-      message: error.message || "Couldn't send reset link right now.",
+      message: rateLimited
+        ? 'Too many reset emails sent recently. Wait a little while before requesting another link.'
+        : error.message || "Couldn't send reset link right now.",
     };
   }
 
@@ -522,14 +529,16 @@ export async function verifyRecoveryAccess(): Promise<RecoveryVerificationStatus
   if (errDesc) {
     clearRecoverySessionProof();
     const normalizedErr = errDesc.replace(/\+/g, ' ');
-    const isExpired =
-      normalizedErr.toLowerCase().includes('invalid') ||
-      normalizedErr.toLowerCase().includes('expired');
+    const lowerErr = normalizedErr.toLowerCase();
+    const isPkce = lowerErr.includes('code verifier') || lowerErr.includes('pkce');
+    const isExpired = lowerErr.includes('invalid') || lowerErr.includes('expired');
     return {
       ok: false,
-      errorMessage: isExpired
-        ? 'This reset link has expired or was already opened (some mail apps pre-scan links). Request a new link below.'
-        : normalizedErr,
+      errorMessage: isPkce
+        ? 'This reset link was opened in a different browser or app than where it was requested. Request a fresh link here and open it in this browser.'
+        : isExpired
+          ? 'This reset link has expired or was already opened (some mail apps pre-scan links). Request a new link below.'
+          : normalizedErr,
     };
   }
 
