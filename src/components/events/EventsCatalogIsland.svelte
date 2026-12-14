@@ -61,6 +61,13 @@
   let selectedTracks = $state<string[]>([]);
   let selectedEventType = $state<string>('all');
   let archiveExpanded = $state(false);
+  let archiveCarouselEl = $state<HTMLDivElement | null>(null);
+
+  function scrollArchiveCarousel(direction: -1 | 1) {
+    if (!archiveCarouselEl) return;
+    const step = Math.max(320, Math.round(archiveCarouselEl.clientWidth * 0.78));
+    archiveCarouselEl.scrollBy({ left: direction * step, behavior: 'smooth' });
+  }
 
   function openLightbox(url: string, title: string, subtitle?: string) {
     lightboxPoster = { url, title, subtitle };
@@ -666,39 +673,72 @@
                 Completed sessions, outcomes, and catch-up workflows
               </span>
             </div>
-            {#if upcomingEvents.length > 0 && scopeFilter !== 'past'}
-              <button
-                type="button"
-                aria-expanded={showArchive}
-                onclick={() => (archiveExpanded = !archiveExpanded)}
-                class="etc-spring-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-              >
-                <span>{showArchive ? 'Hide archive' : 'Show archive'}</span>
-              </button>
-            {/if}
+            <div class="flex items-center gap-2">
+              {#if showArchive && completedEvents.length > 1}
+                <div class="hidden items-center gap-1.5 sm:flex">
+                  <button
+                    type="button"
+                    aria-label="Scroll previous archived edition"
+                    onclick={() => scrollArchiveCarousel(-1)}
+                    class="etc-spring-press inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                  >
+                    <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+                      <path d="M12.5 4.5L7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Scroll next archived edition"
+                    onclick={() => scrollArchiveCarousel(1)}
+                    class="etc-spring-press inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                  >
+                    <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
+                      <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              {/if}
+              {#if upcomingEvents.length > 0 && scopeFilter !== 'past'}
+                <button
+                  type="button"
+                  aria-expanded={showArchive}
+                  onclick={() => (archiveExpanded = !archiveExpanded)}
+                  class="etc-spring-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                >
+                  <span>{showArchive ? 'Hide archive' : 'Show archive'}</span>
+                </button>
+              {/if}
+            </div>
           </div>
 
           {#if showArchive}
-            <div class="etc-mask-reveal space-y-6">
+            <div
+              bind:this={archiveCarouselEl}
+              role="region"
+              aria-label="Past editions horizontal carousel"
+              class="etc-mask-reveal etc-archive-carousel flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3"
+            >
               {#each completedEvents as ev (ev.id)}
-                <EditorialEventDossier
-                  event={ev}
-                  mode="past"
-                  count={counts[ev.id] ?? { event_id: ev.id, confirmed_count: 0, waitlisted_count: 0 }}
-                  registration={myRegistrations[ev.id]}
-                  linkedWorkflow={workflowsByEvent[ev.id]}
-                  previousEvent={getPreviousEvent(ev)}
-                  nextEvent={getNextEvent(ev)}
-                  {signedIn}
-                  busy={busyEventId === ev.id}
-                  pulsed={pulsedEventId === ev.id}
-                  expanded={selectedSlug === ev.slug}
-                  onToggleExpand={() => selectEvent(ev.slug)}
-                  onFocusEvent={focusEventCard}
-                  onOpenLightbox={openLightbox}
-                  onRegisterClick={handleRegisterClick}
-                  onCancelClick={handleCancel}
-                />
+                <div class="w-[min(88vw,420px)] shrink-0 snap-start sm:w-[540px] lg:w-[600px]">
+                  <EditorialEventDossier
+                    event={ev}
+                    mode="past"
+                    count={counts[ev.id] ?? { event_id: ev.id, confirmed_count: 0, waitlisted_count: 0 }}
+                    registration={myRegistrations[ev.id]}
+                    linkedWorkflow={workflowsByEvent[ev.id]}
+                    previousEvent={getPreviousEvent(ev)}
+                    nextEvent={getNextEvent(ev)}
+                    {signedIn}
+                    busy={busyEventId === ev.id}
+                    pulsed={pulsedEventId === ev.id}
+                    expanded={selectedSlug === ev.slug}
+                    onToggleExpand={() => selectEvent(ev.slug)}
+                    onFocusEvent={focusEventCard}
+                    onOpenLightbox={openLightbox}
+                    onRegisterClick={handleRegisterClick}
+                    onCancelClick={handleCancel}
+                  />
+                </div>
               {/each}
             </div>
           {/if}
@@ -719,6 +759,24 @@
 />
 
 <style>
+  .etc-archive-carousel {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 21, 19, 0.22) transparent;
+  }
+
+  .etc-archive-carousel::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .etc-archive-carousel::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .etc-archive-carousel::-webkit-scrollbar-thumb {
+    background-color: rgba(22, 21, 19, 0.2);
+    border-radius: 9999px;
+  }
+
   button:focus-visible,
   a:focus-visible,
   select:focus-visible {

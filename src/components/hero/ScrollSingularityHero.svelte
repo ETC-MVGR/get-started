@@ -533,15 +533,39 @@
 
     applyScrollNow();
 
+    const MAX_HERO_WHEEL_PX = 85;
     const onWheelInterrupt = (e: WheelEvent) => {
       // Ignore small inertial wheel tail right after crossing touch threshold
       const inGrace = autoPlaying && performance.now() - lastAutoPlayStartMs < 480 && e.deltaY >= -12;
-      if (inGrace) return;
+      if (inGrace) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
       if (autoPlaying || isProgrammaticScroll) {
         cancelAutoPlay();
         cancelSkipScroll();
       }
       cancelSnapSettle();
+
+      if (reducedMotion || !e.deltaY) return;
+      const { top, scrollable } = getTrackMetrics();
+      const y = window.scrollY;
+      const rawDelta =
+        e.deltaMode === 1
+          ? e.deltaY * 32
+          : e.deltaMode === 2
+            ? e.deltaY * window.innerHeight
+            : e.deltaY;
+
+      const scrollingDownInsideHero = rawDelta > 0 && y >= top - 2 && y < top + scrollable - 2;
+      const scrollingUpInsideHero = rawDelta < 0 && y > top + 2 && y <= top + scrollable;
+
+      if ((scrollingDownInsideHero || scrollingUpInsideHero) && e.cancelable) {
+        e.preventDefault();
+        const clampedDelta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta), MAX_HERO_WHEEL_PX);
+        const nextY = Math.max(top, Math.min(top + scrollable, y + clampedDelta));
+        window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
+      }
     };
     const onTouchStart = () => {
       isTouchActive = true;
@@ -586,7 +610,7 @@
     window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
     window.addEventListener('resize', updateViewport, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('wheel', onWheelInterrupt, { passive: true });
+    window.addEventListener('wheel', onWheelInterrupt, { passive: false });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKeyInterrupt);
