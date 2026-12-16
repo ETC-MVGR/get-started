@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialPageHero from '../../components/ui/EditorialPageHero.astro';
 import WorkflowsHubIsland from '../../components/workflows/WorkflowsHubIsland.svelte';
 import { listPublishedWorkflowsServer } from '../../lib/workflows/teachingService';
 
@@ -7,15 +8,20 @@ const initialBundles = await listPublishedWorkflowsServer();
 ---
 
 <BaseLayout title="Workflows — Emerging Technologies Club">
-  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-14">
-    <div class="border-b border-[var(--color-border)] pb-6">
-      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--color-text)]">
-        Catch-Up Workflows and Tasks
-      </h1>
-      <p class="mt-2 max-w-2xl text-sm text-[var(--color-text-muted)]">
-        Ordered step-by-step guides published after each session so you can follow along, track progress, and submit work for mentor review.
-      </p>
-    </div>
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
+    <EditorialPageHero
+      title="Catch-Up Workflows and Tasks"
+      highlightWord="Workflows"
+      subtitle="Ordered step-by-step guides published after each session so you can follow along, submit project proof, and earn +50 EXP per approved review."
+    >
+      <a
+        slot="actions"
+        href="/profile"
+        class="etc-spring-press inline-flex h-10 shrink-0 items-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      >
+        View EXP Rings
+      </a>
+    </EditorialPageHero>
 
     <div class="mt-8">
       <WorkflowsHubIsland initialBundles={initialBundles} client:load />

@@ -26,7 +26,13 @@
 {#if authorized}
   <AdminStudioConsole />
 {:else}
-  <div class="py-20 text-center text-sm text-[var(--color-text-muted)]">
-    Verifying staff session…
+  <div aria-busy="true" aria-label="Loading admin studio" class="space-y-6 py-4">
+    <div class="etc-skeleton h-28 w-full rounded-[16px]"></div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="etc-skeleton h-24 rounded-[14px]"></div>
+      <div class="etc-skeleton h-24 rounded-[14px]"></div>
+      <div class="etc-skeleton h-24 rounded-[14px]"></div>
+      <div class="etc-skeleton h-24 rounded-[14px]"></div>
+    </div>
   </div>
 {/if}

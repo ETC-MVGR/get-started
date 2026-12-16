@@ -30,9 +30,11 @@
   } from '../../lib/platform/notificationService';
   import AdminHeroMotion from './AdminHeroMotion.svelte';
   import AdminEventsManager from './AdminEventsManager.svelte';
+  import AdminCertificatesStudio from './AdminCertificatesStudio.svelte';
+  import { awardSubmissionXp } from '../../lib/xp/xpService';
 
   type StatusChoice = Database['public']['Enums']['event_status'];
-  type AdminSection = 'overview' | 'events' | 'workflows' | 'reviews' | 'notifications' | 'audit';
+  type AdminSection = 'overview' | 'events' | 'workflows' | 'reviews' | 'certificates' | 'notifications' | 'audit';
 
   let loading = $state(true);
   let profile = $state<ProfileRow | null>(null);
@@ -241,8 +243,19 @@
         score: Number.isNaN(parsedScore) ? null : parsedScore,
         feedbackMd,
       });
+      if (decision === 'approved') {
+        void awardSubmissionXp(
+          selectedItem.submission.user_id,
+          selectedItem.submission.id,
+          selectedItem.task?.title ?? 'Workflow Task',
+          50,
+        );
+      }
       await refreshAll();
-      statusBanner = `Saved review (${decision}) and logged in audit history.`;
+      statusBanner =
+        decision === 'approved'
+          ? 'Approved submission (+50 EXP awarded) and logged in audit history.'
+          : `Saved review (${decision}) and logged in audit history.`;
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : 'Could not save review.';
     } finally {
@@ -441,6 +454,20 @@
 
             {#if isAdmin}
               <button
+                bind:this={mobileTabRefs['certificates']}
+                type="button"
+                onclick={() => selectAdminSection('certificates')}
+                class={[
+                  'relative z-10 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] px-3 py-2 text-xs font-semibold transition-colors duration-200',
+                  activeSection === 'certificates' ? 'text-[var(--color-bg)]' : 'text-[var(--color-text-muted)]',
+                ]}
+              >
+                <span>Certificates</span>
+              </button>
+            {/if}
+
+            {#if isAdmin}
+              <button
                 bind:this={mobileTabRefs['audit']}
                 type="button"
                 onclick={() => selectAdminSection('audit')}
@@ -537,6 +564,21 @@
                 {sentNotifications.length}
               </span>
             </button>
+
+            {#if isAdmin}
+              <button
+                type="button"
+                onclick={() => selectAdminSection('certificates')}
+                class={[
+                  'flex cursor-pointer items-center justify-between rounded-[9px] px-3 py-2 text-left text-xs font-semibold transition-colors',
+                  activeSection === 'certificates'
+                    ? 'bg-[var(--color-text)] text-[var(--color-bg)]'
+                    : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]',
+                ]}
+              >
+                <span>Certificates &amp; QR</span>
+              </button>
+            {/if}
 
             {#if isAdmin}
               <button
@@ -1246,6 +1288,9 @@
               </div>
             </div>
           </div>
+
+        {:else if activeSection === 'certificates' && isAdmin}
+          <AdminCertificatesStudio events={adminEvents} />
 
         {:else if activeSection === 'audit' && isAdmin}
           <div class="min-w-0 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">

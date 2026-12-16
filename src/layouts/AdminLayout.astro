@@ -206,7 +206,9 @@ const {
       import { devPerf } from '../lib/perf/devPerfMonitor';
       import { initCapacitorBridge } from '../lib/platform/capacitorBridge';
       import { initNotificationListener } from '../lib/platform/notificationService';
+      import { initSmoothScroll } from '../lib/motion/smoothScroll';
 
+      initSmoothScroll();
       initCapacitorBridge();
       void initNotificationListener();
       if (import.meta.env.DEV) {

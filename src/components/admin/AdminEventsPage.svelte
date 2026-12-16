@@ -53,8 +53,9 @@
     <AdminEventsManager />
   </section>
 {:else}
-  <div class="py-20 text-center text-sm text-[var(--color-text-muted)]">
-    Verifying admin session…
+  <div aria-busy="true" aria-label="Loading events CMS" class="space-y-6 py-4">
+    <div class="etc-skeleton h-20 w-full rounded-[16px]"></div>
+    <div class="etc-skeleton h-64 w-full rounded-[16px]"></div>
   </div>
 {/if}
 

@@ -6,6 +6,7 @@ import { getSupabaseClient } from '../supabase/client';
 export const APK_CURRENT_VERSION = '1.0.2';
 const GITHUB_LATEST_RELEASE_API = 'https://api.github.com/repos/ETC-MVGR/get-started/releases/latest';
 const UPDATE_CHECK_KEY = 'etc_apk_update_last_check_ms';
+const UPDATE_DISMISSED_TAG_KEY = 'etc_apk_update_dismissed_tag_v1';
 const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 let bridgeInitialized = false;
@@ -19,12 +20,22 @@ export function isNativeApp(): boolean {
   return Capacitor.isNativePlatform();
 }
 
+function parseSemverTuple(raw: string): [number, number, number] | null {
+  const match = raw.trim().match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+  if (!match) return null;
+  return [
+    parseInt(match[1] ?? '0', 10) || 0,
+    parseInt(match[2] ?? '0', 10) || 0,
+    parseInt(match[3] ?? '0', 10) || 0,
+  ];
+}
+
 function compareSemver(remote: string, local: string): number {
-  const a = remote.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const b = local.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const len = Math.max(a.length, b.length);
-  for (let i = 0; i < len; i++) {
-    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+  const a = parseSemverTuple(remote);
+  const b = parseSemverTuple(local);
+  if (!a || !b) return 0;
+  for (let i = 0; i < 3; i++) {
+    const diff = a[i] - b[i];
     if (diff !== 0) return diff;
   }
   return 0;
@@ -79,7 +90,14 @@ function showApkUpdateBanner(versionTag: string, downloadUrl: string): void {
   const laterBtn = overlay.querySelector<HTMLButtonElement>('[data-apk-later]');
   const dlBtn = overlay.querySelector<HTMLButtonElement>('[data-apk-download]');
 
-  laterBtn?.addEventListener('click', () => overlay.remove());
+  laterBtn?.addEventListener('click', () => {
+    try {
+      localStorage.setItem(UPDATE_DISMISSED_TAG_KEY, versionTag);
+    } catch {
+      // ignore storage errors
+    }
+    overlay.remove();
+  });
   dlBtn?.addEventListener('click', async () => {
     try {
       await Browser.open({ url: downloadUrl });
@@ -98,12 +116,12 @@ export async function checkForApkUpdate(force = false): Promise<void> {
     if (!force && lastCheck > 0 && Date.now() - lastCheck < UPDATE_CHECK_INTERVAL_MS) {
       return;
     }
-    localStorage.setItem(UPDATE_CHECK_KEY, String(Date.now()));
 
     const res = await fetch(GITHUB_LATEST_RELEASE_API, {
       headers: { Accept: 'application/vnd.github+json' },
     });
     if (!res.ok) return;
+    localStorage.setItem(UPDATE_CHECK_KEY, String(Date.now()));
 
     const release = (await res.json()) as {
       tag_name?: string;
@@ -116,17 +134,26 @@ export async function checkForApkUpdate(force = false): Promise<void> {
     let currentVersion = APK_CURRENT_VERSION;
     try {
       const info = await App.getInfo();
-      if (info?.version) currentVersion = info.version;
+      if (info?.version && parseSemverTuple(info.version)) {
+        currentVersion = info.version;
+      }
     } catch {
       // Fallback to APK_CURRENT_VERSION when App.getInfo is unavailable
     }
 
-    if (compareSemver(tag, currentVersion) > 0) {
-      const apkAsset = release.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk'));
-      const downloadUrl = apkAsset?.browser_download_url || release.html_url;
-      if (downloadUrl) {
-        showApkUpdateBanner(tag, downloadUrl);
-      }
+    if (compareSemver(tag, currentVersion) <= 0) {
+      localStorage.removeItem(UPDATE_DISMISSED_TAG_KEY);
+      return;
+    }
+
+    if (!force && localStorage.getItem(UPDATE_DISMISSED_TAG_KEY) === tag) {
+      return;
+    }
+
+    const apkAsset = release.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk'));
+    const downloadUrl = apkAsset?.browser_download_url || release.html_url;
+    if (downloadUrl) {
+      showApkUpdateBanner(tag, downloadUrl);
     }
   } catch {
     // Silent when offline or rate-limited
@@ -155,6 +182,11 @@ export function initCapacitorBridge(): void {
     try {
       const parsed = new URL(url);
       const pathHint = `${parsed.host}${parsed.pathname}`.toLowerCase();
+
+      if (pathHint.includes('verify')) {
+        window.location.assign(`/verify${parsed.search}`);
+        return;
+      }
 
       if (pathHint.includes('reset-password')) {
         const hashOrQuery = `${parsed.search}${parsed.hash}`;

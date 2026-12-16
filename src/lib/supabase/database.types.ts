@@ -14,6 +14,126 @@ export type Database = {
   }
   public: {
     Tables: {
+      certificate_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          event_id: string | null
+          id: string
+          image_height: number
+          image_width: number
+          name_box: Json
+          qr_box: Json
+          serial_box: Json
+          template_image_url: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          image_height?: number
+          image_width?: number
+          name_box?: Json
+          qr_box?: Json
+          serial_box?: Json
+          template_image_url: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          image_height?: number
+          image_width?: number
+          name_box?: Json
+          qr_box?: Json
+          serial_box?: Json
+          template_image_url?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      certificates: {
+        Row: {
+          downloaded_at: string | null
+          event_id: string | null
+          id: string
+          issued_at: string
+          issued_by: string | null
+          recipient_name: string
+          revoked_at: string | null
+          serial: string
+          template_id: string
+          user_id: string
+        }
+        Insert: {
+          downloaded_at?: string | null
+          event_id?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          recipient_name: string
+          revoked_at?: string | null
+          serial: string
+          template_id: string
+          user_id: string
+        }
+        Update: {
+          downloaded_at?: string | null
+          event_id?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          recipient_name?: string
+          revoked_at?: string | null
+          serial?: string
+          template_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      xp_ledger: {
+        Row: {
+          awarded_by: string | null
+          created_at: string
+          event_id: string | null
+          id: string
+          points: number
+          reason: string
+          source_type: string
+          submission_id: string | null
+          user_id: string
+        }
+        Insert: {
+          awarded_by?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          points: number
+          reason: string
+          source_type: string
+          submission_id?: string | null
+          user_id: string
+        }
+        Update: {
+          awarded_by?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          points?: number
+          reason?: string
+          source_type?: string
+          submission_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           audience: string
@@ -260,6 +380,8 @@ export type Database = {
           id: string
           institution: string
           name: string
+          name_locked: boolean
+          name_locked_at: string | null
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
           year: string
@@ -272,6 +394,8 @@ export type Database = {
           id: string
           institution?: string
           name?: string
+          name_locked?: boolean
+          name_locked_at?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           year?: string
@@ -283,6 +407,8 @@ export type Database = {
           id?: string
           institution?: string
           name?: string
+          name_locked?: boolean
+          name_locked_at?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           year?: string
@@ -726,6 +852,23 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      mark_certificate_downloaded: {
+        Args: { p_certificate_id: string }
+        Returns: Json
+      }
+      verify_certificate: {
+        Args: { p_serial: string }
+        Returns: {
+          event_date: string | null
+          event_title: string
+          found: boolean
+          issued_at: string
+          recipient_name: string
+          revoked_at: string | null
+          serial: string
+          template_title: string
+        }[]
       }
       review_submission: {
         Args: {

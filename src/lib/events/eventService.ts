@@ -86,7 +86,7 @@ export async function getMyProfile(): Promise<ProfileRow | null> {
 }
 
 export async function updateMyProfile(patch: {
-  name: string;
+  name?: string;
   institution: string;
   year: string;
 }): Promise<ProfileRow> {
@@ -98,20 +98,24 @@ export async function updateMyProfile(patch: {
   } = await supabase.auth.getSession();
   if (!session?.user) throw new Error('Please sign in first.');
 
-  const cleanName = patch.name.trim();
   const cleanInstitution = patch.institution.trim();
   const cleanYear = patch.year.trim();
-  if (!cleanName || !cleanInstitution || !cleanYear) {
+  const cleanName = typeof patch.name === 'string' ? patch.name.trim() : undefined;
+  if ((cleanName !== undefined && !cleanName) || !cleanInstitution || !cleanYear) {
     throw new Error('Please fill in your full name, institution, and joining batch / year.');
+  }
+
+  const updatePayload: { name?: string; institution: string; year: string } = {
+    institution: cleanInstitution,
+    year: cleanYear,
+  };
+  if (cleanName !== undefined) {
+    updatePayload.name = cleanName;
   }
 
   const { data, error } = await supabase
     .from('profiles')
-    .update({
-      name: cleanName,
-      institution: cleanInstitution,
-      year: cleanYear,
-    })
+    .update(updatePayload)
     .eq('id', session.user.id)
     .select()
     .single();

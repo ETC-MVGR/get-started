@@ -1,16 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialPageHero from '../../components/ui/EditorialPageHero.astro';
 ---
 
 <BaseLayout title="Blog — Emerging Technologies Club">
-  <section class="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
-    <h1 class="font-display text-3xl font-semibold tracking-[-0.025em]">Blog and Engineering Notes</h1>
-    <p class="mt-3 max-w-2xl text-sm text-[var(--color-text-muted)]">
-      Articles, recaps, and technical writeups from ETC mentors and student builders.
-    </p>
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
+    <EditorialPageHero
+      title="Blog and Engineering Notes"
+      highlightWord="Engineering"
+      subtitle="Field notes, session recaps, and technical dispatches written by ETC mentors and student builders."
+    />
 
-    <div class="mt-8 rounded-sm border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-text-muted)]">
-      No published posts yet.
+    <div class="mt-8 rounded-[16px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-10 text-center">
+      <p class="font-display text-base font-bold text-[var(--color-text)]">Dispatches opening soon</p>
+      <p class="mt-1.5 text-sm text-[var(--color-text-muted)]">
+        No published posts yet. Session writeups appear here alongside each integrated event cohort.
+      </p>
     </div>
   </section>
 </BaseLayout>

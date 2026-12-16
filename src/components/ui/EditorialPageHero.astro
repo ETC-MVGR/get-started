@@ -1,0 +1,125 @@
+---
+/**
+ * Reusable Warm Swiss Editorial Hero Header for student & public pages.
+ * Mirrors AdminHeroMotion's paper surface, studio lamp, corner crop brackets,
+ * animated drafting curves, and crimson hand-drawn marker oval highlight.
+ */
+interface Props {
+  title: string;
+  highlightWord?: string;
+  subtitle: string;
+}
+
+const { title, highlightWord = '', subtitle } = Astro.props;
+
+let beforeText = title;
+let matchedWord = '';
+let afterText = '';
+
+if (highlightWord && title.toLowerCase().includes(highlightWord.toLowerCase())) {
+  const idx = title.toLowerCase().indexOf(highlightWord.toLowerCase());
+  beforeText = title.slice(0, idx);
+  matchedWord = title.slice(idx, idx + highlightWord.length);
+  afterText = title.slice(idx + highlightWord.length);
+}
+---
+
+<section
+  class="etc-page-hero relative overflow-hidden rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[0_8px_30px_rgba(22,21,19,0.04)] sm:p-8"
+>
+  <!-- Warm tungsten studio key-lamp radial glow -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-24 right-[-8%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,213,138,0.28)_0%,rgba(11,76,255,0.06)_52%,transparent_76%)] sm:h-96 sm:w-96"
+  ></div>
+
+  <!-- Technical drafting crop brackets -->
+  <span aria-hidden="true" class="pointer-events-none absolute top-3.5 left-3.5 h-3 w-3 border-t-[1.5px] border-l-[1.5px] border-[#161513]/35"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute top-3.5 right-3.5 h-3 w-3 border-t-[1.5px] border-r-[1.5px] border-[#161513]/35"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute bottom-3.5 left-3.5 h-3 w-3 border-b-[1.5px] border-l-[1.5px] border-[#161513]/35"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute right-3.5 bottom-3.5 h-3 w-3 border-r-[1.5px] border-b-[1.5px] border-[#161513]/35"></span>
+
+  <!-- Animated drafting vector orbit accents -->
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 600 180"
+    class="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/3 opacity-70 sm:block"
+    fill="none"
+  >
+    <path
+      d="M 140 150 C 260 40, 390 130, 560 35"
+      stroke="#0b4cff"
+      stroke-opacity="0.16"
+      stroke-width="1.4"
+      stroke-dasharray="9 9"
+    />
+    <path
+      d="M 220 170 C 330 85, 450 140, 590 75"
+      stroke="#9e2f2c"
+      stroke-opacity="0.18"
+      stroke-width="1.25"
+    />
+    <circle cx="510" cy="64" r="24" stroke="#0b4cff" stroke-opacity="0.18" stroke-dasharray="5 5" />
+    <circle cx="510" cy="64" r="3.5" fill="#0b4cff" fill-opacity="0.55" />
+  </svg>
+
+  <div class="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div class="max-w-2xl">
+      <h1 class="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--color-text)] sm:text-4xl">
+        {matchedWord ? (
+          <>
+            {beforeText}
+            <span class="relative inline-block whitespace-nowrap px-1">
+              {matchedWord}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 180 54"
+                preserveAspectRatio="none"
+                class="marker-oval pointer-events-none absolute -inset-x-2 -inset-y-1.5 h-[calc(100%+12px)] w-[calc(100%+16px)]"
+                fill="none"
+              >
+                <path
+                  d="M16 32 C 6 14, 48 6, 98 8 C 148 10, 174 20, 168 33 C 162 46, 114 49, 64 46 C 24 44, 12 36, 26 23"
+                  stroke="#9e2f2c"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-dasharray="460"
+                  stroke-dashoffset="460"
+                />
+              </svg>
+            </span>
+            {afterText}
+          </>
+        ) : (
+          title
+        )}
+      </h1>
+      <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-text-muted)]">
+        {subtitle}
+      </p>
+    </div>
+
+    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+      <slot name="actions" />
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes drawOval {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .marker-oval path {
+    animation: drawOval 880ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marker-oval path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

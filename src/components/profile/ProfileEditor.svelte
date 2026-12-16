@@ -17,6 +17,8 @@
     setNotificationsEnabledPreference,
     type NotificationPermissionState,
   } from '../../lib/platform/notificationService';
+  import XpActivityCard from '../xp/XpActivityCard.svelte';
+  import StudentCertificateWallet from '../certificates/StudentCertificateWallet.svelte';
 
   let loading = $state(true);
   let saving = $state(false);
@@ -38,6 +40,7 @@
   const batchOptions = getBatchYearOptions();
   const computedBatchLabel = $derived(year ? formatBatchDisplay(year) : '');
   const needsCompletion = $derived(Boolean(profile && !isProfileComplete(profile)));
+  const nameLocked = $derived(Boolean(profile?.name_locked && profile?.role !== 'admin'));
 
   async function loadAll() {
     loading = true;
@@ -71,7 +74,7 @@
   async function handleSave(e: SubmitEvent) {
     e.preventDefault();
     if (saving || !profile) return;
-    if (!name.trim()) {
+    if (!nameLocked && !name.trim()) {
       errorMsg = 'Please enter your full name.';
       return;
     }
@@ -87,7 +90,11 @@
     errorMsg = '';
     statusMsg = '';
     try {
-      profile = await updateMyProfile({ name, institution, year });
+      profile = await updateMyProfile({
+        ...(nameLocked ? {} : { name }),
+        institution,
+        year,
+      });
       statusMsg = 'Profile saved cleanly.';
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : 'Could not update profile.';
@@ -137,8 +144,19 @@
 </script>
 
 {#if loading}
-  <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-sm text-[var(--color-text-muted)]">
-    Loading your profile…
+  <div aria-busy="true" aria-label="Loading profile" class="grid gap-6 lg:grid-cols-12">
+    <div class="space-y-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:col-span-7">
+      <div class="etc-skeleton h-6 w-40 rounded-md"></div>
+      <div class="etc-skeleton h-10 w-full rounded-[10px]"></div>
+      <div class="etc-skeleton h-10 w-full rounded-[10px]"></div>
+      <div class="etc-skeleton h-10 w-full rounded-[10px]"></div>
+      <div class="etc-skeleton h-10 w-36 rounded-[10px]"></div>
+    </div>
+    <div class="space-y-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:col-span-5">
+      <div class="etc-skeleton h-6 w-44 rounded-md"></div>
+      <div class="etc-skeleton h-20 w-full rounded-[12px]"></div>
+      <div class="etc-skeleton h-20 w-full rounded-[12px]"></div>
+    </div>
   </div>
 {:else if !profile}
   <div class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
@@ -172,7 +190,22 @@
       Please complete all profile details (full name, institution, and joining batch / year) before continuing.
     </div>
   {/if}
-  <div class="grid gap-8 lg:grid-cols-12">
+  <div class="space-y-8">
+    <div class="grid gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <XpActivityCard />
+      </div>
+      <div class="lg:col-span-6">
+        <StudentCertificateWallet
+          holderName={profile.name}
+          onNameLocked={() => {
+            if (profile) profile = { ...profile, name_locked: true };
+          }}
+        />
+      </div>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-12">
     <form
       onsubmit={handleSave}
       class="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 lg:col-span-7"
@@ -188,18 +221,31 @@
       </div>
 
       <div class="mt-5 space-y-4">
-        <div>
-          <label for="prof-name" class="block text-xs font-semibold text-[var(--color-text)]">
-            Full name
-          </label>
+        <div data-tour-name-lock>
+          <div class="flex items-center justify-between gap-2">
+            <label for="prof-name" class="block text-xs font-semibold text-[var(--color-text)]">
+              Full name
+            </label>
+            {#if nameLocked}
+              <span class="rounded-full bg-[#161513]/8 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#161513]">
+                Locked after certificate download
+              </span>
+            {/if}
+          </div>
           <input
             id="prof-name"
             type="text"
             required
+            disabled={nameLocked}
             bind:value={name}
             placeholder="Enter your full name"
-            class="mt-1.5 w-full rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] focus:border-[var(--color-accent)] focus:outline-none"
+            class="mt-1.5 w-full rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3.5 py-2.5 text-sm text-[var(--color-text)] focus:border-[var(--color-accent)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-65"
           />
+          {#if nameLocked}
+            <p class="mt-1.5 text-[11px] text-[var(--color-text-muted)]">
+              Verified certificate names stay locked so QR checks match. Contact an ETC admin to request an edit.
+            </p>
+          {/if}
         </div>
 
         <div>
@@ -300,6 +346,14 @@
           {saving ? 'Saving…' : 'Save profile'}
         </button>
 
+        <button
+          type="button"
+          onclick={() => window.dispatchEvent(new CustomEvent('etc:replay-tour'))}
+          class="etc-spring-press inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 font-display text-sm font-medium text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+        >
+          Replay Bot Tour
+        </button>
+
         {#if profile.role === 'admin'}
           <a
             href="/admin/events"
@@ -371,6 +425,7 @@
           {/each}
         </ul>
       {/if}
+    </div>
     </div>
   </div>
 {/if}

@@ -1,29 +1,19 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialPageHero from '../../components/ui/EditorialPageHero.astro';
+import CertificateVerifyIsland from '../../components/verify/CertificateVerifyIsland.svelte';
 ---
 
-<BaseLayout title="Verify Certificate — Emerging Technologies Club">
-  <section class="mx-auto max-w-2xl px-5 py-12 sm:px-6 sm:py-16">
-    <h1 class="font-display text-3xl font-semibold tracking-[-0.025em]">Verify a Certificate</h1>
-    <p class="mt-3 text-sm text-[var(--color-text-muted)]">
-      Enter a certificate serial number or scan the QR code on an issued PDF to confirm authenticity.
-    </p>
+<BaseLayout title="Verify Certificate — Emerging Technologies Club" requireAuth={false}>
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
+    <EditorialPageHero
+      title="Verify a Club Certificate"
+      highlightWord="Verify"
+      subtitle="Enter a serial number or scan the QR stamp on any issued ETC certificate to confirm holder identity and event authenticity."
+    />
 
-    <form action="/verify" method="get" class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <label for="serial" class="sr-only">Certificate Serial</label>
-      <input
-        id="serial"
-        name="serial"
-        type="text"
-        placeholder="ETC-2026-XXXXXX"
-        class="flex-1 rounded-sm border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 py-2.5 font-mono text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
-      />
-      <button
-        type="submit"
-        class="rounded-sm bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-strong)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-      >
-        Verify
-      </button>
-    </form>
+    <div class="mt-8">
+      <CertificateVerifyIsland client:load />
+    </div>
   </section>
 </BaseLayout>

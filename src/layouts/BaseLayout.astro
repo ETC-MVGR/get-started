@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
 import EditorialMotionBackdrop from '../components/ui/EditorialMotionBackdrop.astro';
-import MobileTourGuide from '../components/ui/MobileTourGuide.svelte';
 import MobilePullToRefresh from '../components/ui/MobilePullToRefresh.svelte';
+import RobotQuickTour from '../components/ui/RobotQuickTour.svelte';
 
 interface Props {
   title?: string;
@@ -385,7 +385,30 @@ const footerLinks = navLinks;
       })();
     </script>
 
-    <main id="main-content" class={`relative z-10 flex-1 ${requireAuth ? 'invisible' : ''}`}>
+    {requireAuth && (
+      <div
+        data-auth-skeleton
+        aria-busy="true"
+        aria-label="Loading page"
+        class="relative z-10 mx-auto w-full max-w-6xl space-y-8 px-5 py-12 sm:px-8"
+      >
+        <div class="space-y-3 border-b border-[var(--color-border)] pb-6">
+          <div class="etc-skeleton h-8 w-64 rounded-lg"></div>
+          <div class="etc-skeleton h-4 w-full max-w-md rounded-md"></div>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-12">
+          <div class="etc-skeleton h-64 rounded-[16px] lg:col-span-5"></div>
+          <div class="space-y-4 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:col-span-7">
+            <div class="etc-skeleton h-6 w-48 rounded-md"></div>
+            <div class="etc-skeleton h-4 w-full rounded-md"></div>
+            <div class="etc-skeleton h-4 w-5/6 rounded-md"></div>
+            <div class="etc-skeleton h-28 w-full rounded-[12px]"></div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <main id="main-content" class={`relative z-10 flex-1 ${requireAuth ? 'hidden' : ''}`}>
       <slot />
     </main>
 
@@ -446,7 +469,7 @@ const footerLinks = navLinks;
       </div>
     </footer>
 
-    {requireAuth && <MobileTourGuide client:load />}
+    {requireAuth && <RobotQuickTour client:load />}
     <MobilePullToRefresh client:load />
 
     <!-- Sign-out confirmation popup -->
@@ -502,7 +525,9 @@ const footerLinks = navLinks;
       import { devPerf } from '../lib/perf/devPerfMonitor';
       import { initCapacitorBridge } from '../lib/platform/capacitorBridge';
       import { initNotificationListener } from '../lib/platform/notificationService';
+      import { initSmoothScroll } from '../lib/motion/smoothScroll';
 
+      initSmoothScroll();
       initCapacitorBridge();
       void initNotificationListener();
       if (import.meta.env.DEV) {
@@ -545,12 +570,16 @@ const footerLinks = navLinks;
 
         const requiresAuth = document.body.dataset.requireAuth === 'true';
         const mainEl = document.getElementById('main-content');
+        const skeletonEl = document.querySelector<HTMLElement>('[data-auth-skeleton]');
         if (signedIn) {
-          mainEl?.classList.remove('invisible');
+          skeletonEl?.classList.add('hidden');
+          mainEl?.classList.remove('hidden', 'invisible');
           document.querySelectorAll('[data-auth-workspace]').forEach((el) => {
             el.classList.remove('hidden');
           });
         } else if (!requiresAuth) {
+          skeletonEl?.classList.add('hidden');
+          mainEl?.classList.remove('hidden', 'invisible');
           document.querySelectorAll('[data-auth-workspace]').forEach((el) => {
             el.classList.add('hidden');
           });
@@ -661,6 +690,7 @@ const footerLinks = navLinks;
         if (
           !profError &&
           !isProfileComplete(prof) &&
+          normalizedPath !== '/' &&
           normalizedPath !== '/profile' &&
           normalizedPath !== '/login' &&
           normalizedPath !== '/register' &&

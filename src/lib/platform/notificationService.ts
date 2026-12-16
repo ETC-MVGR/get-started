@@ -8,19 +8,12 @@ export type NotificationStyle = 'compact' | 'image' | 'reminder';
 export type NotificationPermissionState = 'granted' | 'denied' | 'prompt' | 'unsupported';
 
 const LAST_SEEN_KEY = 'etc_notif_last_seen_ms';
-const ACTIVE_REMINDERS_KEY = 'etc_active_reminders_v1';
 const NOTIF_ENABLED_PREF_KEY = 'etc_notif_enabled_v1';
+const NOTIF_PERM_ASKED_KEY = 'etc_notif_perm_asked_v1';
+const ANDROID_CHANNEL_ID = 'etc_alerts_v2';
+const WEB_CHIME_PATH = '/audio/etc_chime.wav';
+
 let listenerInitialized = false;
-let reminderTimerId: number | null = null;
-
-interface StoredReminder {
-  item: NotificationRow;
-  nextPingAt: number;
-}
-
-function escapeHtml(raw: string): string {
-  return raw.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] || c));
-}
 
 function safeImageUrl(raw?: string | null): string | null {
   if (!raw || typeof raw !== 'string') return null;
@@ -30,271 +23,38 @@ function safeImageUrl(raw?: string | null): string | null {
   return null;
 }
 
-function normalizeStyle(raw?: string | null): NotificationStyle {
-  if (raw === 'image' || raw === 'reminder') return raw;
-  return 'compact';
-}
-
-function readReminders(): StoredReminder[] {
-  if (typeof localStorage === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(ACTIVE_REMINDERS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as StoredReminder[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeReminders(list: StoredReminder[]): void {
-  if (typeof localStorage === 'undefined') return;
-  try {
-    if (list.length === 0) localStorage.removeItem(ACTIVE_REMINDERS_KEY);
-    else localStorage.setItem(ACTIVE_REMINDERS_KEY, JSON.stringify(list.slice(0, 6)));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function saveActiveReminder(item: NotificationRow): void {
-  const intervalMs = Math.max(1, item.repeat_minutes || 5) * 60_000;
-  const list = readReminders().filter((r) => r.item?.id !== item.id);
-  list.unshift({ item, nextPingAt: Date.now() + intervalMs });
-  writeReminders(list);
-}
-
-function dismissActiveReminder(id: string): void {
-  const next = readReminders().filter((r) => r.item?.id !== id);
-  writeReminders(next);
-  if (Capacitor.isNativePlatform()) {
-    const numericId = Math.abs(
-      Array.from(id).reduce((acc, ch) => ((acc << 5) - acc + ch.charCodeAt(0)) | 0, 0),
-    ) % 2147483000;
-    void LocalNotifications.cancel({ notifications: [{ id: numericId }] }).catch(() => {});
-  }
-}
-
-function snoozeActiveReminder(item: NotificationRow): void {
-  const delayMs = Math.max(1, item.repeat_minutes || 5) * 60_000;
-  const list = readReminders().filter((r) => r.item?.id !== item.id);
-  list.unshift({ item, nextPingAt: Date.now() + delayMs });
-  writeReminders(list);
-}
-
 function matchesAudience(audience: string, userYear: string, userRole: string): boolean {
   if (!audience || audience === 'all') return true;
   if (audience === 'admins') return userRole === 'admin' || userRole === 'mentor';
   if (audience.startsWith('batch:')) {
     const targetBatch = audience.slice(6).trim();
-    return userYear === targetBatch || userRole === 'admin' || userRole === 'mentor';
+    return Boolean(userYear) && userYear === targetBatch;
   }
   return true;
 }
 
-function showInAppToast(item: NotificationRow): void {
-  if (typeof document === 'undefined') return;
-  const style = normalizeStyle(item.style);
-  const existing = document.getElementById('etc-live-notif-toast');
-  existing?.remove();
-
-  const toast = document.createElement('div');
-  toast.id = 'etc-live-notif-toast';
-  toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-live', style === 'reminder' ? 'assertive' : 'polite');
-
-  const safeTitle = escapeHtml(item.title);
-  const safeBody = escapeHtml(item.body);
-  const safeHref = item.link_url?.startsWith('/') ? item.link_url : '/events';
-  const imgSrc = safeImageUrl(item.image_url);
-
-  if (style === 'compact') {
-    // 1. Compact Small-Text Pill Toast
-    toast.style.cssText = [
-      'position:fixed',
-      'top:calc(14px + env(safe-area-inset-top, 0px))',
-      'right:14px',
-      'left:14px',
-      'max-width:340px',
-      'margin-left:auto',
-      'z-index:9998',
-      'background:#ffffff',
-      'color:#161513',
-      'border:1px solid rgba(22,21,19,0.16)',
-      'border-radius:9999px',
-      'padding:9px 14px',
-      'box-shadow:0 10px 28px rgba(22,21,19,0.12)',
-      'font-family:"Instrument Sans",system-ui,sans-serif',
-    ].join(';');
-
-    toast.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <span style="width:7px;height:7px;border-radius:9999px;background:#0b4cff;flex-shrink:0;"></span>
-          <p style="margin:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#161513;">
-            <strong style="font-weight:700;">${safeTitle}</strong>
-            <span style="color:#5c5850;margin-left:6px;">${safeBody}</span>
-          </p>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-          <a href="${safeHref}" style="font-size:11.5px;font-weight:600;color:#0b4cff;text-decoration:none;">Open</a>
-          <button type="button" data-notif-close aria-label="Dismiss notification" style="border:none;background:transparent;color:#5c5850;font-size:15px;line-height:1;cursor:pointer;padding:0 2px;">×</button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(toast);
-    toast.querySelector('[data-notif-close]')?.addEventListener('click', () => toast.remove());
-    window.setTimeout(() => toast.remove(), 6000);
-    return;
+function shouldDeliverToCurrentUser(
+  row: NotificationRow,
+  currentUserId: string,
+  userYear: string,
+  userRole: string,
+): boolean {
+  // Never notify the admin/mentor who sent the broadcast
+  if (currentUserId && row.created_by && row.created_by === currentUserId) {
+    return false;
   }
+  return matchesAudience(row.audience, userYear, userRole);
+}
 
-  if (style === 'image' && imgSrc) {
-    // 2. Rich Image Card Notification
-    toast.style.cssText = [
-      'position:fixed',
-      'top:calc(14px + env(safe-area-inset-top, 0px))',
-      'right:14px',
-      'left:14px',
-      'max-width:400px',
-      'margin-left:auto',
-      'z-index:9998',
-      'background:#ffffff',
-      'color:#161513',
-      'border:1px solid rgba(22,21,19,0.14)',
-      'border-radius:16px',
-      'padding:12px',
-      'box-shadow:0 18px 42px rgba(22,21,19,0.16)',
-      'font-family:"Instrument Sans",system-ui,sans-serif',
-    ].join(';');
-
-    toast.innerHTML = `
-      <div style="display:flex;align-items:flex-start;gap:12px;">
-        <img src="${escapeHtml(imgSrc)}" alt="" width="64" height="64" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid rgba(22,21,19,0.1);" />
-        <div style="min-width:0;flex:1;">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <p style="margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:14px;font-weight:700;color:#161513;">
-              ${safeTitle}
-            </p>
-            <button type="button" data-notif-close aria-label="Dismiss notification" style="border:none;background:transparent;color:#5c5850;font-size:16px;line-height:1;cursor:pointer;padding:0 2px;">×</button>
-          </div>
-          <p style="margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#5c5850;">
-            ${safeBody}
-          </p>
-          <div style="margin-top:8px;display:flex;justify-content:flex-end;">
-            <a href="${safeHref}" style="font-size:12px;font-weight:600;color:#0b4cff;text-decoration:none;">View details</a>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(toast);
-    toast.querySelector('[data-notif-close]')?.addEventListener('click', () => toast.remove());
-    window.setTimeout(() => toast.remove(), 9000);
-    return;
+function playWebChime(): void {
+  if (typeof Audio === 'undefined') return;
+  try {
+    const audio = new Audio(WEB_CHIME_PATH);
+    audio.volume = 0.55;
+    void audio.play().catch(() => {});
+  } catch {
+    // Autoplay may be blocked without recent gesture
   }
-
-  if (style === 'reminder') {
-    // 3. Persistent Keep-Reminding Notifier
-    saveActiveReminder(item);
-    toast.style.cssText = [
-      'position:fixed',
-      'bottom:calc(16px + env(safe-area-inset-bottom, 0px))',
-      'right:14px',
-      'left:14px',
-      'max-width:400px',
-      'margin-left:auto',
-      'z-index:9998',
-      'background:#ffffff',
-      'color:#161513',
-      'border:1.5px solid #0b4cff',
-      'border-radius:16px',
-      'padding:14px 16px',
-      'box-shadow:0 20px 44px rgba(11,76,255,0.18)',
-      'font-family:"Instrument Sans",system-ui,sans-serif',
-    ].join(';');
-
-    const repeatNote =
-      item.repeat_minutes > 0
-        ? `Reminds every ${item.repeat_minutes}m until dismissed`
-        : 'Pinned until dismissed';
-
-    toast.innerHTML = `
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-        <div style="min-width:0;">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
-            <span style="width:8px;height:8px;border-radius:9999px;background:#9e2f2c;display:inline-block;"></span>
-            <span style="font-size:11px;font-weight:700;color:#0b4cff;">Reminder</span>
-            <span style="font-size:11px;color:#5c5850;">${escapeHtml(repeatNote)}</span>
-          </div>
-          <p style="margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:14.5px;font-weight:700;color:#161513;">
-            ${safeTitle}
-          </p>
-          <p style="margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#5c5850;">
-            ${safeBody}
-          </p>
-        </div>
-      </div>
-      <div style="margin-top:12px;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-        <button type="button" data-notif-snooze style="border:1px solid rgba(22,21,19,0.16);background:#fbfaf7;color:#161513;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">Snooze</button>
-        <button type="button" data-notif-ack style="border:1px solid rgba(22,21,19,0.16);background:#ffffff;color:#5c5850;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;">Dismiss</button>
-        <a href="${safeHref}" data-notif-open style="background:#0b4cff;color:#ffffff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;text-decoration:none;">Open</a>
-      </div>
-    `;
-
-    document.body.appendChild(toast);
-    toast.querySelector('[data-notif-snooze]')?.addEventListener('click', () => {
-      snoozeActiveReminder(item);
-      toast.remove();
-    });
-    toast.querySelector('[data-notif-ack]')?.addEventListener('click', () => {
-      dismissActiveReminder(item.id);
-      toast.remove();
-    });
-    toast.querySelector('[data-notif-open]')?.addEventListener('click', () => {
-      dismissActiveReminder(item.id);
-    });
-    return;
-  }
-
-  // Fallback standard text card (when style === 'image' without image_url)
-  toast.style.cssText = [
-    'position:fixed',
-    'top:calc(14px + env(safe-area-inset-top, 0px))',
-    'right:14px',
-    'left:14px',
-    'max-width:380px',
-    'margin-left:auto',
-    'z-index:9998',
-    'background:#fbfaf7',
-    'color:#161513',
-    'border:1px solid rgba(11,76,255,0.35)',
-    'border-radius:14px',
-    'padding:14px 16px',
-    'box-shadow:0 16px 38px rgba(22,21,19,0.2)',
-    'font-family:"Instrument Sans",system-ui,sans-serif',
-  ].join(';');
-
-  toast.innerHTML = `
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-      <div style="min-width:0;">
-        <p style="margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:14px;font-weight:700;color:#0b4cff;">
-          ${safeTitle}
-        </p>
-        <p style="margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#5c5850;">
-          ${safeBody}
-        </p>
-      </div>
-      <button type="button" data-notif-close aria-label="Dismiss notification" style="border:none;background:transparent;color:#5c5850;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;">×</button>
-    </div>
-    <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-      <a href="${safeHref}" style="font-size:12px;font-weight:600;color:#0b4cff;text-decoration:none;">Open</a>
-    </div>
-  `;
-
-  document.body.appendChild(toast);
-  toast.querySelector('[data-notif-close]')?.addEventListener('click', () => toast.remove());
-  window.setTimeout(() => toast.remove(), 7500);
 }
 
 export function isNotificationsEnabledPreference(): boolean {
@@ -339,6 +99,12 @@ export async function getNotificationPermissionState(): Promise<NotificationPerm
 
 export async function requestNotificationPermission(): Promise<NotificationPermissionState> {
   if (typeof window === 'undefined') return 'unsupported';
+  try {
+    localStorage.setItem(NOTIF_PERM_ASKED_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
+
   if (Capacitor.isNativePlatform()) {
     try {
       const perm = await LocalNotifications.requestPermissions();
@@ -369,9 +135,9 @@ async function deliverNotification(item: NotificationRow): Promise<void> {
     try {
       const perm = await LocalNotifications.checkPermissions();
       if (perm.display === 'granted') {
-        const numericId = Math.abs(
-          Array.from(item.id).reduce((acc, ch) => ((acc << 5) - acc + ch.charCodeAt(0)) | 0, 0),
-        ) % 2147483000;
+        const numericId =
+          Math.abs(Array.from(item.id).reduce((acc, ch) => ((acc << 5) - acc + ch.charCodeAt(0)) | 0, 0)) %
+          2147483000;
 
         await LocalNotifications.schedule({
           notifications: [
@@ -379,23 +145,31 @@ async function deliverNotification(item: NotificationRow): Promise<void> {
               id: numericId || Math.floor(Math.random() * 100000),
               title: item.title,
               body: item.body,
-              schedule:
-                item.style === 'reminder' && item.repeat_minutes > 0
-                  ? { at: new Date(Date.now() + 250), repeats: true, every: 'minute' }
-                  : { at: new Date(Date.now() + 200) },
+              channelId: ANDROID_CHANNEL_ID,
+              sound: 'etc_chime.wav',
+              schedule: {
+                at: new Date(Date.now() + 250),
+                allowWhileIdle: item.style === 'reminder',
+              },
               extra: { link_url: safeHref },
             },
           ],
         });
       }
     } catch {
-      // Fallback to in-app toast if native tray fails
+      // Ignore native scheduling failures gracefully
     }
-  } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    return;
+  }
+
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
     try {
+      playWebChime();
       const webNotif = new Notification(item.title, {
         body: item.body,
         tag: item.id,
+        icon: '/brand/etc.jpg',
+        silent: false,
       });
       webNotif.onclick = () => {
         window.focus();
@@ -406,46 +180,58 @@ async function deliverNotification(item: NotificationRow): Promise<void> {
       // Ignore browser notification errors in restricted contexts
     }
   }
-  showInAppToast(item);
-}
-
-function startReminderHeartbeat(): void {
-  if (typeof window === 'undefined' || reminderTimerId !== null) return;
-
-  // Surface any active pinned reminders on initial mount
-  const active = readReminders();
-  if (active.length > 0 && active[0]?.item) {
-    showInAppToast(active[0].item);
-  }
-
-  reminderTimerId = window.setInterval(() => {
-    const now = Date.now();
-    const list = readReminders();
-    const due = list.find((r) => r.nextPingAt <= now);
-    if (due?.item) {
-      saveActiveReminder(due.item);
-      showInAppToast(due.item);
-    }
-  }, 20_000);
 }
 
 export async function initNotificationListener(): Promise<void> {
   if (typeof window === 'undefined' || listenerInitialized) return;
   listenerInitialized = true;
-  startReminderHeartbeat();
+
+  // Clean up any legacy pinned-reminder localStorage from v1
+  try {
+    localStorage.removeItem('etc_active_reminders_v1');
+  } catch {
+    // ignore storage errors
+  }
 
   const supabase = getSupabaseClient();
   if (!supabase) return;
 
+  const alreadyAskedOnce = (() => {
+    try {
+      return localStorage.getItem(NOTIF_PERM_ASKED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  })();
+
   if (Capacitor.isNativePlatform()) {
     try {
+      await LocalNotifications.createChannel({
+        id: ANDROID_CHANNEL_ID,
+        name: 'ETC Club Alerts',
+        description: 'Event updates, reminders, and campus announcements',
+        importance: 5,
+        visibility: 1,
+        sound: 'etc_chime.wav',
+        vibration: true,
+        lights: true,
+        lightColor: '#0B4CFF',
+      });
+
       const perm = await LocalNotifications.checkPermissions();
       if (
+        !alreadyAskedOnce &&
         isNotificationsEnabledPreference() &&
         (perm.display === 'prompt' || perm.display === 'prompt-with-rationale')
       ) {
+        try {
+          localStorage.setItem(NOTIF_PERM_ASKED_KEY, '1');
+        } catch {
+          // ignore
+        }
         await LocalNotifications.requestPermissions();
       }
+
       await LocalNotifications.addListener('localNotificationActionPerformed', (ev) => {
         const link = ev.notification?.extra?.link_url;
         if (typeof link === 'string' && link.startsWith('/')) {
@@ -455,8 +241,18 @@ export async function initNotificationListener(): Promise<void> {
     } catch {
       // Ignore on unsupported runtimes
     }
+  } else if (!alreadyAskedOnce && isNotificationsEnabledPreference() && typeof Notification !== 'undefined') {
+    if (Notification.permission === 'default') {
+      try {
+        localStorage.setItem(NOTIF_PERM_ASKED_KEY, '1');
+        void Notification.requestPermission().catch(() => {});
+      } catch {
+        // Ignore browsers blocking prompt outside user gesture
+      }
+    }
   }
 
+  let currentUserId = '';
   let userYear = '';
   let userRole = 'candidate';
   let signedIn = false;
@@ -464,6 +260,7 @@ export async function initNotificationListener(): Promise<void> {
   const refreshProfileContext = async () => {
     const { data } = await supabase.auth.getSession();
     const uid = data.session?.user?.id;
+    currentUserId = uid || '';
     signedIn = Boolean(uid);
     if (!uid) return;
     const { data: prof } = await supabase
@@ -503,7 +300,7 @@ export async function initNotificationListener(): Promise<void> {
       for (const row of rows) {
         const rowMs = new Date(row.created_at).getTime();
         if (rowMs > newestMs) newestMs = rowMs;
-        if (matchesAudience(row.audience, userYear, userRole)) {
+        if (shouldDeliverToCurrentUser(row, currentUserId, userYear, userRole)) {
           await deliverNotification(row);
         }
       }
@@ -532,7 +329,7 @@ export async function initNotificationListener(): Promise<void> {
         } catch {
           // ignore
         }
-        if (matchesAudience(row.audience, userYear, userRole)) {
+        if (shouldDeliverToCurrentUser(row, currentUserId, userYear, userRole)) {
           await deliverNotification(row);
         }
       },
@@ -605,7 +402,7 @@ export async function sendBroadcastNotification(input: {
 
   if (error) throw new Error(error.message);
 
-  await supabase.from('audit_log').insert({
+  const { error: auditErr } = await supabase.from('audit_log').insert({
     actor_id: uid,
     action: 'notification.send',
     entity_type: 'notification',
@@ -617,6 +414,9 @@ export async function sendBroadcastNotification(input: {
       style: cleanStyle,
     },
   });
+  if (auditErr) {
+    console.warn('Non-fatal audit_log insert warning:', auditErr.message);
+  }
 
   return data as NotificationRow;
 }

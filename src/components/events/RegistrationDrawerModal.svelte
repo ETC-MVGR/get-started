@@ -31,6 +31,7 @@
   let hardwareConfirmed = $state(false);
   let members = $state<TeamMemberInput[]>([]);
   let validationError = $state('');
+  let confirmedMorph = $state(false);
 
   const isTeam = $derived(event?.registration_mode === 'team');
   const dossier = $derived(event ? parseEventDossier(event.dossier) : {});
@@ -42,6 +43,7 @@
 
   $effect(() => {
     if (!event) return;
+    confirmedMorph = false;
     validationError = '';
     note = '';
     hardwareConfirmed = false;
@@ -147,6 +149,8 @@
       ? `Team: ${teamName.trim()} (${teamSize})${trackPreference ? `, Track: ${trackPreference}` : ''}`
       : note.trim() || (trackPreference ? `Track: ${trackPreference}` : '');
 
+    confirmedMorph = true;
+    await new Promise((r) => window.setTimeout(r, 420));
     await onSubmit(event, summaryNote, payload);
   }
 </script>
@@ -374,10 +378,31 @@
         </button>
         <button
           type="submit"
-          disabled={busy}
-          class="etc-spring-press inline-flex h-10 cursor-pointer items-center justify-center rounded-[10px] bg-[var(--color-accent)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-strong)] disabled:opacity-60"
+          disabled={busy || confirmedMorph}
+          class={[
+            'etc-spring-press inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-semibold text-white transition-all duration-300 disabled:opacity-90',
+            confirmedMorph
+              ? 'scale-[1.03] bg-[#0f766e] shadow-[0_6px_18px_rgba(15,118,110,0.3)]'
+              : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-strong)]',
+          ]}
         >
-          {busy ? 'Submitting…' : 'Confirm registration'}
+          {#if confirmedMorph}
+            <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" aria-hidden="true">
+              <path
+                d="M4.5 10.5 L8.5 14.5 L15.5 6.5"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-dasharray="22"
+                stroke-dashoffset="22"
+                class="reg-check-draw"
+              />
+            </svg>
+            <span>Seat Locking…</span>
+          {:else}
+            <span>{busy ? 'Submitting…' : 'Confirm registration'}</span>
+          {/if}
         </button>
       </div>
     </form>
@@ -385,6 +410,23 @@
 {/if}
 
 <style>
+  @keyframes regCheckDraw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .reg-check-draw {
+    animation: regCheckDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reg-check-draw {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+
   button:focus-visible,
   input:focus-visible,
   select:focus-visible {

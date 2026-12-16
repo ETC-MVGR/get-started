@@ -5,6 +5,7 @@
     type SingularityUiState,
   } from './SingularityHeroScene';
   import { getSupabaseClient } from '../../lib/supabase/client';
+  import { getSmoothScroll } from '../../lib/motion/smoothScroll';
 
   let trackEl = $state<HTMLElement | null>(null);
   let canvasHost = $state<HTMLDivElement | null>(null);
@@ -48,12 +49,8 @@
     { id: 'home', label: 'Workspace', progress: 1.0 },
   ];
 
-  const SNAP_IDLE_MS = 165;
-  const SNAP_PULL_RADIUS = 0.068;
-
   let redirectTimer: number | null = null;
   let skipScrollRaf: number | null = null;
-  let snapSettleTimer: number | null = null;
   let postTouchTimer: number | null = null;
   let autoPlayRaf: number | null = null;
   let redirectTriggered = false;
@@ -62,9 +59,7 @@
   let postTouchCancelled = false;
   let rafScrollPending = false;
   let isProgrammaticScroll = false;
-  let isTouchActive = false;
   let prevScrollProgress = 0;
-  let lastScrollDir = 1;
   let lastAutoPlayStartMs = 0;
 
   let cachedTrackTop = 0;
@@ -142,13 +137,6 @@
     };
   }
 
-  function cancelSnapSettle() {
-    if (snapSettleTimer !== null) {
-      clearTimeout(snapSettleTimer);
-      snapSettleTimer = null;
-    }
-  }
-
   function cancelAutoPlay() {
     postTouchCancelled = true;
     autoPlaying = false;
@@ -163,7 +151,6 @@
   }
 
   function cancelSkipScroll() {
-    cancelSnapSettle();
     if (skipScrollRaf !== null) {
       cancelAnimationFrame(skipScrollRaf);
       skipScrollRaf = null;
@@ -173,6 +160,11 @@
 
   function animateScrollTo(targetY: number, durationMs = 460) {
     cancelSkipScroll();
+    const lenis = getSmoothScroll();
+    if (lenis) {
+      lenis.scrollTo(targetY, { duration: Math.max(0.45, durationMs / 1000) });
+      return;
+    }
     const startY = window.scrollY;
     const delta = targetY - startY;
     if (Math.abs(delta) < 2) return;
@@ -198,61 +190,15 @@
     skipScrollRaf = requestAnimationFrame(step);
   }
 
-  function pickSnapTarget(p: number): SnapBeat | null {
-    // Only settle inside the hero track before reaching final workspace dock
-    if (p <= 0.015 || p >= 0.992) return null;
-
-    // Slight directional bias (~22% forward pull) so scrolling down glides cleanly to next beat
-    const biased = clamp01(p + lastScrollDir * 0.014);
-    let best: SnapBeat | null = null;
-    let bestDist = Infinity;
-
-    for (const beat of SNAP_BEATS) {
-      const dist = Math.abs(biased - beat.progress);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = beat;
-      }
-    }
-
-    if (!best) return null;
-    const rawDist = Math.abs(p - best.progress);
-    // Widen magnetic lock near Touch (0.34 -> 0.43) so arms never hang millimeters apart
-    const radius = best.id === 'touch' && p >= 0.34 && p <= 0.48 ? 0.095 : SNAP_PULL_RADIUS;
-    if (rawDist <= 0.004 || rawDist > radius) return null;
-    return best;
-  }
-
-  function scheduleSnapSettle() {
-    cancelSnapSettle();
-    if (reducedMotion || autoPlaying || isProgrammaticScroll || isTouchActive) return;
-
-    snapSettleTimer = window.setTimeout(() => {
-      snapSettleTimer = null;
-      if (autoPlaying || isProgrammaticScroll || isTouchActive) return;
-
-      const { top, scrollable, progress } = getTrackMetrics();
-      // Never pull user back up once scrolled into page content below hero
-      if (window.scrollY > top + scrollable + 4) return;
-
-      const target = pickSnapTarget(progress);
-      if (!target) return;
-
-      const targetY = Math.round(top + target.progress * scrollable);
-      animateScrollTo(targetY, target.id === 'touch' ? 380 : 440);
-    }, SNAP_IDLE_MS);
-  }
-
   function jumpToProgress(targetProgress: number) {
     if (!isAuthenticated && targetProgress >= 0.99) {
       window.location.assign('/login');
       return;
     }
     cancelAutoPlay();
-    cancelSnapSettle();
     const { top, scrollable } = getTrackMetrics();
     const targetY = Math.round(top + clamp01(targetProgress) * scrollable);
-    animateScrollTo(targetY, 500);
+    animateScrollTo(targetY, 750);
   }
 
   const activeBeatIndex = $derived.by(() => {
@@ -285,11 +231,19 @@
 
     const { top, scrollable } = getTrackMetrics();
     const touchTarget = Math.max(fromProgress, 0.43);
+    const setImmediateScroll = (targetY: number) => {
+      const lenis = getSmoothScroll();
+      if (lenis) {
+        lenis.scrollTo(targetY, { immediate: true });
+      } else {
+        window.scrollTo({
+          top: targetY,
+          behavior: 'instant' as ScrollBehavior,
+        });
+      }
+    };
     if (fromProgress < 0.43) {
-      window.scrollTo({
-        top: top + 0.43 * scrollable,
-        behavior: 'instant' as ScrollBehavior,
-      });
+      setImmediateScroll(top + 0.43 * scrollable);
     }
 
     postTouchTimer = window.setTimeout(() => {
@@ -336,10 +290,7 @@
         const progress = sampleKeyframes(u);
 
         const m = getTrackMetrics();
-        window.scrollTo({
-          top: m.top + progress * m.scrollable,
-          behavior: 'instant' as ScrollBehavior,
-        });
+        setImmediateScroll(m.top + progress * m.scrollable);
 
         if (u < 1) {
           autoPlayRaf = requestAnimationFrame(step);
@@ -360,12 +311,8 @@
 
   function applyScrollNow() {
     rafScrollPending = false;
-    const { top, scrollable, progress: p } = getTrackMetrics();
+    const { progress: p } = getTrackMetrics();
     scene?.setScrollProgress(p);
-
-    if (Math.abs(p - prevScrollProgress) > 0.0005) {
-      lastScrollDir = p >= prevScrollProgress ? 1 : -1;
-    }
 
     // Trigger post-touch autoplay once upon crossing into physical contact downward
     if (
@@ -378,8 +325,6 @@
       p >= prevScrollProgress
     ) {
       startPostTouchAutoPlay(p);
-    } else if (!isProgrammaticScroll && !autoPlaying && window.scrollY <= top + scrollable) {
-      scheduleSnapSettle();
     }
     prevScrollProgress = p;
   }
@@ -428,9 +373,12 @@
   // Emblem smoothly anchors at center during Lattice/Cobalt (0.50..0.74), rises cleanly during Structure
   // Collage (0.74..0.90), then docks diagonally into floating header slot (0.90..0.985).
   const emblemStyle = $derived.by(() => {
-    const startSize = Math.min(156, Math.max(100, viewportW * 0.145));
-    const midAnchorY = Math.max(92, viewportH * 0.15);
-    const midSize = Math.min(76, Math.max(56, viewportW * 0.065));
+    const isMobile = viewportW < 640;
+    const startSize = isMobile
+      ? Math.min(112, Math.max(84, viewportW * 0.22))
+      : Math.min(156, Math.max(100, viewportW * 0.145));
+    const midAnchorY = isMobile ? 44 : Math.max(92, viewportH * 0.15);
+    const midSize = isMobile ? 44 : Math.min(76, Math.max(56, viewportW * 0.065));
 
     const parkT = smoothstep((ui.scrollProgress - 0.785) / 0.055);
     const baseSize = lerp(startSize * ui.logoScale, midSize, parkT);
@@ -533,51 +481,20 @@
 
     applyScrollNow();
 
-    const MAX_HERO_WHEEL_PX = 85;
+    // Passive interrupt listeners: never clamp or block native/Lenis scroll
     const onWheelInterrupt = (e: WheelEvent) => {
-      // Ignore small inertial wheel tail right after crossing touch threshold
-      const inGrace = autoPlaying && performance.now() - lastAutoPlayStartMs < 480 && e.deltaY >= -12;
-      if (inGrace) {
-        if (e.cancelable) e.preventDefault();
-        return;
-      }
+      const inGrace = autoPlaying && performance.now() - lastAutoPlayStartMs < 350 && e.deltaY >= -12;
+      if (inGrace) return;
       if (autoPlaying || isProgrammaticScroll) {
         cancelAutoPlay();
         cancelSkipScroll();
       }
-      cancelSnapSettle();
-
-      if (reducedMotion || !e.deltaY) return;
-      const { top, scrollable } = getTrackMetrics();
-      const y = window.scrollY;
-      const rawDelta =
-        e.deltaMode === 1
-          ? e.deltaY * 32
-          : e.deltaMode === 2
-            ? e.deltaY * window.innerHeight
-            : e.deltaY;
-
-      const scrollingDownInsideHero = rawDelta > 0 && y >= top - 2 && y < top + scrollable - 2;
-      const scrollingUpInsideHero = rawDelta < 0 && y > top + 2 && y <= top + scrollable;
-
-      if ((scrollingDownInsideHero || scrollingUpInsideHero) && e.cancelable) {
-        e.preventDefault();
-        const clampedDelta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta), MAX_HERO_WHEEL_PX);
-        const nextY = Math.max(top, Math.min(top + scrollable, y + clampedDelta));
-        window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
-      }
     };
     const onTouchStart = () => {
-      isTouchActive = true;
-      cancelSnapSettle();
-      if (autoPlaying && performance.now() - lastAutoPlayStartMs >= 650) {
+      if (autoPlaying && performance.now() - lastAutoPlayStartMs >= 500) {
         cancelAutoPlay();
       }
       if (isProgrammaticScroll && !autoPlaying) cancelSkipScroll();
-    };
-    const onTouchEnd = () => {
-      isTouchActive = false;
-      scheduleSnapSettle();
     };
     const onKeyInterrupt = (e: KeyboardEvent) => {
       const { top, scrollable, progress } = getTrackMetrics();
@@ -603,16 +520,14 @@
           cancelAutoPlay();
           cancelSkipScroll();
         }
-        cancelSnapSettle();
       }
     };
 
     window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
     window.addEventListener('resize', updateViewport, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('wheel', onWheelInterrupt, { passive: false });
+    window.addEventListener('wheel', onWheelInterrupt, { passive: true });
     window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKeyInterrupt);
 
     return () => {
@@ -622,7 +537,6 @@
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('wheel', onWheelInterrupt);
       window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('keydown', onKeyInterrupt);
       cancelAutoPlay();
       cancelSkipScroll();
@@ -671,6 +585,31 @@
       ></div>
     {/if}
 
+    <!-- Concentric Kinetic Spinning Loader while 3D Hero initializes (no progress bar) -->
+    {#if !ui.ready && !webglFailed && !reducedMotion}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Initializing 3D scene"
+        class="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3"
+      >
+        <div class="relative flex h-20 w-20 items-center justify-center">
+          <svg viewBox="0 0 80 80" class="etc-orbit-ccw absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="35" stroke="#161513" stroke-opacity="0.2" stroke-width="1.25" stroke-dasharray="8 7" />
+            <circle cx="40" cy="5" r="2.2" fill="#9e2f2c" />
+          </svg>
+          <svg viewBox="0 0 80 80" class="etc-orbit-cw absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="25" stroke="#0b4cff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="46 112" />
+            <circle cx="40" cy="40" r="25" stroke="#0b4cff" stroke-opacity="0.16" stroke-width="1.2" />
+          </svg>
+          <svg viewBox="0 0 80 80" class="etc-orbit-fast absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="14" stroke="#161513" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="22 66" />
+          </svg>
+          <span class="etc-core-pulse h-2.5 w-2.5 rounded-full bg-[#0b4cff]"></span>
+        </div>
+      </div>
+    {/if}
+
     <!-- Act I Asymmetric Editorial Framing (Marcelo Design X light studio opening; renders at SSR for sub-1s LCP) -->
     {#if !reducedMotion && ui.scrollProgress < 0.42}
       {@const act1Op = clamp01(1 - (ui.scrollProgress - 0.25) / 0.14)}
@@ -679,9 +618,24 @@
         style={`opacity:${act1Op.toFixed(3)}`}
         class="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-5 pt-7 sm:p-10"
       >
-        <div class="flex items-baseline justify-between gap-4 text-xs font-medium text-[#5c5850]">
-          <span>Emerging Technologies Club</span>
-          <span class="hidden sm:inline">MVGR College of Engineering</span>
+        <div class="flex items-center justify-between gap-3 text-xs font-medium text-[#5c5850]">
+          <div class="flex items-center gap-2">
+            <img
+              src="/brand/etc.jpg"
+              alt="ETC"
+              class="h-7 w-7 rounded-[7px] border border-[#161513]/12 object-cover shadow-xs"
+            />
+            <span class="font-semibold tracking-[-0.01em] text-[#161513]">Emerging Technologies Club</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <img
+              src="/brand/mansas.jpg"
+              alt="MVGR College of Engineering"
+              class="h-7 w-7 rounded-[7px] border border-[#161513]/12 bg-white object-contain p-0.5 shadow-xs"
+            />
+            <span class="hidden sm:inline">MVGR College of Engineering (A)</span>
+            <span class="sm:hidden">MVGR (A)</span>
+          </div>
         </div>
 
         <div class="max-w-[78vw] pb-20 sm:max-w-md sm:pb-0">
@@ -777,7 +731,7 @@
             class="absolute bottom-0 right-0 h-7 w-7 border-b-2 border-r-2 sm:h-8 sm:w-8 {cobaltFlood > 0.45 ? 'border-white' : 'border-[#111214]'}"
           ></span>
 
-          <div class="grid w-full grid-cols-1 items-center gap-28 px-4 text-center sm:grid-cols-12 sm:gap-4 sm:px-10 sm:text-left">
+          <div class="grid w-full grid-cols-1 items-center gap-36 px-4 text-center sm:grid-cols-12 sm:gap-4 sm:px-10 sm:text-left">
             <div
               style={`transform:translate3d(${(-kineticShift * 0.45).toFixed(1)}px,0,0);`}
               class="sm:col-span-5 sm:text-left"
@@ -828,7 +782,7 @@
       <div
         aria-hidden="true"
         style={`opacity:${opD.toFixed(3)};`}
-        class="pointer-events-none absolute inset-0 z-[16] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-[#ebe8e0] px-5 pt-24 pb-16 sm:px-10 sm:pt-20 sm:pb-0"
+        class="pointer-events-none absolute inset-0 z-[16] flex items-start justify-center overflow-y-auto overflow-x-hidden bg-[#ebe8e0] px-5 pt-24 pb-16 sm:items-center sm:px-10 sm:pt-20 sm:pb-0"
       >
         <!-- Progressive tungsten lamp pool switching on (@obsidiandiffusion Dghw8jDp18B) -->
         <div
@@ -943,12 +897,12 @@
       <div
         aria-hidden="true"
         style={`opacity:${ringOpacity};transform:translate(-50%,-50%) scale(${ui.logoScale.toFixed(3)}) rotate(${(-ui.logoSpinDeg * 0.6).toFixed(1)}deg);`}
-        class="pointer-events-none absolute left-1/2 top-1/2 z-40 h-52 w-52 rounded-full border border-dashed border-white/55"
+        class="pointer-events-none absolute left-1/2 top-1/2 z-40 h-40 w-40 rounded-full border border-dashed border-white/55 sm:h-52 sm:w-52"
       ></div>
       <div
         aria-hidden="true"
         style={`opacity:${ringOpacity};transform:translate(-50%,-50%) scale(${(ui.logoScale * 1.24).toFixed(3)}) rotate(${(ui.logoSpinDeg * 0.4).toFixed(1)}deg);`}
-        class="pointer-events-none absolute left-1/2 top-1/2 z-40 h-68 w-68 rounded-full border border-white/25"
+        class="pointer-events-none absolute left-1/2 top-1/2 z-40 h-52 w-52 rounded-full border border-white/25 sm:h-68 sm:w-68"
       ></div>
     {/if}
 
@@ -1119,3 +1073,42 @@
     {/if}
   </div>
 </section>
+
+<style>
+  @keyframes etcOrbitCw {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes etcOrbitCcw {
+    to { transform: rotate(-360deg); }
+  }
+  @keyframes etcCorePulse {
+    0%, 100% { transform: scale(0.82); opacity: 0.7; }
+    50% { transform: scale(1.22); opacity: 1; }
+  }
+
+  .etc-orbit-cw {
+    animation: etcOrbitCw 1.35s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    will-change: transform;
+  }
+  .etc-orbit-ccw {
+    animation: etcOrbitCcw 2.4s linear infinite;
+    will-change: transform;
+  }
+  .etc-orbit-fast {
+    animation: etcOrbitCcw 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+  .etc-core-pulse {
+    animation: etcCorePulse 1.4s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .etc-orbit-cw,
+    .etc-orbit-ccw,
+    .etc-orbit-fast,
+    .etc-core-pulse {
+      animation: none !important;
+    }
+  }
+</style>
