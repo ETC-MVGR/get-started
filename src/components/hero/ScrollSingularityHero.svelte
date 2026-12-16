@@ -6,6 +6,7 @@
   } from './SingularityHeroScene';
   import { getSupabaseClient } from '../../lib/supabase/client';
   import { getSmoothScroll, subscribeSmoothScroll } from '../../lib/motion/smoothScroll';
+  import { setSavedExperienceMode, type ExperienceMode } from '../../lib/world/modePreference';
 
   let trackEl = $state<HTMLElement | null>(null);
   let canvasHost = $state<HTMLDivElement | null>(null);
@@ -48,10 +49,15 @@
     { id: 'home', label: 'Workspace', progress: 1.0 },
   ];
 
-  let redirectTimer: number | null = null;
-  let redirectTriggered = false;
   let dockedEventDispatched = false;
   let rafScrollPending = false;
+
+  function chooseExperience(mode: ExperienceMode) {
+    setSavedExperienceMode(mode);
+    const dest = mode === 'world' ? '/world' : '/events';
+    const target = isAuthenticated ? dest : `/login?next=${encodeURIComponent(dest)}`;
+    window.location.assign(target);
+  }
 
   let cachedTrackTop = 0;
   let cachedTrackScrollable = 1;
@@ -73,15 +79,13 @@
 
     let nextOpacity = '0';
     let nextPe = 'none';
-    if (isAuthenticated) {
-      if (reducedMotion || docked || dockProgress >= 0.99) {
-        nextOpacity = '1';
-        nextPe = 'auto';
-      } else {
-        const fade = smoothstep((dockProgress - 0.15) / 0.85);
-        nextOpacity = fade.toFixed(3);
-        nextPe = fade > 0.55 ? 'auto' : 'none';
-      }
+    if (reducedMotion || docked || dockProgress >= 0.99) {
+      nextOpacity = '1';
+      nextPe = 'auto';
+    } else {
+      const fade = smoothstep((dockProgress - 0.15) / 0.85);
+      nextOpacity = fade.toFixed(3);
+      nextPe = fade > 0.55 ? 'auto' : 'none';
     }
 
     if (nextOpacity !== lastHeaderOpacity) {
@@ -127,10 +131,6 @@
   }
 
   function jumpToProgress(targetProgress: number) {
-    if (!isAuthenticated && targetProgress >= 0.99) {
-      window.location.assign('/login');
-      return;
-    }
     const { top, scrollable } = getTrackMetrics();
     const targetY = Math.round(top + clamp01(targetProgress) * scrollable);
     const lenis = getSmoothScroll();
@@ -192,13 +192,6 @@
       dockedEventDispatched = true;
       window.dispatchEvent(new CustomEvent('etc:hero-docked'));
     }
-
-    if (next.docked && !redirectTriggered && !isAuthenticated) {
-      redirectTriggered = true;
-      redirectTimer = window.setTimeout(() => {
-        window.location.assign('/login');
-      }, 240);
-    }
   }
 
   // Emblem smoothly anchors at center during Lattice/Cobalt (0.50..0.74), rises cleanly during Structure
@@ -254,10 +247,6 @@
     const syncAuth = (hasUser: boolean) => {
       isAuthenticated = hasUser;
       syncHeaderState(ui.dockProgress, ui.docked);
-      if (!hasUser && ui.docked && !redirectTriggered) {
-        redirectTriggered = true;
-        window.location.assign('/login');
-      }
     };
     if (supabase) {
       void supabase.auth.getSession().then(({ data }) => {
@@ -324,9 +313,6 @@
       window.removeEventListener('resize', updateViewport);
       window.removeEventListener('pointermove', handlePointerMove);
       ro?.disconnect();
-      if (redirectTimer !== null) {
-        clearTimeout(redirectTimer);
-      }
       scene?.dispose();
       scene = null;
       const header = document.querySelector<HTMLElement>('[data-hero-header]');
@@ -464,90 +450,6 @@
         style={`opacity:${(scanOp * 0.9).toFixed(3)};transform:translate3d(${scanX.toFixed(1)}%,0,0);`}
         class="pointer-events-none absolute left-0 right-0 top-1/2 z-[17] h-[2px] -translate-y-1/2 bg-gradient-to-r from-transparent via-[#9e2f2c] to-transparent shadow-[0_0_24px_3px_rgba(158,47,44,0.65)]"
       ></div>
-    {/if}
-
-    <!-- Post-Touch Genesis Ignition (0.465 -> 0.665): Kinetic Manifesto + Looseleaf 3D Pillars framing the spinning ETC emblem -->
-    {#if !reducedMotion && ui.scrollProgress >= 0.465 && ui.scrollProgress <= 0.665}
-      {@const igIn = smoothstep((ui.scrollProgress - 0.468) / 0.045)}
-      {@const igOut = 1 - smoothstep((ui.scrollProgress - 0.62) / 0.045)}
-      {@const igOp = igIn * igOut}
-      {@const splitPx = (1 - igIn) * 44}
-      {@const cardRise = (1 - igIn) * 28}
-      <div
-        aria-hidden="true"
-        style={`opacity:${igOp.toFixed(3)};`}
-        class="pointer-events-none absolute inset-0 z-[16] flex flex-col justify-between px-5 pt-14 pb-8 sm:px-10 sm:pt-12 sm:pb-10"
-      >
-        <!-- Top Kinetic Display Statement (above center spinning ETC emblem) -->
-        <div
-          style={`transform:translate3d(0,${(-splitPx).toFixed(1)}px,0);`}
-          class="mx-auto flex w-full max-w-5xl items-center gap-4"
-        >
-          <span class="hidden h-px flex-1 bg-[#161513]/20 sm:block"></span>
-          <p class="w-full text-center font-display text-[clamp(1.5rem,4.6vw,3.9rem)] font-bold leading-[0.96] tracking-[-0.04em] text-[#161513] sm:w-auto">
-            Human Imagination
-          </p>
-          <span class="hidden h-px flex-1 bg-[#0b4cff]/35 sm:block"></span>
-        </div>
-
-        <!-- Center Safe Space for 3D Spinning ETC Emblem -->
-        <div class="h-32 sm:h-48"></div>
-
-        <!-- Bottom Kinetic Counter-Statement + 3 Looseleaf 3D Pillars + Crest Strip -->
-        <div
-          style={`transform:translate3d(0,${cardRise.toFixed(1)}px,0);`}
-          class="mx-auto w-full max-w-5xl space-y-4 sm:space-y-5"
-        >
-          <p class="text-center font-display text-[clamp(1.35rem,4.1vw,3.4rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#0b4cff]">
-            Meets Machine <span class="etc-highlighter text-[#161513]">Velocity</span>
-          </p>
-
-          <!-- Mobile Compact Tactile Pillar Chips -->
-          <div class="flex flex-wrap items-center justify-center gap-2 sm:hidden">
-            {#each [
-              { img: '/3d/events-diorama.webp', label: 'Build Live' },
-              { img: '/3d/workflows-sculpture.webp', label: 'Ship Proof' },
-              { img: '/3d/verify-seal.webp', label: 'Own Credentials' },
-            ] as chip (chip.label)}
-              <div class="flex items-center gap-1.5 rounded-[10px] border border-[#161513]/15 bg-[#fbfaf7]/95 px-2.5 py-1.5 shadow-[2px_3px_0_rgba(22,21,19,0.08)]">
-                <img src={chip.img} alt="" class="h-5 w-5 object-contain" />
-                <span class="font-display text-[11px] font-bold text-[#161513]">{chip.label}</span>
-              </div>
-            {/each}
-          </div>
-
-          <!-- Desktop Looseleaf-Taped 3D Pillar Cards -->
-          <div class="hidden grid-cols-3 gap-4 sm:grid">
-            {#each [
-              { img: '/3d/events-diorama.webp', title: 'Build Live', desc: 'Campus workshops, cohorts & team sprints', tape: 'bg-[#ffd166]/75 -rotate-3' },
-              { img: '/3d/workflows-sculpture.webp', title: 'Ship Proof', desc: 'Guided labs with mentor reviews & +EXP', tape: 'bg-[#a6dff2]/75 rotate-2' },
-              { img: '/3d/verify-seal.webp', title: 'Own Credentials', desc: 'Tamper-proof QR certificates & rank rings', tape: 'bg-[#f4a58a]/75 -rotate-2' },
-            ] as pillar (pillar.title)}
-              <div class="etc-looseleaf-note relative flex items-center gap-3 rounded-[14px] border border-[#161513]/18 p-3.5">
-                <span
-                  aria-hidden="true"
-                  class={`etc-washi-tape absolute -top-2 left-5 h-3.5 w-12 rounded-[2px] border border-[#161513]/10 ${pillar.tape}`}
-                ></span>
-                <img src={pillar.img} alt="" class="h-14 w-14 shrink-0 object-contain drop-shadow-[0_6px_10px_rgba(22,21,19,0.12)]" />
-                <div class="min-w-0">
-                  <p class="font-display text-sm font-bold text-[#161513]">{pillar.title}</p>
-                  <p class="mt-0.5 text-xs leading-snug text-[#5c5850]">{pillar.desc}</p>
-                </div>
-              </div>
-            {/each}
-          </div>
-
-          <!-- Institutional 3-Crest Lockup (hairline dividers, no dot chains) -->
-          <div class="flex items-center justify-center gap-3 pt-1">
-            <img src="/brand/etc.jpg" alt="ETC" class="h-6 w-6 rounded-[6px] border border-[#161513]/15 object-cover" />
-            <span class="h-4 w-px bg-[#161513]/20"></span>
-            <img src="/brand/de.jpg" alt="Data Engineering" class="h-6 w-6 rounded-[6px] border border-[#161513]/15 object-cover" />
-            <span class="h-4 w-px bg-[#161513]/20"></span>
-            <img src="/brand/mansas.jpg" alt="MVGR MANSAS" class="h-6 w-6 rounded-[6px] border border-[#161513]/15 bg-white object-contain p-0.5" />
-            <span class="hidden text-xs font-medium text-[#5c5850] sm:inline">MVGR College of Engineering (A)</span>
-          </div>
-        </div>
-      </div>
     {/if}
 
     <!-- Beat B (0.65 -> 0.82): @motionloved Royal Cobalt Flood + Chromatic Viewfinder Brackets -->
@@ -792,49 +694,90 @@
       </div>
     {/if}
 
-    <!-- Beat E (0.91 -> 1.00): Calm Resolution & Asymmetric Landing (Authenticated only) -->
-    {#if !reducedMotion && ui.dockProgress > 0.25 && isAuthenticated}
+    <!-- Beat E (0.91 -> 1.00): Experience Chooser (Open World vs Standard Editorial View) -->
+    {#if !reducedMotion && ui.dockProgress > 0.25}
       {@const reveal = smoothstep((ui.dockProgress - 0.25) / 0.75)}
       <div
-        class="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col justify-center overflow-y-auto px-5 pt-20 pb-8 sm:px-10 sm:pt-16"
+        class={`relative z-20 mx-auto flex h-full w-full max-w-5xl flex-col justify-center overflow-y-auto px-5 pt-20 pb-8 sm:px-8 sm:pt-20 ${ui.dockProgress > 0.55 ? 'pointer-events-auto' : 'pointer-events-none'}`}
       >
         <div
-          style={`opacity:${reveal.toFixed(3)};transform:translateY(${((1 - reveal) * 20).toFixed(1)}px);`}
-          class="max-w-4xl border-b border-[#161513]/15 pb-6 sm:pb-8"
+          style={`opacity:${reveal.toFixed(3)};transform:translateY(${((1 - reveal) * 18).toFixed(1)}px);`}
+          class="max-w-3xl border-b border-[#161513]/15 pb-5 sm:pb-6"
         >
           <p class="text-xs font-medium text-[#0b4cff] sm:text-sm">
             Department of Data Engineering, MVGR College of Engineering
           </p>
 
           <h1
-            class="mt-3 font-display text-[clamp(2.1rem,6.4vw,5.4rem)] font-bold leading-[0.98] tracking-[-0.04em] text-[#161513] sm:mt-4"
+            class="mt-2 font-display text-[clamp(1.9rem,4.8vw,3.8rem)] font-bold leading-[1.02] tracking-[-0.035em] text-[#161513]"
             style="text-wrap:balance;"
           >
-            We plan, build, and grow together
+            Choose how you want to explore ETC
           </h1>
+          <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#5c5850] sm:text-base" style="text-wrap:pretty;">
+            Pick an interactive miniature desk world or the classic editorial layout. Both open the exact same live workshops, category guides, and certificates.
+          </p>
         </div>
 
         <div
           style={`opacity:${reveal.toFixed(3)};transform:translateY(${((1 - reveal) * 14).toFixed(1)}px);`}
-          class="mt-6 grid items-end gap-6 sm:mt-8 sm:gap-8 md:grid-cols-12"
+          class="mt-5 grid gap-4 sm:mt-7 md:grid-cols-2 md:gap-5"
         >
-          <p class="text-sm leading-relaxed text-[#5c5850] sm:text-base md:col-span-6" style="text-wrap:pretty;">
-            Register for upcoming workshops and hackathons, catch up through structured session workflows, receive mentor reviews on your work, and verify certificates publicly.
-          </p>
-          <div class="flex flex-wrap items-center gap-5 sm:gap-6 md:col-span-6 md:justify-end">
-            <a
-              href="/events"
-              class="etc-spring-press inline-flex items-center rounded-[10px] bg-[#161513] px-5 py-3 font-display text-sm font-semibold text-[#f5f4f0] transition-colors duration-200 hover:bg-[#0b4cff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4cff] sm:px-6"
+          <article class="flex flex-col justify-between gap-4 rounded-[16px] border border-[#161513]/15 bg-[#fbfaf7] p-5 shadow-[0_8px_24px_rgba(22,21,19,0.06)] sm:p-6">
+            <div class="flex items-start gap-4">
+              <img
+                src="/3d/events-diorama.webp"
+                alt="Miniature 3D study desk preview"
+                width="72"
+                height="72"
+                class="h-16 w-16 shrink-0 rounded-[12px] bg-[#ebe8e0] object-contain p-1 sm:h-[72px] sm:w-[72px]"
+              />
+              <div class="min-w-0">
+                <h2 class="font-display text-lg font-bold tracking-[-0.02em] text-[#161513] sm:text-xl">
+                  Miniature Desktop World
+                </h2>
+                <p class="mt-1.5 text-xs leading-relaxed text-[#5c5850] sm:text-sm" style="text-wrap:pretty;">
+                  Explore a tiny civilization built across an unseen giant's study desk. Flip the spiral calendar for events, pull stacked category books for workflows, and toggle the desk lamp.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick={() => chooseExperience('world')}
+              class="etc-spring-press inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#161513] px-5 font-display text-sm font-semibold text-[#f5f4f0] transition-colors duration-200 hover:bg-[#0b4cff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4cff]"
             >
-              Explore Events
-            </a>
-            <a
-              href="/workflows"
-              class="border-b border-[#161513]/40 pb-1 font-display text-sm font-medium text-[#161513] transition-colors hover:border-[#0b4cff] hover:text-[#0b4cff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4cff]"
+              Enter Desk World
+            </button>
+          </article>
+
+          <article class="flex flex-col justify-between gap-4 rounded-[16px] border border-[#161513]/15 bg-white p-5 shadow-[0_8px_24px_rgba(22,21,19,0.05)] sm:p-6">
+            <div class="flex items-start gap-4">
+              <img
+                src="/3d/workflows-sculpture.webp"
+                alt="Standard editorial guides preview"
+                width="72"
+                height="72"
+                class="h-16 w-16 shrink-0 rounded-[12px] bg-[#ebe8e0] object-contain p-1 sm:h-[72px] sm:w-[72px]"
+              />
+              <div class="min-w-0">
+                <h2 class="font-display text-lg font-bold tracking-[-0.02em] text-[#161513] sm:text-xl">
+                  Standard Editorial View
+                </h2>
+                <p class="mt-1.5 text-xs leading-relaxed text-[#5c5850] sm:text-sm" style="text-wrap:pretty;">
+                  Browse uncropped portrait event posters, structured session dossiers, step-by-step catch-up guides, and instant certificate verification in a fast reading layout.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick={() => chooseExperience('standard')}
+              class="etc-spring-press inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#161513]/20 bg-[#f5f4f0] px-5 font-display text-sm font-semibold text-[#161513] transition-colors duration-200 hover:border-[#0b4cff] hover:text-[#0b4cff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4cff]"
             >
-              Browse workflows
-            </a>
-          </div>
+              Open Standard View
+            </button>
+          </article>
         </div>
       </div>
     {/if}
@@ -916,25 +859,35 @@
 
     <!-- Reduced-motion view -->
     {#if reducedMotion}
-      <div class="relative z-10 mx-auto flex h-full max-w-4xl flex-col justify-center px-5 pt-24 pb-10 sm:px-6 sm:pt-16">
+      <div class="relative z-20 mx-auto flex h-full max-w-5xl flex-col justify-center overflow-y-auto px-5 pt-24 pb-10 sm:px-8 sm:pt-20">
         <img
           src="/brand/etc.jpg"
           alt="ETC Logo"
           class="h-14 w-14 rounded-[10px] border border-[#111214]/15 object-cover sm:h-16 sm:w-16"
         />
-        <h1 class="mt-6 font-display text-3xl font-bold tracking-tight text-[#111214] sm:text-5xl">
-          Emerging Technologies Club
+        <h1 class="mt-5 font-display text-3xl font-bold tracking-tight text-[#111214] sm:text-4xl">
+          Choose how you want to explore ETC
         </h1>
-        <p class="mt-3 max-w-xl text-sm text-[#52555d] sm:text-base">
-          Plan events, follow step-by-step workflows, receive mentor reviews, and verify certificates.
+        <p class="mt-2.5 max-w-2xl text-sm text-[#52555d] sm:text-base">
+          Enter the interactive 3D Miniature Desktop World or use the classic editorial pages.
         </p>
-        <div class="mt-6 flex gap-4">
-          <a
-            href="/login"
-            class="rounded-[10px] bg-[#111214] px-6 py-3 font-display text-sm font-semibold text-[#f5f4f0] hover:bg-[#0b4cff] focus-visible:outline-2 focus-visible:outline-[#0b4cff]"
+        <div class="mt-6 grid gap-4 md:grid-cols-2">
+          <button
+            type="button"
+            onclick={() => chooseExperience('world')}
+            class="cursor-pointer rounded-[14px] border border-[#161513]/15 bg-[#fbfaf7] p-5 text-left transition-colors hover:border-[#0b4cff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4cff]"
           >
-            Sign in
-          </a>
+            <span class="block font-display text-lg font-bold text-[#161513]">Miniature Desktop World</span>
+            <span class="mt-1 block text-xs text-[#5c5850]">Interactive 3D study desk with calendar, category books, and lamp.</span>
+          </button>
+          <button
+            type="button"
+            onclick={() => chooseExperience('standard')}
+            class="cursor-pointer rounded-[14px] border border-[#161513]/15 bg-white p-5 text-left transition-colors hover:border-[#0b4cff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4cff]"
+          >
+            <span class="block font-display text-lg font-bold text-[#161513]">Standard Editorial View</span>
+            <span class="mt-1 block text-xs text-[#5c5850]">Classic reading layout for events, workflows, and certificates.</span>
+          </button>
         </div>
       </div>
     {/if}
