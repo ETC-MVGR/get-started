@@ -436,7 +436,7 @@
     <section
       data-tour="events-filters"
       aria-label="Filter events"
-      class="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
+      class="etc-looseleaf-note space-y-3 rounded-[16px] border border-[var(--color-border-strong)]/80 p-4 sm:p-5"
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <!-- Scope + Registration Open Status Toggle -->

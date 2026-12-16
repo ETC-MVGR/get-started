@@ -9,9 +9,16 @@ import EditorialPageHero from '../../components/ui/EditorialPageHero.astro';
       title="Blog and Engineering Notes"
       highlightWord="Engineering"
       subtitle="Field notes, session recaps, and technical dispatches written by ETC mentors and student builders."
+      sculptureSrc="/3d/events-diorama.webp"
+      sculptureAlt="Pastel 3D editorial studio notes"
+      tapeTone="coral"
     />
 
-    <div class="mt-8 rounded-[16px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-10 text-center">
+    <div class="etc-looseleaf-note relative mt-8 rounded-[16px] border border-[var(--color-border-strong)] p-10 text-center">
+      <span
+        aria-hidden="true"
+        class="etc-washi-tape pointer-events-none absolute -top-2 left-1/2 h-4 w-20 -translate-x-1/2 rotate-1 rounded-[2px] border border-[#92600e]/15 bg-[#ffd166]/75"
+      ></span>
       <p class="font-display text-base font-bold text-[var(--color-text)]">Dispatches opening soon</p>
       <p class="mt-1.5 text-sm text-[var(--color-text-muted)]">
         No published posts yet. Session writeups appear here alongside each integrated event cohort.

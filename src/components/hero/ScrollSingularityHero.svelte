@@ -466,6 +466,90 @@
       ></div>
     {/if}
 
+    <!-- Post-Touch Genesis Ignition (0.465 -> 0.665): Kinetic Manifesto + Looseleaf 3D Pillars framing the spinning ETC emblem -->
+    {#if !reducedMotion && ui.scrollProgress >= 0.465 && ui.scrollProgress <= 0.665}
+      {@const igIn = smoothstep((ui.scrollProgress - 0.468) / 0.045)}
+      {@const igOut = 1 - smoothstep((ui.scrollProgress - 0.62) / 0.045)}
+      {@const igOp = igIn * igOut}
+      {@const splitPx = (1 - igIn) * 44}
+      {@const cardRise = (1 - igIn) * 28}
+      <div
+        aria-hidden="true"
+        style={`opacity:${igOp.toFixed(3)};`}
+        class="pointer-events-none absolute inset-0 z-[16] flex flex-col justify-between px-5 pt-14 pb-8 sm:px-10 sm:pt-12 sm:pb-10"
+      >
+        <!-- Top Kinetic Display Statement (above center spinning ETC emblem) -->
+        <div
+          style={`transform:translate3d(0,${(-splitPx).toFixed(1)}px,0);`}
+          class="mx-auto flex w-full max-w-5xl items-center gap-4"
+        >
+          <span class="hidden h-px flex-1 bg-[#161513]/20 sm:block"></span>
+          <p class="w-full text-center font-display text-[clamp(1.5rem,4.6vw,3.9rem)] font-bold leading-[0.96] tracking-[-0.04em] text-[#161513] sm:w-auto">
+            Human Imagination
+          </p>
+          <span class="hidden h-px flex-1 bg-[#0b4cff]/35 sm:block"></span>
+        </div>
+
+        <!-- Center Safe Space for 3D Spinning ETC Emblem -->
+        <div class="h-32 sm:h-48"></div>
+
+        <!-- Bottom Kinetic Counter-Statement + 3 Looseleaf 3D Pillars + Crest Strip -->
+        <div
+          style={`transform:translate3d(0,${cardRise.toFixed(1)}px,0);`}
+          class="mx-auto w-full max-w-5xl space-y-4 sm:space-y-5"
+        >
+          <p class="text-center font-display text-[clamp(1.35rem,4.1vw,3.4rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#0b4cff]">
+            Meets Machine <span class="etc-highlighter text-[#161513]">Velocity</span>
+          </p>
+
+          <!-- Mobile Compact Tactile Pillar Chips -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:hidden">
+            {#each [
+              { img: '/3d/events-diorama.webp', label: 'Build Live' },
+              { img: '/3d/workflows-sculpture.webp', label: 'Ship Proof' },
+              { img: '/3d/verify-seal.webp', label: 'Own Credentials' },
+            ] as chip (chip.label)}
+              <div class="flex items-center gap-1.5 rounded-[10px] border border-[#161513]/15 bg-[#fbfaf7]/95 px-2.5 py-1.5 shadow-[2px_3px_0_rgba(22,21,19,0.08)]">
+                <img src={chip.img} alt="" class="h-5 w-5 object-contain" />
+                <span class="font-display text-[11px] font-bold text-[#161513]">{chip.label}</span>
+              </div>
+            {/each}
+          </div>
+
+          <!-- Desktop Looseleaf-Taped 3D Pillar Cards -->
+          <div class="hidden grid-cols-3 gap-4 sm:grid">
+            {#each [
+              { img: '/3d/events-diorama.webp', title: 'Build Live', desc: 'Campus workshops, cohorts & team sprints', tape: 'bg-[#ffd166]/75 -rotate-3' },
+              { img: '/3d/workflows-sculpture.webp', title: 'Ship Proof', desc: 'Guided labs with mentor reviews & +EXP', tape: 'bg-[#a6dff2]/75 rotate-2' },
+              { img: '/3d/verify-seal.webp', title: 'Own Credentials', desc: 'Tamper-proof QR certificates & rank rings', tape: 'bg-[#f4a58a]/75 -rotate-2' },
+            ] as pillar (pillar.title)}
+              <div class="etc-looseleaf-note relative flex items-center gap-3 rounded-[14px] border border-[#161513]/18 p-3.5">
+                <span
+                  aria-hidden="true"
+                  class={`etc-washi-tape absolute -top-2 left-5 h-3.5 w-12 rounded-[2px] border border-[#161513]/10 ${pillar.tape}`}
+                ></span>
+                <img src={pillar.img} alt="" class="h-14 w-14 shrink-0 object-contain drop-shadow-[0_6px_10px_rgba(22,21,19,0.12)]" />
+                <div class="min-w-0">
+                  <p class="font-display text-sm font-bold text-[#161513]">{pillar.title}</p>
+                  <p class="mt-0.5 text-xs leading-snug text-[#5c5850]">{pillar.desc}</p>
+                </div>
+              </div>
+            {/each}
+          </div>
+
+          <!-- Institutional 3-Crest Lockup (hairline dividers, no dot chains) -->
+          <div class="flex items-center justify-center gap-3 pt-1">
+            <img src="/brand/etc.jpg" alt="ETC" class="h-6 w-6 rounded-[6px] border border-[#161513]/15 object-cover" />
+            <span class="h-4 w-px bg-[#161513]/20"></span>
+            <img src="/brand/de.jpg" alt="Data Engineering" class="h-6 w-6 rounded-[6px] border border-[#161513]/15 object-cover" />
+            <span class="h-4 w-px bg-[#161513]/20"></span>
+            <img src="/brand/mansas.jpg" alt="MVGR MANSAS" class="h-6 w-6 rounded-[6px] border border-[#161513]/15 bg-white object-contain p-0.5" />
+            <span class="hidden text-xs font-medium text-[#5c5850] sm:inline">MVGR College of Engineering (A)</span>
+          </div>
+        </div>
+      </div>
+    {/if}
+
     <!-- Beat B (0.65 -> 0.82): @motionloved Royal Cobalt Flood + Chromatic Viewfinder Brackets -->
     {#if !reducedMotion && ui.scrollProgress >= 0.65 && ui.scrollProgress <= 0.825}
       {@const stageIn = smoothstep((ui.scrollProgress - 0.65) / 0.04)}

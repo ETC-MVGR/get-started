@@ -1,16 +1,26 @@
 ---
 /**
- * Reusable Warm Swiss Editorial Hero Header for student & public pages.
- * Mirrors AdminHeroMotion's paper surface, studio lamp, corner crop brackets,
- * animated drafting curves, and crimson hand-drawn marker oval highlight.
+ * Looseleaf Stationery × Pastel/Abstract 3D Editorial Hero Card for student & public pages.
+ * Pairs warm fibrous stationery paper, translucent washi tape, metal paperclip accent,
+ * crimson hand-drawn SVG marker loop, and an optional floating transparent 3D sculpture.
  */
 interface Props {
   title: string;
   highlightWord?: string;
   subtitle: string;
+  sculptureSrc?: string;
+  sculptureAlt?: string;
+  tapeTone?: 'yellow' | 'blue' | 'coral';
 }
 
-const { title, highlightWord = '', subtitle } = Astro.props;
+const {
+  title,
+  highlightWord = '',
+  subtitle,
+  sculptureSrc,
+  sculptureAlt = '',
+  tapeTone = 'yellow',
+} = Astro.props;
 
 let beforeText = title;
 let matchedWord = '';
@@ -22,28 +32,56 @@ if (highlightWord && title.toLowerCase().includes(highlightWord.toLowerCase())) 
   matchedWord = title.slice(idx, idx + highlightWord.length);
   afterText = title.slice(idx + highlightWord.length);
 }
+
+const tapeBgClass =
+  tapeTone === 'blue'
+    ? 'bg-[#a6dff2]/72 border-[#0b4cff]/15'
+    : tapeTone === 'coral'
+      ? 'bg-[#f4a58a]/68 border-[#9e2f2c]/15'
+      : 'bg-[#ffd166]/72 border-[#92600e]/15';
 ---
 
 <section
-  class="etc-page-hero relative overflow-hidden rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[0_8px_30px_rgba(22,21,19,0.04)] sm:p-8"
+  class="etc-page-hero relative overflow-hidden rounded-[22px] border border-[var(--color-border-strong)]/80 bg-[var(--color-surface)] p-5 shadow-[4px_5px_0_rgba(22,21,19,0.07),0_12px_32px_rgba(22,21,19,0.05)] sm:p-8"
+  style="background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(22,21,19,0.038) 31px, rgba(22,21,19,0.038) 32px);"
 >
-  <!-- Warm tungsten studio key-lamp radial glow -->
+  <!-- Warm tungsten studio lamp radial glow -->
   <div
     aria-hidden="true"
-    class="pointer-events-none absolute -top-24 right-[-8%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,213,138,0.28)_0%,rgba(11,76,255,0.06)_52%,transparent_76%)] sm:h-96 sm:w-96"
+    class="pointer-events-none absolute -top-24 right-[-6%] h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,209,102,0.28)_0%,rgba(166,223,242,0.16)_46%,transparent_75%)] sm:h-96 sm:w-96"
   ></div>
 
+  <!-- Looseleaf translucent washi-tape strip at top-left & paperclip accent at top-right -->
+  <span
+    aria-hidden="true"
+    class={`etc-washi-tape pointer-events-none absolute top-2.5 left-5 h-4 w-16 -rotate-[6deg] rounded-[2px] border ${tapeBgClass}`}
+  ></span>
+
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 28 54"
+    fill="none"
+    class="pointer-events-none absolute -top-1 right-10 hidden h-11 w-6 text-[#5c5850]/60 sm:block"
+  >
+    <path
+      d="M8 14 V38 C8 46, 20 46, 20 38 V10 C20 4, 11 4, 11 10 V34 C11 38, 17 38, 17 34 V16"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+  </svg>
+
   <!-- Technical drafting crop brackets -->
-  <span aria-hidden="true" class="pointer-events-none absolute top-3.5 left-3.5 h-3 w-3 border-t-[1.5px] border-l-[1.5px] border-[#161513]/35"></span>
-  <span aria-hidden="true" class="pointer-events-none absolute top-3.5 right-3.5 h-3 w-3 border-t-[1.5px] border-r-[1.5px] border-[#161513]/35"></span>
-  <span aria-hidden="true" class="pointer-events-none absolute bottom-3.5 left-3.5 h-3 w-3 border-b-[1.5px] border-l-[1.5px] border-[#161513]/35"></span>
-  <span aria-hidden="true" class="pointer-events-none absolute right-3.5 bottom-3.5 h-3 w-3 border-r-[1.5px] border-b-[1.5px] border-[#161513]/35"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute top-3.5 left-3.5 h-3 w-3 border-t-[1.5px] border-l-[1.5px] border-[#161513]/30"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute top-3.5 right-3.5 h-3 w-3 border-t-[1.5px] border-r-[1.5px] border-[#161513]/30"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute bottom-3.5 left-3.5 h-3 w-3 border-b-[1.5px] border-l-[1.5px] border-[#161513]/30"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute right-3.5 bottom-3.5 h-3 w-3 border-r-[1.5px] border-b-[1.5px] border-[#161513]/30"></span>
 
   <!-- Animated drafting vector orbit accents -->
   <svg
     aria-hidden="true"
     viewBox="0 0 600 180"
-    class="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/3 opacity-70 sm:block"
+    class="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-2/3 opacity-65 sm:block"
     fill="none"
   >
     <path
@@ -56,15 +94,13 @@ if (highlightWord && title.toLowerCase().includes(highlightWord.toLowerCase())) 
     <path
       d="M 220 170 C 330 85, 450 140, 590 75"
       stroke="#9e2f2c"
-      stroke-opacity="0.18"
+      stroke-opacity="0.16"
       stroke-width="1.25"
     />
-    <circle cx="510" cy="64" r="24" stroke="#0b4cff" stroke-opacity="0.18" stroke-dasharray="5 5" />
-    <circle cx="510" cy="64" r="3.5" fill="#0b4cff" fill-opacity="0.55" />
   </svg>
 
-  <div class="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-    <div class="max-w-2xl">
+  <div class="relative z-10 grid items-center gap-6 md:grid-cols-12">
+    <div class={sculptureSrc ? 'md:col-span-8' : 'md:col-span-12'}>
       <h1 class="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--color-text)] sm:text-4xl">
         {matchedWord ? (
           <>
@@ -94,14 +130,29 @@ if (highlightWord && title.toLowerCase().includes(highlightWord.toLowerCase())) 
           title
         )}
       </h1>
-      <p class="mt-2.5 text-sm leading-relaxed text-[var(--color-text-muted)]">
+      <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--color-text-muted)]">
         {subtitle}
       </p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-2.5 empty:hidden">
+        <slot name="actions" />
+      </div>
     </div>
 
-    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
-      <slot name="actions" />
-    </div>
+    {sculptureSrc && (
+      <div class="relative flex items-center justify-center md:col-span-4 md:justify-end">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute bottom-1 h-4 w-32 rounded-full bg-[#161513]/10 blur-[6px] sm:w-40"
+        ></div>
+        <img
+          src={sculptureSrc}
+          alt={sculptureAlt}
+          loading="eager"
+          class="etc-float-3d relative z-10 h-36 w-36 object-contain drop-shadow-[0_14px_24px_rgba(22,21,19,0.12)] sm:h-48 sm:w-48 lg:h-52 lg:w-52"
+        />
+      </div>
+    )}
   </div>
 </section>
 

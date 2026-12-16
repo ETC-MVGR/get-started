@@ -185,7 +185,56 @@
   transform: scale(1);
 }
 
+/* Looseleaf stationery & Pastel 3D hero primitives */
+@keyframes etc-float-3d-loop {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(1.1deg);
+  }
+}
+
+.etc-float-3d {
+  animation: etc-float-3d-loop 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.etc-highlighter {
+  background: linear-gradient(
+    180deg,
+    transparent 46%,
+    rgba(255, 209, 102, 0.56) 46%,
+    rgba(255, 209, 102, 0.56) 90%,
+    transparent 90%
+  );
+  padding: 0 4px;
+  border-radius: 3px;
+}
+
+.etc-washi-tape {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 5px rgba(22, 21, 19, 0.08);
+}
+
+.etc-looseleaf-note {
+  background-color: var(--color-surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    rgba(22, 21, 19, 0.045) 27px,
+    rgba(22, 21, 19, 0.045) 28px
+  );
+  box-shadow: 3px 4px 0 rgba(22, 21, 19, 0.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .etc-float-3d {
+    animation: none !important;
+  }
   html {
     scroll-behavior: auto;
   }
