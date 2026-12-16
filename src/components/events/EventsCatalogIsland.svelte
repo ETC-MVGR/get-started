@@ -61,8 +61,6 @@
   let selectedTracks = $state<string[]>([]);
   let selectedEventType = $state<string>('all');
   let archiveExpanded = $state(false);
-  let archiveCarouselEl = $state<HTMLDivElement | null>(null);
-  let lastArchiveScrollLeft = 0;
 
   function collapsePastSessionNotes() {
     if (!selectedSlug) return;
@@ -70,22 +68,6 @@
     if (activeEv && isCompletedEvent(activeEv)) {
       selectedSlug = null;
     }
-  }
-
-  function handleArchiveCarouselScroll() {
-    if (!archiveCarouselEl) return;
-    const currentLeft = archiveCarouselEl.scrollLeft;
-    if (Math.abs(currentLeft - lastArchiveScrollLeft) >= 28) {
-      lastArchiveScrollLeft = currentLeft;
-      collapsePastSessionNotes();
-    }
-  }
-
-  function scrollArchiveCarousel(direction: -1 | 1) {
-    if (!archiveCarouselEl) return;
-    collapsePastSessionNotes();
-    const step = Math.max(320, Math.round(archiveCarouselEl.clientWidth * 0.78));
-    archiveCarouselEl.scrollBy({ left: direction * step, behavior: 'smooth' });
   }
 
   function openLightbox(url: string, title: string, subtitle?: string) {
@@ -695,30 +677,6 @@
               </span>
             </div>
             <div class="flex items-center gap-2">
-              {#if showArchive && completedEvents.length > 1}
-                <div class="hidden items-center gap-1.5 sm:flex">
-                  <button
-                    type="button"
-                    aria-label="Scroll previous archived edition"
-                    onclick={() => scrollArchiveCarousel(-1)}
-                    class="etc-spring-press inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-                  >
-                    <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
-                      <path d="M12.5 4.5L7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Scroll next archived edition"
-                    onclick={() => scrollArchiveCarousel(1)}
-                    class="etc-spring-press inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-                  >
-                    <svg viewBox="0 0 20 20" fill="none" class="h-4 w-4" aria-hidden="true">
-                      <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-              {/if}
               {#if upcomingEvents.length > 0 && scopeFilter !== 'past'}
                 <button
                   type="button"
@@ -737,33 +695,29 @@
 
           {#if showArchive}
             <div
-              bind:this={archiveCarouselEl}
-              onscroll={handleArchiveCarouselScroll}
               role="region"
-              aria-label="Past editions horizontal carousel"
-              class="etc-mask-reveal etc-archive-carousel flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3"
+              aria-label="Past editions archive grid"
+              class="etc-mask-reveal grid items-start gap-6 md:grid-cols-2"
             >
               {#each completedEvents as ev (ev.id)}
-                <div class="w-[min(88vw,420px)] shrink-0 snap-start sm:w-[540px] lg:w-[600px]">
-                  <EditorialEventDossier
-                    event={ev}
-                    mode="past"
-                    count={counts[ev.id] ?? { event_id: ev.id, confirmed_count: 0, waitlisted_count: 0 }}
-                    registration={myRegistrations[ev.id]}
-                    linkedWorkflow={workflowsByEvent[ev.id]}
-                    previousEvent={getPreviousEvent(ev)}
-                    nextEvent={getNextEvent(ev)}
-                    {signedIn}
-                    busy={busyEventId === ev.id}
-                    pulsed={pulsedEventId === ev.id}
-                    expanded={selectedSlug === ev.slug}
-                    onToggleExpand={() => selectEvent(ev.slug)}
-                    onFocusEvent={focusEventCard}
-                    onOpenLightbox={openLightbox}
-                    onRegisterClick={handleRegisterClick}
-                    onCancelClick={handleCancel}
-                  />
-                </div>
+                <EditorialEventDossier
+                  event={ev}
+                  mode="past"
+                  count={counts[ev.id] ?? { event_id: ev.id, confirmed_count: 0, waitlisted_count: 0 }}
+                  registration={myRegistrations[ev.id]}
+                  linkedWorkflow={workflowsByEvent[ev.id]}
+                  previousEvent={getPreviousEvent(ev)}
+                  nextEvent={getNextEvent(ev)}
+                  {signedIn}
+                  busy={busyEventId === ev.id}
+                  pulsed={pulsedEventId === ev.id}
+                  expanded={selectedSlug === ev.slug}
+                  onToggleExpand={() => selectEvent(ev.slug)}
+                  onFocusEvent={focusEventCard}
+                  onOpenLightbox={openLightbox}
+                  onRegisterClick={handleRegisterClick}
+                  onCancelClick={handleCancel}
+                />
               {/each}
             </div>
           {/if}
