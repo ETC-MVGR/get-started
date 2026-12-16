@@ -267,7 +267,7 @@
     </p>
   </div>
 {:else if selectedBundle}
-  <div class="grid min-w-0 gap-8 lg:grid-cols-12">
+  <div data-tour="workflows-hub" class="grid min-w-0 gap-8 lg:grid-cols-12">
     <!-- Guide selector rail -->
     <aside class="min-w-0 space-y-3 lg:col-span-4">
       {#each bundles as bundle (bundle.workflow.id)}

@@ -221,7 +221,7 @@
       </div>
 
       <div class="mt-5 space-y-4">
-        <div data-tour-name-lock>
+        <div data-tour-name-lock data-tour="name-lock">
           <div class="flex items-center justify-between gap-2">
             <label for="prof-name" class="block text-xs font-semibold text-[var(--color-text)]">
               Full name

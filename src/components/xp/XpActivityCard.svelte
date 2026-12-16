@@ -41,6 +41,7 @@
 
 <div
   data-tour-xp
+  data-tour="xp-rings"
   class="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[0_6px_22px_rgba(22,21,19,0.04)]"
 >
   <div class="flex flex-wrap items-center justify-between gap-3">

@@ -589,9 +589,7 @@ export class SingularityHeroScene {
       return;
     }
 
-    const expStep = (this.targetScroll - this.smoothScroll) * (1 - Math.exp(-dtSec * 10));
-    const maxScrollStep = 0.36 * dtSec;
-    this.smoothScroll += THREE.MathUtils.clamp(expStep, -maxScrollStep, maxScrollStep);
+    this.smoothScroll += (this.targetScroll - this.smoothScroll) * (1 - Math.exp(-dtSec * 18));
     this.pointerSmooth.lerp(this.pointerTarget, 1 - Math.exp(-dtSec * 7));
 
     const s = this.smoothScroll;

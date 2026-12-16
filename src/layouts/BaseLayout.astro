@@ -149,7 +149,7 @@ const footerLinks = navLinks;
             </span>
           </a>
 
-          <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+          <nav data-tour="nav-bar" aria-label="Primary" class="hidden items-center gap-1 md:flex">
             {navLinks.map((link) => {
               const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
@@ -185,6 +185,7 @@ const footerLinks = navLinks;
             </a>
             <a
               data-auth-user-pill
+              data-tour="nav-profile"
               href="/profile"
               class="hidden max-w-[150px] truncate rounded-[9px] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-accent)]"
             ></a>

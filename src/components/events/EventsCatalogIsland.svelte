@@ -46,7 +46,7 @@
   let myRegistrations = $state<Record<string, RegistrationRow>>({});
   let profile = $state<ProfileRow | null>(null);
   let signedIn = $state(false);
-  let selectedSlug = $state<string | null>(untrack(() => initialEvents[0]?.slug ?? null));
+  let selectedSlug = $state<string | null>(null);
   let busyEventId = $state<string | null>(null);
   let pulsedEventId = $state<string | null>(null);
   let lightboxPoster = $state<{ url: string; title: string; subtitle?: string } | null>(null);
@@ -62,9 +62,28 @@
   let selectedEventType = $state<string>('all');
   let archiveExpanded = $state(false);
   let archiveCarouselEl = $state<HTMLDivElement | null>(null);
+  let lastArchiveScrollLeft = 0;
+
+  function collapsePastSessionNotes() {
+    if (!selectedSlug) return;
+    const activeEv = events.find((ev) => ev.slug === selectedSlug);
+    if (activeEv && isCompletedEvent(activeEv)) {
+      selectedSlug = null;
+    }
+  }
+
+  function handleArchiveCarouselScroll() {
+    if (!archiveCarouselEl) return;
+    const currentLeft = archiveCarouselEl.scrollLeft;
+    if (Math.abs(currentLeft - lastArchiveScrollLeft) >= 28) {
+      lastArchiveScrollLeft = currentLeft;
+      collapsePastSessionNotes();
+    }
+  }
 
   function scrollArchiveCarousel(direction: -1 | 1) {
     if (!archiveCarouselEl) return;
+    collapsePastSessionNotes();
     const step = Math.max(320, Math.round(archiveCarouselEl.clientWidth * 0.78));
     archiveCarouselEl.scrollBy({ left: direction * step, behavior: 'smooth' });
   }
@@ -123,6 +142,7 @@
   }
 
   function resetFilters() {
+    collapsePastSessionNotes();
     scopeFilter = 'all';
     registrationOpenOnly = false;
     selectedTracks = [];
@@ -210,7 +230,6 @@
       events = cached.events;
       counts = cached.counts;
       workflowsByEvent = cached.workflowsByEvent;
-      if (!selectedSlug) selectedSlug = cached.events[0]?.slug ?? null;
     }
 
     try {
@@ -226,8 +245,6 @@
       const slugParam = params.get('event');
       if (slugParam && events.some((ev) => ev.slug === slugParam)) {
         selectedSlug = slugParam;
-      } else if (!selectedSlug && events.length > 0) {
-        selectedSlug = events[0].slug;
       }
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : 'Unable to load events right now.';
@@ -417,6 +434,7 @@
   <div class="space-y-10">
     <!-- Multi-Filter Editorial Control Bar -->
     <section
+      data-tour="events-filters"
       aria-label="Filter events"
       class="space-y-3 rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
     >
@@ -431,7 +449,10 @@
             ] as scope (scope.id)}
               <button
                 type="button"
-                onclick={() => (scopeFilter = scope.id as EditionScope)}
+                onclick={() => {
+                  collapsePastSessionNotes();
+                  scopeFilter = scope.id as EditionScope;
+                }}
                 class={[
                   'cursor-pointer rounded-[8px] px-3 py-1.5 text-xs font-medium transition-colors',
                   scopeFilter === scope.id
@@ -625,7 +646,7 @@
     {:else}
       <!-- Upcoming Editions -->
       {#if upcomingEvents.length > 0}
-        <section aria-label="Upcoming editions" class="space-y-5">
+        <section data-tour="events-upcoming" aria-label="Upcoming editions" class="space-y-5">
           <div class="flex items-baseline justify-between gap-2">
             <h2 class="font-display text-xl font-bold tracking-[-0.025em] text-[var(--color-text)]">
               Upcoming sessions
@@ -663,7 +684,7 @@
       <!-- Past Editions / Event Archive (collapsible on mobile to keep scrolling light) -->
       {#if completedEvents.length > 0}
         {@const showArchive = archiveExpanded || scopeFilter === 'past' || upcomingEvents.length === 0}
-        <section aria-label="Past editions and event archive" class="space-y-5">
+        <section data-tour="events-archive" aria-label="Past editions and event archive" class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-8">
             <div>
               <h2 class="font-display text-xl font-bold tracking-[-0.025em] text-[var(--color-text)]">
@@ -702,7 +723,10 @@
                 <button
                   type="button"
                   aria-expanded={showArchive}
-                  onclick={() => (archiveExpanded = !archiveExpanded)}
+                  onclick={() => {
+                    collapsePastSessionNotes();
+                    archiveExpanded = !archiveExpanded;
+                  }}
                   class="etc-spring-press inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[9px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-xs font-semibold text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                 >
                   <span>{showArchive ? 'Hide archive' : 'Show archive'}</span>
@@ -714,6 +738,7 @@
           {#if showArchive}
             <div
               bind:this={archiveCarouselEl}
+              onscroll={handleArchiveCarouselScroll}
               role="region"
               aria-label="Past editions horizontal carousel"
               class="etc-mask-reveal etc-archive-carousel flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3"

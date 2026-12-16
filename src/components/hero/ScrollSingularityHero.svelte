@@ -5,7 +5,7 @@
     type SingularityUiState,
   } from './SingularityHeroScene';
   import { getSupabaseClient } from '../../lib/supabase/client';
-  import { getSmoothScroll } from '../../lib/motion/smoothScroll';
+  import { getSmoothScroll, subscribeSmoothScroll } from '../../lib/motion/smoothScroll';
 
   let trackEl = $state<HTMLElement | null>(null);
   let canvasHost = $state<HTMLDivElement | null>(null);
@@ -17,7 +17,6 @@
   let viewportW = $state(1280);
   let viewportH = $state(800);
   let headerTargetRect = $state<{ cx: number; cy: number; size: number } | null>(null);
-  let autoPlaying = $state(false);
 
   let ui = $state<SingularityUiState>({
     ready: false,
@@ -50,17 +49,9 @@
   ];
 
   let redirectTimer: number | null = null;
-  let skipScrollRaf: number | null = null;
-  let postTouchTimer: number | null = null;
-  let autoPlayRaf: number | null = null;
   let redirectTriggered = false;
   let dockedEventDispatched = false;
-  let hasTriggeredPostTouchPlay = false;
-  let postTouchCancelled = false;
   let rafScrollPending = false;
-  let isProgrammaticScroll = false;
-  let prevScrollProgress = 0;
-  let lastAutoPlayStartMs = 0;
 
   let cachedTrackTop = 0;
   let cachedTrackScrollable = 1;
@@ -74,8 +65,6 @@
     const c = clamp01(t);
     return c * c * (3 - 2 * c);
   };
-  const easeInOutCubic = (t: number): number =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
   function syncHeaderState(dockProgress: number, docked: boolean) {
     const header = cachedHeaderEl ?? document.querySelector<HTMLElement>('[data-hero-header]');
@@ -137,68 +126,19 @@
     };
   }
 
-  function cancelAutoPlay() {
-    postTouchCancelled = true;
-    autoPlaying = false;
-    if (postTouchTimer !== null) {
-      clearTimeout(postTouchTimer);
-      postTouchTimer = null;
-    }
-    if (autoPlayRaf !== null) {
-      cancelAnimationFrame(autoPlayRaf);
-      autoPlayRaf = null;
-    }
-  }
-
-  function cancelSkipScroll() {
-    if (skipScrollRaf !== null) {
-      cancelAnimationFrame(skipScrollRaf);
-      skipScrollRaf = null;
-    }
-    isProgrammaticScroll = false;
-  }
-
-  function animateScrollTo(targetY: number, durationMs = 460) {
-    cancelSkipScroll();
-    const lenis = getSmoothScroll();
-    if (lenis) {
-      lenis.scrollTo(targetY, { duration: Math.max(0.45, durationMs / 1000) });
-      return;
-    }
-    const startY = window.scrollY;
-    const delta = targetY - startY;
-    if (Math.abs(delta) < 2) return;
-
-    isProgrammaticScroll = true;
-    const startTime = performance.now();
-
-    const step = (now: number) => {
-      if (!isProgrammaticScroll) return;
-      const elapsed = now - startTime;
-      const t = clamp01(elapsed / durationMs);
-      const easeOut = 1 - Math.pow(1 - t, 4);
-      window.scrollTo({ top: startY + delta * easeOut, behavior: 'instant' as ScrollBehavior });
-
-      if (t < 1) {
-        skipScrollRaf = requestAnimationFrame(step);
-      } else {
-        skipScrollRaf = null;
-        isProgrammaticScroll = false;
-      }
-    };
-
-    skipScrollRaf = requestAnimationFrame(step);
-  }
-
   function jumpToProgress(targetProgress: number) {
     if (!isAuthenticated && targetProgress >= 0.99) {
       window.location.assign('/login');
       return;
     }
-    cancelAutoPlay();
     const { top, scrollable } = getTrackMetrics();
     const targetY = Math.round(top + clamp01(targetProgress) * scrollable);
-    animateScrollTo(targetY, 750);
+    const lenis = getSmoothScroll();
+    if (lenis) {
+      lenis.scrollTo(targetY, { duration: 0.95 });
+    } else {
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
   }
 
   const activeBeatIndex = $derived.by(() => {
@@ -214,119 +154,10 @@
     return closestIdx;
   });
 
-  /**
-   * Auto-play triggers when fingers converge into Touch (p >= 0.425).
-   * A short inertial grace window prevents lingering trackpad momentum
-   * from cancelling the choreographed beats before they begin.
-   */
-  function startPostTouchAutoPlay(fromProgress: number) {
-    if (hasTriggeredPostTouchPlay || postTouchCancelled || reducedMotion) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('autoplay') === '0') return;
-
-    hasTriggeredPostTouchPlay = true;
-    autoPlaying = true;
-    lastAutoPlayStartMs = performance.now();
-    cancelSkipScroll();
-
-    const { top, scrollable } = getTrackMetrics();
-    const touchTarget = Math.max(fromProgress, 0.43);
-    const setImmediateScroll = (targetY: number) => {
-      const lenis = getSmoothScroll();
-      if (lenis) {
-        lenis.scrollTo(targetY, { immediate: true });
-      } else {
-        window.scrollTo({
-          top: targetY,
-          behavior: 'instant' as ScrollBehavior,
-        });
-      }
-    };
-    if (fromProgress < 0.43) {
-      setImmediateScroll(top + 0.43 * scrollable);
-    }
-
-    postTouchTimer = window.setTimeout(() => {
-      postTouchTimer = null;
-      if (postTouchCancelled) {
-        autoPlaying = false;
-        return;
-      }
-
-      isProgrammaticScroll = true;
-      const startTime = performance.now();
-      const startP = clamp01(touchTarget);
-      const totalMs = 7400;
-
-      // Keyframe timeline weights pacing through Ignition, Cobalt, and Structure beats
-      const keyframes = [
-        { t: 0.0, p: startP },
-        { t: 0.28, p: Math.max(startP, 0.605) },
-        { t: 0.56, p: Math.max(startP, 0.735) },
-        { t: 0.82, p: Math.max(startP, 0.88) },
-        { t: 1.0, p: 1.0 },
-      ];
-
-      const sampleKeyframes = (u: number): number => {
-        for (let i = 1; i < keyframes.length; i++) {
-          const prev = keyframes[i - 1];
-          const curr = keyframes[i];
-          if (u <= curr.t) {
-            const local = clamp01((u - prev.t) / Math.max(0.0001, curr.t - prev.t));
-            return lerp(prev.p, curr.p, easeInOutCubic(local));
-          }
-        }
-        return 1.0;
-      };
-
-      const step = (now: number) => {
-        if (postTouchCancelled) {
-          isProgrammaticScroll = false;
-          autoPlaying = false;
-          return;
-        }
-        const elapsed = now - startTime;
-        const u = clamp01(elapsed / totalMs);
-        const progress = sampleKeyframes(u);
-
-        const m = getTrackMetrics();
-        setImmediateScroll(m.top + progress * m.scrollable);
-
-        if (u < 1) {
-          autoPlayRaf = requestAnimationFrame(step);
-        } else {
-          autoPlayRaf = null;
-          autoPlaying = false;
-          isProgrammaticScroll = false;
-        }
-      };
-
-      autoPlayRaf = requestAnimationFrame(step);
-    }, 240);
-  }
-
-  function computeScrollProgress(): number {
-    return getTrackMetrics().progress;
-  }
-
   function applyScrollNow() {
     rafScrollPending = false;
     const { progress: p } = getTrackMetrics();
     scene?.setScrollProgress(p);
-
-    // Trigger post-touch autoplay once upon crossing into physical contact downward
-    if (
-      !isProgrammaticScroll &&
-      !hasTriggeredPostTouchPlay &&
-      !postTouchCancelled &&
-      p >= 0.42 &&
-      prevScrollProgress < 0.62 &&
-      p < 0.76 &&
-      p >= prevScrollProgress
-    ) {
-      startPostTouchAutoPlay(p);
-    }
-    prevScrollProgress = p;
   }
 
   function scheduleScrollUpdate() {
@@ -481,65 +312,17 @@
 
     applyScrollNow();
 
-    // Passive interrupt listeners: never clamp or block native/Lenis scroll
-    const onWheelInterrupt = (e: WheelEvent) => {
-      const inGrace = autoPlaying && performance.now() - lastAutoPlayStartMs < 350 && e.deltaY >= -12;
-      if (inGrace) return;
-      if (autoPlaying || isProgrammaticScroll) {
-        cancelAutoPlay();
-        cancelSkipScroll();
-      }
-    };
-    const onTouchStart = () => {
-      if (autoPlaying && performance.now() - lastAutoPlayStartMs >= 500) {
-        cancelAutoPlay();
-      }
-      if (isProgrammaticScroll && !autoPlaying) cancelSkipScroll();
-    };
-    const onKeyInterrupt = (e: KeyboardEvent) => {
-      const { top, scrollable, progress } = getTrackMetrics();
-      const insideHero = window.scrollY <= top + scrollable - 8 && !ui.docked;
-      if (insideHero && (e.code === 'ArrowDown' || e.code === 'PageDown')) {
-        const nextIdx = Math.min(SNAP_BEATS.length - 1, activeBeatIndex + 1);
-        if (SNAP_BEATS[nextIdx].progress > progress + 0.02) {
-          e.preventDefault();
-          jumpToProgress(SNAP_BEATS[nextIdx].progress);
-          return;
-        }
-      }
-      if (insideHero && (e.code === 'ArrowUp' || e.code === 'PageUp')) {
-        const prevIdx = Math.max(0, activeBeatIndex - 1);
-        if (SNAP_BEATS[prevIdx].progress < progress - 0.02) {
-          e.preventDefault();
-          jumpToProgress(SNAP_BEATS[prevIdx].progress);
-          return;
-        }
-      }
-      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End', 'Escape'].includes(e.code)) {
-        if (autoPlaying || isProgrammaticScroll) {
-          cancelAutoPlay();
-          cancelSkipScroll();
-        }
-      }
-    };
-
+    const unsubLenis = subscribeSmoothScroll(applyScrollNow);
     window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
     window.addEventListener('resize', updateViewport, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('wheel', onWheelInterrupt, { passive: true });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('keydown', onKeyInterrupt);
 
     return () => {
+      unsubLenis();
       window.removeEventListener('etc:auth-changed', onAuthChanged);
       window.removeEventListener('scroll', scheduleScrollUpdate);
       window.removeEventListener('resize', updateViewport);
       window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('wheel', onWheelInterrupt);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('keydown', onKeyInterrupt);
-      cancelAutoPlay();
-      cancelSkipScroll();
       ro?.disconnect();
       if (redirectTimer !== null) {
         clearTimeout(redirectTimer);
@@ -1035,7 +818,7 @@
     {/if}
 
     <!-- Initial scroll prompt before touch -->
-    {#if ui.ready && !reducedMotion && !autoPlaying && ui.scrollProgress < 0.08}
+    {#if ui.ready && !reducedMotion && ui.scrollProgress < 0.08}
       <div
         class="pointer-events-none absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2.5 text-center transition-opacity duration-300"
         style={`opacity:${Math.max(0, 1 - ui.scrollProgress / 0.08).toFixed(2)}`}
